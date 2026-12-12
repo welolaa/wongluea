@@ -427,7 +427,7 @@ h2.title{font-family:var(--display);font-weight:800;font-size:38px;line-height:1
   <section id="mpJoin" class="screen scroll" aria-label="เล่นออนไลน์">
     <div class="bar"><button type="button" class="pill" id="mpBackMode">&larr; เปลี่ยนโหมด</button></div>
     <h2 class="title" style="color:var(--story)" id="mpJoinTitle">ออนไลน์ในวง</h2>
-    <p class="hint">ทุกคนเปิดเว็บนี้ในมือถือของตัวเอง คนหนึ่งสร้างห้อง แล้วบอกรหัสห้องให้คนอื่นใส่ ตอนนี้เล่นได้สองเกม คือ เล่าหรือดื่ม กับ คนโกหก</p>
+    <p class="hint">ให้คนหนึ่งสร้างห้อง แล้วแชร์ลิงก์หรือบอกรหัส 4 หลักให้เพื่อนเข้ามาเลือกเกมด้วยกัน</p>
     <div class="field">
       <label for="mpName">ชื่อของคุณ</label>
       <div class="addrow"><input id="mpName" type="text" maxlength="14" placeholder="ชื่อเล่นที่เพื่อนจะเห็น" autocomplete="off"></div>
@@ -467,6 +467,21 @@ h2.title{font-family:var(--display);font-weight:800;font-size:38px;line-height:1
   .wdrawn{display:flex;flex-wrap:wrap;gap:6px}
   .wdrawn span{background:var(--panel);border:2px solid var(--line);border-radius:999px;padding:3px 12px;font-size:15px}
   .wdrawn span i{font-style:normal;color:var(--special);font-weight:700;margin-right:6px;font-variant-numeric:tabular-nums}
+  #mpRoom:has(#mpWheel) #mpPlayers{max-height:16vh;overflow-y:auto;flex:none}
+  #mpBody:has(#mpWheel){container-type:size}
+  #mpWheel{display:grid;gap:clamp(8px,1.5vh,14px);text-align:center;padding:2px 0;flex:none}
+  #mpWheel .wwrap{width:min(100%,42vh,360px)}
+  @supports (height:1cqh){
+    #mpWheel .wwrap{width:min(100%,clamp(180px,100cqh - 208px,360px))}
+  }
+  #mpWheel .wptr{border-top-width:clamp(14px,2.5vh,22px);border-left-width:12px;border-right-width:12px}
+  #mpWheel canvas{cursor:default}
+  #mpWheelResult{display:grid;align-content:center;min-height:54px;overflow-wrap:anywhere}
+  #mpWheelResult strong{font:800 clamp(21px,6.5vw,30px)/1.3 var(--display);color:var(--special);text-wrap:balance}
+  #mpWheel button{min-height:44px}
+  #mpWheel .btn{padding:12px 8px;white-space:nowrap}
+  #mpWheel button:disabled{opacity:.65;cursor:default}
+  #mpWheel [data-mpspin]{flex:1.6;background:var(--special);font-size:20px}
   </style>
   <section id="wheel" class="screen scroll" aria-label="วงล้อจับฉลาก">
     <div class="bar">
@@ -1059,32 +1074,37 @@ h2.title{font-family:var(--display);font-weight:800;font-size:38px;line-height:1
   var WCOL=["#ff5a3c","#ffc233","#2ec4b6","#c58bff","#ff7ab8","#f4ede0","#7fb8ff","#a6e05a"];
   var wh={items:[],rot:0,spinning:false,drawn:[],auto:true,base:[],lastIdx:-1,raf:0};
   var reduceMotion=false; try{reduceMotion=matchMedia("(prefers-reduced-motion: reduce)").matches}catch(e){}
-  function whTotal(){return wh.items.reduce(function(a,it){return a+it.w},0)}
-  function whDraw(){
-    var cv=$("wCanvas"), ctx=cv.getContext("2d"), W=cv.width, R=W/2-8, c=W/2, tot=whTotal(), acc=0;
+  function whItems(list){return list.map(function(nm,i){return {name:nm,w:1,col:WCOL[i%WCOL.length]}})}
+  function whTotal(items){return items.reduce(function(a,it){return a+it.w},0)}
+  function whDraw(){ whPaint($("wCanvas"),wh.items,wh.rot); }
+  function whPaint(cv,items,rot,flatLabels){
+    var ctx=cv.getContext("2d"), W=cv.width, R=W/2-8, c=W/2, tot=whTotal(items), acc=0;
     ctx.clearRect(0,0,W,W);
     ctx.beginPath(); ctx.arc(c,c,R+6,0,Math.PI*2); ctx.fillStyle="#f4ede0"; ctx.fill();
-    if(!wh.items.length||tot<=0){ ctx.beginPath(); ctx.arc(c,c,R,0,Math.PI*2); ctx.fillStyle="#251e18"; ctx.fill(); return; }
-    var n=wh.items.length, fs=Math.max(18,Math.min(44,330/Math.max(n,4)+14));
-    wh.items.forEach(function(it,i){
-      var a0=wh.rot+acc/tot*Math.PI*2, a1=wh.rot+(acc+it.w)/tot*Math.PI*2; acc+=it.w;
+    if(!items.length||tot<=0){ ctx.beginPath(); ctx.arc(c,c,R,0,Math.PI*2); ctx.fillStyle="#251e18"; ctx.fill(); return; }
+    var n=items.length, fs=Math.max(18,Math.min(44,330/Math.max(n,4)+14));
+    items.forEach(function(it,i){
+      var a0=rot+acc/tot*Math.PI*2, a1=rot+(acc+it.w)/tot*Math.PI*2; acc+=it.w;
       if(a1-a0<0.0005) return;
       ctx.beginPath(); ctx.moveTo(c,c); ctx.arc(c,c,R,a0,a1); ctx.closePath();
       ctx.fillStyle=it.col; ctx.fill(); ctx.lineWidth=3; ctx.strokeStyle="#17130f"; ctx.stroke();
       if(a1-a0>0.12){
         var mid=(a0+a1)/2, m=((mid%(Math.PI*2))+Math.PI*2)%(Math.PI*2), flip=m>Math.PI/2&&m<Math.PI*1.5;
-        ctx.save(); ctx.translate(c,c); ctx.rotate(flip?mid+Math.PI:mid);   // keep names upright on the left half
-        ctx.fillStyle="#17130f"; ctx.textAlign=flip?"left":"right"; ctx.textBaseline="middle";
+        ctx.save(); ctx.translate(c,c);
+        if(!flatLabels) ctx.rotate(flip?mid+Math.PI:mid);   // keep names upright on the left half
+        ctx.fillStyle="#17130f"; ctx.textAlign=flatLabels?"center":flip?"left":"right"; ctx.textBaseline="middle";
         var f=Math.min(fs,(a1-a0)*R*0.55); ctx.font="800 "+f+"px Prompt, 'Noto Sans Thai', sans-serif";
         var t=it.name; while(t.length>1&&ctx.measureText(t).width>R*0.66) t=t.slice(0,-1);
         if(t!==it.name) t=t.slice(0,-1)+"…";
-        ctx.fillText(t,flip?-(R-22):R-22,0); ctx.restore();
+        if(flatLabels) ctx.fillText(t,Math.cos(mid)*R*.61,Math.sin(mid)*R*.61);
+        else ctx.fillText(t,flip?-(R-22):R-22,0);
+        ctx.restore();
       }
     });
   }
   // which item sits under the pointer (top of the wheel)
   function whPointed(){
-    var tot=whTotal(); if(tot<=0) return -1;
+    var tot=whTotal(wh.items); if(tot<=0) return -1;
     var a=(-Math.PI/2-wh.rot)%(Math.PI*2); if(a<0) a+=Math.PI*2;
     var x=a/(Math.PI*2)*tot, acc=0;
     for(var i=0;i<wh.items.length;i++){ acc+=wh.items[i].w; if(x<acc) return i; }
@@ -1101,12 +1121,12 @@ h2.title{font-family:var(--display);font-weight:800;font-size:38px;line-height:1
     $("wDrawn").innerHTML=wh.drawn.map(function(nm,i){return '<span><i>'+(i+1)+'</i>'+esc(nm)+'</span>'}).join("");
   }
   function whFill(list){
-    wh.items=list.map(function(nm,i){return {name:nm,w:1,col:WCOL[i%WCOL.length]}});
+    wh.items=whItems(list);
     wh.drawn=[]; wh.rot=-Math.PI/2-Math.PI/Math.max(list.length,1); $("wRes").innerHTML=""; whDraw(); whUi();
   }
   wh.mode="names";
-  function whDares(){ return DARE_WHEEL.filter(function(d){return !(sober&&/^ดื่ม/.test(d[0]))}).map(function(d){return S(d[0])}); }
-  function whFull(label){ var d=DARE_WHEEL.filter(function(x){return S(x[0])===label})[0]; return d?S(d[1]):label; }
+  function whDares(sb){ return DARE_WHEEL.filter(function(d){return !(sb&&/^ดื่ม/.test(d[0]))}).map(function(d){return wlS(d[0],sb)}); }
+  function whFull(label,sb){ var d=DARE_WHEEL.filter(function(x){return wlS(x[0],sb)===label})[0]; return d?wlS(d[1],sb):label; }
   SHOW.wheel=function(){
     if(wh.mode==="dares"){ whDraw(); whUi(); return; }
     var list=names.slice();
@@ -1116,7 +1136,7 @@ h2.title{font-family:var(--display);font-weight:800;font-size:38px;line-height:1
     if(wh.spinning) return; wh.mode=b.dataset.wmode; wh.pendingRemove=null; $("wFull").hidden=true;
     document.querySelectorAll("[data-wmode]").forEach(function(x){x.setAttribute("aria-pressed",x===b?"true":"false")});
     $("wAddRow").hidden=wh.mode==="dares";
-    if(wh.mode==="dares"){ wh.auto=false; whFill(whDares()); } else { wh.auto=true; wh.base=names.slice(); whFill(wh.base.slice()); }
+    if(wh.mode==="dares"){ wh.auto=false; whFill(whDares(sober)); } else { wh.auto=true; wh.base=names.slice(); whFill(wh.base.slice()); }
   }; });
   function whConfetti(){
     var box=$("wRes");
@@ -1140,7 +1160,7 @@ h2.title{font-family:var(--display);font-weight:800;font-size:38px;line-height:1
     if(pending!=null&&wh.items[pending]){ whRemove(pending); setTimeout(whSpin,reduceMotion?50:620); return; }
     $("wRes").innerHTML=""; $("wFull").hidden=true; wh.spinning=true; whUi();
     try{ac=ac||new(window.AudioContext||window.webkitAudioContext)()}catch(e){}
-    var tot=whTotal(), pick=Math.floor(Math.random()*wh.items.length), acc=0;
+    var tot=whTotal(wh.items), pick=Math.floor(Math.random()*wh.items.length), acc=0;
     for(var i=0;i<pick;i++) acc+=wh.items[i].w;
     var seg=wh.items[pick].w/tot*Math.PI*2, center=acc/tot*Math.PI*2+seg/2;
     var jitter=(Math.random()-0.5)*seg*0.7;
@@ -1159,7 +1179,7 @@ h2.title{font-family:var(--display);font-weight:800;font-size:38px;line-height:1
       $("wRes").innerHTML='<b>'+esc(nm)+'</b>'; whConfetti();
       beep(660,.12); setTimeout(function(){beep(990,.25)},120);
       try{navigator.vibrate&&navigator.vibrate([60,40,120])}catch(e){}
-      if(wh.mode==="dares"){ var full=whFull(nm); $("wFull").hidden=false; $("wFull").innerHTML="<small>ต้องทำ</small>"+esc(full); autoSay(full); }
+      if(wh.mode==="dares"){ var full=whFull(nm,sober); $("wFull").hidden=false; $("wFull").innerHTML="<small>ต้องทำ</small>"+esc(full); autoSay(full); }
       else autoSay("ได้ "+nm,"ได้ "+nm);
       wh.drawn.push(nm);
       if(wh.auto){
@@ -1179,7 +1199,7 @@ h2.title{font-family:var(--display);font-weight:800;font-size:38px;line-height:1
   }
   $("wAddBtn").onclick=whAddName;
   $("wAdd").addEventListener("keydown",function(e){if(e.key==="Enter"){e.preventDefault();whAddName()}});
-  $("wReset").onclick=function(){ if(wh.spinning) return; cancelAnimationFrame(wh.raf); wh.pendingRemove=null; $("wFull").hidden=true; whFill(wh.mode==="dares"?whDares():wh.base.slice()); };
+  $("wReset").onclick=function(){ if(wh.spinning) return; cancelAnimationFrame(wh.raf); wh.pendingRemove=null; $("wFull").hidden=true; whFill(wh.mode==="dares"?whDares(sober):wh.base.slice()); };
 
 
   /* ================= BOMB (hot potato) ================= */
@@ -1437,7 +1457,92 @@ h2.title{font-family:var(--display);font-weight:800;font-size:38px;line-height:1
     if(p.toAct===id) pkAct(p,id,"fold"); else { p.folded.push(id); if(pkLive(p).length===1) p.ready="win"; }
     if(p.ready==="win") pkSettle(p,mp.pkBoard);
   }
-  var MPG=[{id:"story",t:"เล่าหรือดื่ม",min:2},{id:"spy",t:"คนโกหก",min:3},{id:"vote",t:"โหวตลับ",min:3},{id:"who",t:"ใครพิมพ์",min:3},{id:"fast",t:"กดเร็วชนะ",min:2},{id:"poker",t:"โป๊กเกอร์",min:2}];
+  /* Shared wheel. The host locks the labels and picks once per spin.
+     Presence changes only affect the next draw. */
+  var MP_WHEEL_MS=3400;
+  function mpStartWheel(mode){
+    var st=mp.st;
+    if(!mp.host||!st||st.order.length<2) return;
+    if(st.g==="wheel"&&(st.wheel.spin||st.wheel.mode===mode)) return;
+    mpHostDo(function(st){
+      // Switching to a dare between draws must not put a name back in the wheel.
+      var drawn=st.wheel?st.wheel.drawn:[];
+      st.g="wheel";
+      st.wheel={mode:mode,sb:sober,drawn:drawn,pool:[],pick:-1,spin:false};
+    });
+  }
+  function mpWheelRemaining(w,roster){
+    return roster.filter(function(n){return w.drawn.indexOf(n)<0});
+  }
+  function mpWheelLabels(w,roster){
+    if(w.mode==="dares") return whDares(w.sb);
+    if(w.pool.length) return w.pool;
+    var left=mpWheelRemaining(w,roster);
+    return left.length?left:roster;
+  }
+  function mpSpinWheel(roster){
+    var w=mp.st.wheel;
+    if(!mp.host||mp.st.g!=="wheel"||w.spin||roster.length<2) return;
+    mpHostDo(function(){
+      if(w.mode==="names"){
+        w.drawn=w.drawn.filter(function(n){return roster.indexOf(n)>-1});
+        if(w.drawn.length===roster.length) w.drawn=[];
+        w.pool=mpWheelRemaining(w,roster);
+      }
+      var labels=mpWheelLabels(w,roster);
+      w.pick=Math.floor(Math.random()*labels.length);
+      w.spin=labels.length>1;
+      if(w.mode==="names") w.drawn.push(labels[w.pick]);
+    });
+    if(w.spin) mp.wheelTimer=setTimeout(function(){
+      if(!mp.room||mp.st.g!=="wheel"||mp.st.wheel!==w) return;
+      mpHostDo(function(){w.spin=false});
+    },MP_WHEEL_MS);
+  }
+  function mpWheelHtml(st,roster){
+    var w=st.wheel, dares=w.mode==="dares", labels=mpWheelLabels(w,roster);
+    var ready=roster.length>=2, lock=w.spin||!ready?' disabled':'';
+    var left=mpWheelRemaining(w,roster).length;
+    var h='<div id="mpWheel" data-round="'+(w.spin?'spin':st.v)+'">';
+    if(mp.host){
+      h+='<div class="seg"><button type="button" data-mpwmode="names" aria-pressed="'+(!dares)+'"'+lock+'>สุ่มชื่อคน</button>'+
+        '<button type="button" data-mpwmode="dares" aria-pressed="'+dares+'"'+lock+'>สุ่มคำท้า</button></div>';
+    } else h+='<b>วงล้อ'+(dares?'สุ่มคำท้า':'สุ่มชื่อคน')+'</b>';
+    h+='<div class="wwrap"><div class="wptr" aria-hidden="true"></div>'+
+      '<canvas id="mpWheelCanvas" width="760" height="760" role="img" aria-label="วงล้อ'+(dares?'คำท้า':'รายชื่อ')+'"></canvas>'+
+      '<div class="whub">'+labels.length+'</div></div><div id="mpWheelResult">';
+    if(w.spin) h+='กำลังหมุน…';
+    else if(w.pick>=0){
+      var name=labels[w.pick];
+      h+='<strong>'+esc(dares?whFull(name,w.sb):name)+'</strong>';
+      if(!dares) h+='<span class="hint">'+(left?'เหลืออีก '+left+' คน':'ครบทุกคนแล้ว')+'</span>';
+    } else h+=dares?'ใครไม่สะดวก ข้ามได้เลย':left&&left<roster.length?'เหลืออีก '+left+' คน':'สุ่มทีละคน ไม่ซ้ำจนครบวง';
+    h+='</div>';
+    if(!ready&&!w.spin) h+='<p class="hint">รอเพื่อนเข้าห้องอีกคน</p>';
+    if(mp.host){
+      var caption=w.pick<0?'หมุนเลย':'หมุนต่อ';
+      if(!dares&&left===1) caption='คนสุดท้าย';
+      if(!dares&&!left) caption='หมุนรอบใหม่';
+      if(w.spin) caption='กำลังหมุน…';
+      h+='<div class="row2"><button class="btn ghost" type="button" data-mplobby="1">เปลี่ยนเกม</button>'+
+        '<button class="btn" type="button" data-mpspin="1"'+lock+'>'+caption+'</button></div>';
+    } else if(ready&&!w.spin) h+='<p class="hint">รอเจ้าของห้องหมุนวงล้อ</p>';
+    return h+'</div>';
+  }
+  function mpWheelDraw(w,roster){
+    var cv=$("mpWheelCanvas"), items=whItems(mpWheelLabels(w,roster));
+    var step=Math.PI*2/items.length, start=-Math.PI/2-step/2, end=start-step*Math.max(0,w.pick);
+    if(!w.spin||reduceMotion){ whPaint(cv,items,w.spin?start:end,items.length<=4); return; }
+    var t0=performance.now();
+    function frame(now){
+      if(!cv.isConnected||!mp.room) return;
+      var t=Math.min(1,Math.max(0,(now-t0)/MP_WHEEL_MS));
+      whPaint(cv,items,start+(end+Math.PI*10-start)*(1-Math.pow(1-t,4)),items.length<=4);
+      if(t<1) requestAnimationFrame(frame);
+    }
+    frame(t0);
+  }
+  var MPG=[{id:"story",t:"เล่าหรือดื่ม",min:2},{id:"spy",t:"คนโกหก",min:3},{id:"vote",t:"โหวตลับ",min:3},{id:"who",t:"ใครพิมพ์",min:3},{id:"fast",t:"กดเร็วชนะ",min:2},{id:"wheel",t:"วงล้อ",min:2},{id:"poker",t:"โป๊กเกอร์",min:2}];
   function mpLink(){ var base=location.origin&&location.origin!=="null"?location.origin+location.pathname:location.href.split("?")[0]; return base+"?room="+mp.code; }
   function mpLinkHtml(){ return '<div class="box"><small>ลิงก์ชวนเพื่อน</small><span style="word-break:break-all;font-size:14px">'+esc(mpLink())+'</span><div class="row2" style="margin-top:8px"><button class="btn" type="button" data-mpcopy="1">คัดลอกลิงก์</button><button class="btn" type="button" data-mpshare="1">แชร์</button></div></div>'; }
   function mpCopy(txt,btn){
@@ -1460,8 +1565,9 @@ h2.title{font-family:var(--display);font-weight:800;font-size:38px;line-height:1
     return '<div class="passcard" style="flex:none;padding:18px"><small>เข้าห้องแล้ว</small><strong style="font-size:26px">รอเจ้าของห้องเลือกเกม</strong><p>แตะเกมที่อยากเล่นเพื่อเสนอ (แตะซ้ำเพื่อยกเลิก)</p></div>'+
       '<div class="mpbtns">'+MPG.map(function(g){ return '<button class="level" type="button" data-mpsg="'+g.id+'"'+(mine===g.id?' style="border-color:var(--story)"':'')+'><b>'+(mine===g.id?'✓ ':'')+esc(g.t)+'</b><span>'+(cnt[g.id]?cnt[g.id]+' คนเสนอ':'เสนอเกมนี้')+'</span></button>'; }).join("")+'</div>'+mpLinkHtml();
   }
-  function mpLobby(){ mpHostDo(function(st){ st.g="lobby"; st.card=null; }); }
+  function mpLobby(){ mpHostDo(function(st){ clearTimeout(mp.wheelTimer); delete st.wheel; st.g="lobby"; st.card=null; }); }
   $("mpLeave").onclick=function(){
+    clearTimeout(mp.wheelTimer);
     if(mp.room){ try{mp.unsub&&mp.unsub()}catch(e){} mp.room.presence({c:null,st:null,act:null,r:null,nm:null}).catch(function(){}); if(!mp.lobby) mp.room.leave().catch(function(){}); }
     mp.room=null; mp.pending=""; show("mpJoin");
   };
@@ -1594,9 +1700,12 @@ h2.title{font-family:var(--display);font-weight:800;font-size:38px;line-height:1
           '<button class="level" type="button" data-mpspy="1"'+(order.length<3?' disabled':'')+'><b>คนโกหก</b><span>'+(order.length<3?'ต้องมีอย่างน้อย 3 คน':'แจกคำลับให้ทุกเครื่อง')+'</span></button>'+
           '<button class="level" type="button" data-mpvote="1"'+(order.length<3?' disabled':'')+'><b>โหวตลับ</b><span>'+(order.length<3?'ต้องมีอย่างน้อย 3 คน':'โหวตในมือถือตัวเอง เฉลยพร้อมกัน')+'</span></button>'+
           '<button class="level" type="button" data-mpwho="1"'+(order.length<3?' disabled':'')+'><b>ใครพิมพ์</b><span>'+(order.length<3?'ต้องมีอย่างน้อย 3 คน':'ทุกคนพิมพ์คำตอบ แล้วทายว่าใครเขียน')+'</span></button>'+
-          '<button class="level" type="button" data-mpfast="1"'+(order.length<2?' disabled':'')+'><b>กดเร็วชนะ</b><span>จอเขียวแล้วกด ช้าสุดดื่ม</span></button>'+
+          '<button class="level" type="button" data-mpfast="1"'+(order.length<2?' disabled':'')+'><b>กดเร็วชนะ</b><span>'+esc(S("จอเขียวแล้วกด ช้าสุดดื่ม"))+'</span></button>'+
+          '<button class="level" type="button" data-mpgo="wheel"'+(order.length<2?' disabled':'')+'><b>วงล้อ</b><span>'+(order.length<2?'ต้องมีอย่างน้อย 2 คน':'สุ่มชื่อไม่ซ้ำ หรือสุ่มคำท้าพร้อมกัน')+'</span></button>'+
           '</div>'+mpPkLobbyHtml(st,order);
       } else h+=mpGuestLobby(st,order);
+    } else if(st.g==="wheel"&&st.wheel){
+      h+=mpWheelHtml(st,order.map(nm));
     } else if(st.g==="story"){
       var mine=st.turn===mp.me;
       if(st.last){ var lp=nm(st.last.p); h+='<div class="box"><small>ตาที่แล้ว</small>'+esc(lp)+(st.last.a==="tell"?' เล่าแล้ว':(st.sb?' ไม่เล่า รับโทษ: '+esc(st.last.pen||""):' ไม่เล่า ดื่ม'))+'</div>'; }
@@ -1680,7 +1789,13 @@ h2.title{font-family:var(--display);font-weight:800;font-size:38px;line-height:1
     body.querySelectorAll("[data-mpsg]").forEach(function(b){b.onclick=function(){ mpAct("sg:"+b.dataset.mpsg); }});
     body.querySelectorAll("[data-mpcopy]").forEach(function(b){b.onclick=function(){ mpCopy(mpLink(),b); }});
     body.querySelectorAll("[data-mpshare]").forEach(function(b){b.onclick=function(){ if(navigator.share){ navigator.share({title:"วงเหล้า",text:"เข้าห้อง "+mp.code+" เล่นเกมด้วยกัน",url:mpLink()}).catch(function(){}); } else mpCopy(mpLink(),b); }});
-    body.querySelectorAll("[data-mpgo]").forEach(function(b){b.onclick=function(){ var g=b.dataset.mpgo; if(g==="story") mpStartStory(0); else if(g==="spy") mpStartSpy(); else if(g==="vote") mpStartVote(); else if(g==="who") mpStartWho(); else if(g==="fast") mpStartFast(); }});
+    body.querySelectorAll("[data-mpgo]").forEach(function(b){b.onclick=function(){ var g=b.dataset.mpgo; if(g==="story") mpStartStory(0); else if(g==="spy") mpStartSpy(); else if(g==="vote") mpStartVote(); else if(g==="who") mpStartWho(); else if(g==="fast") mpStartFast(); else if(g==="wheel") mpStartWheel("names"); }});
+    if(st&&st.g==="wheel"&&st.wheel){
+      body.scrollTop=0;
+      mpWheelDraw(st.wheel,order.map(nm));
+      body.querySelectorAll("[data-mpwmode]").forEach(function(b){b.onclick=function(){mpStartWheel(b.dataset.mpwmode)}});
+      body.querySelectorAll("[data-mpspin]").forEach(function(b){b.onclick=function(){mpSpinWheel(order.map(nm))}});
+    }
     body.querySelectorAll("[data-mpreveal]").forEach(function(b){b.onclick=mpReveal});
     body.querySelectorAll("[data-mplobby]").forEach(function(b){b.onclick=mpLobby});
     body.querySelectorAll("[data-mpvote]").forEach(function(b){b.onclick=mpStartVote});
