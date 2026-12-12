@@ -78,7 +78,7 @@ async function join(name, code, sober=false, staleData=false, listen=false) {
   w.localStorage.setItem("wongluea-sober", JSON.stringify(sober));
   const append = w.document.head.appendChild.bind(w.document.head);
   w.document.head.appendChild = el => {
-    if (el.src?.endsWith("/net.js")) w.eval(read("net.js"));
+    if (el.src && new URL(el.src).pathname==="/net.js") w.eval(read("net.js"));
     if (el.src?.includes("/data.js?")) w.eval(read("data.js"));
     if(listen&&el.src?.includes("/voice-")){
       const file=new URL(el.src).pathname.slice(1);
@@ -172,6 +172,34 @@ async function pokerAudio(){
   console.log("PASS synced blind changes, turn ownership, private cards silent, flop, fold and local mute");
 }
 
+async function departingPlayers(){
+  const a=await join("เจ้าห้อง");
+  const code=a.find("#mpCodeTxt").textContent;
+  const b=await join("เพื่อนหนึ่ง",code),c=await join("เพื่อนสอง",code);
+  await until(()=>!a.find("[data-mpspy]").disabled);
+  a.click("[data-mpvote]");
+  await until(()=>b.find("[data-mpvoteto]")&&c.find("[data-mpvoteto]"));
+  a.click("[data-mpvoteto]");b.click("[data-mpvoteto]");
+  await until(()=>a.find("#mpLive")?.textContent.startsWith("2/3"));
+  c.click("#mpLeave");
+  await until(()=>a.find(".bars .top .bc")?.textContent==="2");
+  a.click("[data-mplobby]");
+  await until(()=>b.find("[data-mpsg]"));
+  const d=await join("เพื่อนสาม",code);
+  await until(()=>!a.find("[data-mpspy]").disabled);
+  a.click("[data-mpwho]");
+  await until(()=>d.find("#mpAns")&&b.find("#mpAns"));
+  a.find("#mpAns").value="ยังพิมพ์อยู่";
+  d.find("#mpAns").value="ออกก่อน";d.click("[data-mpans]");
+  await until(()=>!a.find("[data-mpwhostart]").disabled);
+  assert.equal(a.find("#mpAns").value,"ยังพิมพ์อยู่");
+  d.click("#mpLeave");
+  await until(()=>a.find("#mpLive")?.textContent.startsWith("0/2"));
+  assert.ok(a.find("[data-mpwhostart]").disabled);
+  b.click("#mpLeave");a.click("#mpLeave");
+  console.log("PASS votes finish after leave, answers of departed players are excluded");
+}
+
 async function otherGameAudio(){
   const a=await join("กานต์",null,true,false,true);
   const code=a.find("#mpCodeTxt").textContent;
@@ -189,7 +217,12 @@ async function otherGameAudio(){
   await heard(()=>a.click("[data-mpvote]"),/ใครมีโอกาสมากที่สุด/);
   await heard(()=>a.click("[data-mpvotereveal]"),/ปิดโหวต/);await lobby();
   await heard(()=>a.click("[data-mpwho]"),/./);
+  assert.equal(a.find("[data-mpwhostart]").disabled,true,"Can't reveal an empty answer list");
+  a.click("[data-mpwhostart]");
+  assert.ok(a.find("#mpAns"));
+  assert.ok(a.find("[data-mplobby]"));
   a.find("#mpAns").value="ข้อความของผู้เล่น"; a.click("[data-mpans]");
+  assert.equal(a.find("[data-mpwhostart]").disabled,false);
   await heard(()=>a.click("[data-mpwhostart]"),/ใครเป็นคนพิมพ์/);
   await heard(()=>a.click("[data-mpwhoreveal]"),/เฉลย/);
   await heard(()=>a.click("[data-mpwhonext]"),/หมดคำตอบ/);await lobby();
@@ -216,6 +249,25 @@ async function otherGameAudio(){
   a.w.setInterval=(f,ms)=>interval(f,ms===800||ms===1000?1:ms);
   await solo("guessSetup",["#guessStart","#gGo"],/หมดเวลา/);
   assert.ok(a.calls.every(Boolean));
+  a.w.setInterval=interval;
+  a.click(".screen.on [data-back]");
+  let countdown;
+  a.w.setInterval=(fn,ms)=>{
+    const id=interval(fn,ms);
+    if(ms===800) countdown=id;
+    return id;
+  };
+  const cancel=a.w.clearInterval;
+  a.w.clearInterval=id=>{if(id===countdown)countdown=null;cancel(id)};
+  a.click("[data-go=guessSetup]");a.click("#guessStart");a.click("#gGo");
+  assert.ok(countdown,"A countdown is running");
+  a.click(".screen.on [data-back]");
+  assert.equal(countdown,null,"Leaving before the first word cancels the countdown");
+  a.click("[data-go=bomb]");a.click("#bombBtn");a.click("#bombBtn");
+  a.click(".screen.on [data-back]");a.click("[data-go=bomb]");
+  assert.doesNotMatch(a.find("#bombBtn").textContent,/ส่งต่อแล้ว/);
+  assert.ok(!a.find("#bombCard.live"));
+  console.log("PASS empty answers guarded, countdown and bomb stop on exit");
   console.log("PASS party, story, Kings, bomb, high-low, spy, guessing, online vote, anonymous answers, wheel and reaction cues");
 }
 async function run() {
@@ -223,6 +275,7 @@ async function run() {
   assert.ok(html.includes('src="data.js?v='+version+'"'), "Update the data.js cache version to "+version);
   await staleLobby();
   await pokerAudio();
+  await departingPlayers();
   await otherGameAudio();
   const host=await join("มะลิ", null, true);
   const code=host.find("#mpCodeTxt").textContent;

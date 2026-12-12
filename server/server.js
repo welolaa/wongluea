@@ -1,5 +1,5 @@
 // เกมวงเหล้า: static site + room relay over WebSocket.
-// Rooms hold each phone's presence and send the full list to everyone in the room.
+// The host processes classic-game actions. Guests see only their own private data.
 // Poker uses private seat views. Other games keep the state in the host's presence.
 "use strict";
 const http = require("http"), fs = require("fs"), path = require("path");
@@ -8,6 +8,7 @@ const { WebSocketServer } = require("ws");
 const { Table } = require("./poker");
 const { Monitor } = require("./monitor");
 const { Night,standings } = require("./night");
+const { guestView } = require("../net");
 
 const PORT = +process.env.PORT || 8790, HOST = process.env.BIND || "127.0.0.1";
 const SITE = path.resolve(process.env.SITE || path.join(__dirname, ".."));
@@ -91,8 +92,8 @@ function broadcast(room) {
     for(const m of room.members.values())if(m.ws)send(m.ws,{t:"all",pres,table:room.table.view(m.id)});
     return;
   }
-  const msg = JSON.stringify({ t: "all", pres, nightScores:standings(room), saved:!!room.table, deskSaved:!!room.desk, away:room.table?[...room.table.away]:[] });
-  for (const m of room.members.values()) if (m.ws && m.ws.readyState === 1) m.ws.send(msg);
+  const status = {t:"all",nightScores:standings(room),saved:!!room.table,deskSaved:!!room.desk,away:room.table?[...room.table.away]:[]};
+  for(const m of room.members.values())if(m.ws)send(m.ws,{...status,pres:m===room.owner?pres:guestView(pres,m.id)});
 }
 function promote(room){
   const remote=room.table?.monitor&&room.members.get(room.table.remote);

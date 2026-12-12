@@ -1,9 +1,37 @@
 /* Multi-phone rooms without accounts, for the stand-alone site.
    Phones connect directly (WebRTC via PeerJS). The host phone owns the room:
-   it collects everyone's presence and sends the full list back to each phone.
+   it collects everyone's presence and sends a private view to each phone.
    Same shape as the subset of Claude's room API the game uses:
    join(name, {host, name}) -> {peers, presence, onPeers, connected, leave}. */
 (function(){
+  // Both the WebSocket relay and PeerJS need the same classic-game visibility rules.
+  // Only the host processes individual actions (secret votes and anonymous answers).
+  function guestView(pres,viewer){
+    // Keep a plain object for PeerJS binary serialization.
+    var view={...pres};
+    Object.keys(pres).forEach(function(id){
+      var member=view[id]=Object.assign({},pres[id]);
+      delete member.act;
+      if(!member.st)return;
+      var st=member.st=Object.assign({},member.st);
+      if(st.spy&&st.spy.w){
+        var words=st.spy.w;
+        st.spy=Object.assign({},st.spy,{w:{}});
+        if(Object.prototype.hasOwnProperty.call(words,viewer))st.spy.w[viewer]=words[viewer];
+      }
+      // In PeerJS poker, only non-folded hands at showdown become public.
+      var p=st.poker;
+      if(p&&p.hands){
+        st.poker=Object.assign({},p,{hands:{}});
+        Object.keys(p.hands).forEach(function(seat){
+          if(seat===viewer||(p.res&&p.res.show&&Array.isArray(p.folded)&&!p.folded.includes(seat)))
+            st.poker.hands[seat]=p.hands[seat];
+        });
+      }
+    });
+    return view;
+  }
+  if(typeof window==="undefined"&&typeof module!=="undefined"){module.exports={guestView:guestView};return}
   var PREFIX = "wongluea-v1-";
   var PEER_OPTS = { debug: 0, config: { iceServers: [
     { urls: "stun:stun.l.google.com:19302" }, { urls: "stun:stun1.l.google.com:19302" } ] } };
@@ -31,8 +59,7 @@
       errHandlers.slice().forEach(function(h){ try{ h && h({ code: code, message: code }); }catch(e){} });
     }
     function broadcast(){
-      var msg = { t: "all", pres: pres };
-      Object.keys(conns).forEach(function(id){ try{ conns[id].send(msg); }catch(e){} });
+      Object.keys(conns).forEach(function(id){ try{ conns[id].send({t:"all",pres:guestView(pres,id)}); }catch(e){} });
     }
     function nameTaken(id, nm){
       return Object.keys(pres).some(function(k){ return k !== id && pres[k] && norm(pres[k].nm) === norm(nm) && norm(nm); });

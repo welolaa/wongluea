@@ -11,8 +11,24 @@ const server=require("../server/server.js");
 test("room client URL matches the current file",()=>{
   const {readFileSync}=require("node:fs");
   const read=file=>readFileSync(require.resolve("../"+file),"utf8").replace(/\r\n/g,"\n");
-  const version=require("node:crypto").createHash("sha256").update(read("net-ws.js")).digest("hex").slice(0,12);
-  assert.ok(read("index.html").includes("net-ws.js?v="+version),"Update the net-ws.js cache version to "+version);
+  for(const file of ["net-ws.js","net.js"]){
+    const version=require("node:crypto").createHash("sha256").update(read(file)).digest("hex").slice(0,12);
+    assert.ok(read("index.html").includes(file+"?v="+version),"Update the "+file+" cache version to "+version);
+  }
+});
+
+test("guest views hide action payloads, other roles and folded PeerJS cards",()=>{
+  const {guestView}=require("../net");
+  const hands={a:["Qs","5c"],b:["6h","2c"],c:["Ah","Ks"]};
+  const poker={hands,folded:["c"],res:null};
+  const pres={a:{st:{poker,spy:{w:{a:"one",b:"two"}}}},b:{act:{n:1,a:"vote:a"}}};
+  assert.deepEqual(guestView(pres,"b").a.st.poker.hands,{b:hands.b});
+  assert.deepEqual(guestView(pres,"b").a.st.spy.w,{b:"two"});
+  assert.equal(guestView(pres,"a").b.act,undefined);
+  poker.res={show:true};
+  assert.deepEqual(guestView(pres,"b").a.st.poker.hands,{a:hands.a,b:hands.b});
+  assert.equal(pres.b.act.a,"vote:a");
+  assert.equal(pres.a.st.poker.hands.c[0],"Ah");
 });
 
 test("public directory, optional locks and session lifecycle", {timeout:10000}, async t=>{
@@ -97,6 +113,20 @@ test("public directory, optional locks and session lifecycle", {timeout:10000}, 
   const player=await enter();
   assert.equal(player.reply.locked,false);
   assert.deepEqual(await list(),[{code:"0123",host:"A",count:2,locked:false,playing:false}]);
+  const viewerId=player.reply.id,hostId=open.reply.id;
+  await player.next("all");
+  open.send({t:"pres",p:{st:{g:"spy",spy:{rev:false,w:{[viewerId]:"mine",[hostId]:"private"}}}}});
+  const mine=(await player.next("all")).pres[hostId].st.spy;
+  assert.deepEqual(mine.w,{[viewerId]:"mine"});
+  const other=await enter({name:"คนดู"});
+  assert.deepEqual((await other.next("all")).pres[hostId].st.spy.w,{});
+  player.send({t:"pres",p:{act:{n:1,a:"ans:test-only"}}});
+  assert.equal((await other.next("all")).pres[viewerId].act,undefined);
+  let full;
+  do{full=(await open.next("all")).pres}while(!full[viewerId]?.act);
+  assert.equal(full[viewerId].act.a,"ans:test-only");
+  assert.equal(full[hostId].st.spy.w[hostId],"private");
+  other.send({t:"leave"});other.ws.close();
   player.send({t:"leave"}); player.ws.close();
   await rejected({name:"a"},"name_taken");
   open.send({t:"leave"}); open.ws.close();
