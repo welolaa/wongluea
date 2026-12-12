@@ -1,0 +1,131 @@
+/* Party rooms share the existing app shell and sound controls. */
+#app:has(#mpRoom.ngRoom.on){max-width:1440px;height:100dvh;padding:clamp(8px,1.6vmin,24px)}
+#app:has(#mpRoom.on .ngChooser){max-width:1200px}
+#mpRoom.ngRoom{gap:7px}
+#mpRoom.ngRoom .bar{min-height:38px}
+#mpRoom.ngRoom>.bar .pill{min-height:37px;padding:5px 11px}
+#mpRoom.ngRoom .mphead .mpcode{font-size:24px}
+.ngAudience{height:clamp(105px,21vmin,285px);text-align:center}
+.ngAudience img{max-width:100%;height:100%;object-fit:contain}
+.ngNames{display:flex;justify-content:center;gap:7px;flex-wrap:wrap}
+.ngNames span{background:#302d3e;border-radius:22px;padding:4px 14px;font-size:.9em}
+#pkPanel a.ngCredit{color:#e2d5ff}
+.ngChooser,#ngPanel{--ng:#ffca76;--surface:#211f2b;--ink:#f9f6ff;--fade:#c2bbce;--rim:#494357;color:var(--ink);min-width:0;flex-shrink:0}
+.ngChooser{padding:14px;background:linear-gradient(125deg,#292338,#1b1923);border:1px solid #554860;border-radius:22px;display:grid;gap:12px}
+.ngHeading,.ngTop,.ngRow,.ngFoot,.ngColors,.ngWords,.ngHand{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+.ngHeading>div,.ngTop>div{display:grid;gap:2px;margin-right:auto}
+.ngHeading b,.ngTop b{font:700 clamp(19px,3.4vmin,36px)/1.4 var(--display)}
+.ngHeading small,.ngTop small,#ngPanel small{color:var(--fade);font-size:14px}
+.ngTiles{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(235px,100%),1fr));gap:9px}
+.ngTiles button{display:grid;grid-template-columns:auto 1fr;align-content:center;align-items:center;gap:2px 11px;background:#14131d;border:1px solid #474254;border-radius:15px;text-align:left;padding:13px;cursor:pointer;color:white;font-size:16px;position:relative;overflow:hidden;isolation:isolate}
+.ngTiles button:before{content:"";position:absolute;inset:0;z-index:-1;background:linear-gradient(115deg,var(--ng),transparent 70%);opacity:.12}
+.ngTiles button:hover,.ngTiles button:focus-visible{border-color:var(--ng)}
+.ngTiles b{font-size:17px;color:var(--ng)}
+.ngTiles span{grid-row:1/4;font-size:30px}
+.ngTiles em{color:#bbb7ce;font-size:12px;font-style:normal}
+.ngTiles small{font-size:14px;line-height:1.42;color:#f1ecfa}
+#mpRoom.ngRoom #mpPlayers,#mpRoom.ngRoom #mpDiag{display:none}
+#mpRoom.ngRoom:fullscreen{background:#0e0e16;padding:2vmin}
+#mpRoom.ngRoom #mpBody{gap:0}
+#ngPanel{display:flex;flex:1 0 auto;gap:clamp(10px,2vmin,28px);flex-direction:column;background:radial-gradient(circle at 80% -40%,#483345 0,transparent 63%),#15141e;border:1px solid #454052;padding:clamp(12px,2vmin,28px);border-radius:22px;font-size:clamp(16px,2.1vmin,28px);font-variant-numeric:tabular-nums;overflow-wrap:anywhere}
+#ngPanel .ngTop{border-bottom:1px solid #494357;padding-bottom:10px;align-items:center}
+.ngTop b{color:var(--ng)}
+#ngTimer{color:var(--ng);font:700 clamp(21px,3.8vmin,55px)/1.35 var(--display);white-space:nowrap}
+#ngTimer.ngUrgent,#ngNote{color:#ff947e}
+#ngNote{margin:0}
+#ngNote:empty{display:none}
+.ngStage{display:flex;flex:auto;align-self:center;flex-direction:column;justify-content:center;gap:clamp(11px,1.9vmin,26px);width:min(100%,1000px);min-width:0}
+.ngTitle{text-align:center;display:grid;gap:3px}
+#ngPanel .ngTitle small{font-size:clamp(15px,2.3vmin,30px);color:var(--ng)}
+.ngTitle h2{font:700 clamp(24px,4.1vmin,58px)/1.4 var(--display);letter-spacing:-.01em;margin:0}
+.ngGrid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(138px,100%),1fr));gap:10px}
+.ngBtn,.ngCredit{padding:10px 14px;border-radius:13px;font-weight:600;color:var(--ink,#fff);background:#2b2838;border:1px solid var(--rim,#524862);line-height:1.45;font-family:var(--body);font-size:15px;cursor:pointer;min-height:44px;touch-action:manipulation}
+.ngBtn:active:not(:disabled){transform:scale(.975)}
+.ngBtn:disabled{cursor:default;opacity:.53}
+.ngBtn:hover:not(:disabled),.ngBtn:focus-visible{border-color:var(--ng,#ffca76)}
+.ngBtn.ngHot,.ngBtn.ngPeek{background:var(--ng);border-color:var(--ng);color:#17151d;font-weight:750}
+.ngBtn.ngOption{padding:18px 8px;font-size:clamp(17px,2.6vmin,32px);color:var(--ng)}
+.ngWait,.ngQuote,.ngSecret,.ngResult,.ngChain,.ngSketch{background:var(--surface);border:1px solid var(--rim);border-radius:17px;padding:clamp(12px,2.1vmin,29px)}
+.ngQuote,.ngWait{text-align:center;line-height:1.65}
+.ngWait{color:#c0f2d9}
+.ngSecret{text-align:center}
+#ngHidden{margin-top:10px;display:grid;gap:12px}
+.ngFoot{justify-content:center;border-top:1px solid var(--rim);padding-top:11px}
+.ngFoot button{flex:1 1 auto;max-width:230px}
+.ngRow{justify-content:space-between}
+.ngWords,.ngHand,.ngColors{justify-content:center}
+.ngWords b{padding:7px 12px;color:var(--ng);border-radius:25px;background:#15141e}
+.ngList{display:grid;gap:6px;min-width:0}
+.ngList>div{padding:11px 15px;background:var(--surface,#252131);border:1px solid var(--rim,#524862);border-radius:12px;display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:4px 12px;min-width:0;overflow-wrap:anywhere}
+.ngList b{color:var(--ng,#ffcb79)}
+.ngList em{font-style:normal;color:#b2ead8}
+.ngList span{white-space:pre-wrap}
+#ngForm{display:flex;align-items:stretch;gap:8px}
+#ngPanel input,#ngPanel select{padding:12px 14px;background:#111019;border:1px solid #817291;border-radius:12px;min-width:0;color:white;font:500 clamp(16px,2.35vmin,26px)/1.45 var(--body)}
+#ngPanel input{flex:1;width:100%}
+#ngForm button{flex:none}
+#ngPanel input:focus{outline:2px solid var(--ng)}
+.ngResult{display:grid;gap:9px;justify-items:center;border-color:var(--ng);text-align:center;background:linear-gradient(155deg,#352e46,#211d2d)}
+.ngResult p{margin:0}
+#ngMeme{display:flex;flex-direction:column;align-items:center;gap:3px;animation:ngIn .35s ease both}
+#ngMeme img{width:auto;height:clamp(100px,17vmin,220px);max-width:100%;object-fit:contain;border-radius:14px}
+#ngMeme b{font-size:clamp(15px,2.45vmin,35px);color:var(--ng)}
+.ngBomb{font-size:clamp(76px,16vmin,215px);line-height:1.2;text-align:center;animation:ngBomb .72s ease-in-out infinite alternate}
+@keyframes ngIn{from{opacity:0;transform:scale(.75) rotate(-5deg)}}
+@keyframes ngBomb{to{transform:scale(1.08) rotate(9deg);filter:drop-shadow(0 0 23px #ff6559b0)}}
+.ngCredit{text-align:center}
+.ngAwards{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:7px}
+.ngAwards>div{display:grid;padding:12px;background:linear-gradient(130deg,#482d30,#271f27);border:1px solid #7d5944;border-radius:14px;overflow-wrap:anywhere}
+.ngAwards b{color:#ffcb79;font-size:18px}
+.ngBook{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(165px,100%),1fr));gap:9px;margin-block:9px}
+.ngBook article{display:grid;align-content:center;justify-items:center;gap:7px;padding:10px;background:#15131e;border-radius:14px}
+.ngSketch{display:grid;gap:10px}
+.ngStage canvas{border-radius:10px;background:white;width:100%;aspect-ratio:1.5;display:block;margin:auto;max-width:560px}
+#ngCanvas{touch-action:none;cursor:crosshair;user-select:none;-webkit-user-select:none}
+.ngColors{gap:4px}
+.ngSwatch{min-height:0;padding:5px;border-radius:50%}
+.ngSwatch i{display:block;width:23px;height:23px;border-radius:50%}
+.ngSwatch[aria-pressed=true],.ngFace[aria-pressed=true]{outline:2px solid var(--ng);outline-offset:1px}
+.ngChain summary{cursor:pointer;font-weight:650;color:var(--ng);padding:5px}
+.ngCard{padding:8px 5px;background:#fff9ea;color:#242334;font:700 20px/1.35 Arial;border-radius:8px;min-width:42px;display:inline-block;text-align:center}
+.ngFace{padding:0;background:none;border:none;border-radius:8px}
+.ngFace:disabled{opacity:1}
+.ngFace[aria-pressed=true]{transform:translateY(-5px)}
+.ngCard.red{color:#c33249}
+@media (max-width:560px){
+  .ngChooser{padding:10px}
+  .ngTiles{grid-template-columns:repeat(2,minmax(0,1fr));gap:7px}
+  .ngTiles button{grid-template-columns:1fr;gap:4px;padding:10px;align-content:start}
+  .ngTiles b{font-size:15px}
+  .ngTiles small{font-size:13px}
+  .ngTiles span{grid-row:1;font-size:24px}
+  .ngHeading small,.ngTop small,#ngPanel small{font-size:13px}
+  .ngHeading b,.ngTop b{font-size:18px}
+  .ngBtn{font-size:14px;padding:9px 11px}
+  .ngStage{gap:10px}
+  .ngFoot,.ngTop{gap:5px}
+  .ngGrid{grid-template-columns:repeat(2,minmax(0,1fr))}
+  .ngHand{gap:6px}
+  .ngCard{min-width:36px;font-size:18px}
+  .ngFoot button{padding-inline:8px}
+  .ngTop>div{flex:1 1 115px}
+  #ngPanel .ngTop{column-gap:8px}
+  .ngTop .ngBtn{padding:6px 9px;min-height:38px}
+  .ngTop #ngDone{font-size:13px}
+  .ngAudience{height:100px}
+  .ngBook{grid-template-columns:1fr}
+}
+@media (min-width:1000px){
+  .ngTiles{grid-template-columns:repeat(5,minmax(0,1fr))}
+  .ngTiles button{grid-template-columns:1fr;align-content:start}
+  .ngTiles span{grid-row:1}
+  .ngGrid{grid-template-columns:repeat(auto-fit,minmax(215px,1fr))}
+  .ngBook{grid-template-columns:repeat(auto-fit,minmax(135px,1fr))}
+  .ngStage:has(.ngResult) .ngResult{grid-template-columns:32% 1fr;align-items:center}
+  .ngStage:has(.ngResult) #ngMeme{grid-column:1;grid-row:1/4}
+  .ngStage .ngResult>:not(#ngMeme){grid-column:2}
+  .ngStage .ngResult:not(:has(#ngMeme:not([hidden])))>:not(#ngMeme){grid-column:1/-1}
+  .ngFoot .ngBtn{font-size:clamp(16px,2.1vmin,27px)}
+  #mpRoom.ngRoom .mphead .mpcode{font-size:32px}
+}
+@media(prefers-reduced-motion:reduce){.ngBomb,#ngMeme{animation:none}}

@@ -1260,8 +1260,10 @@ h2.title{font-family:var(--display);font-weight:800;font-size:38px;line-height:1
 </div>
 
 <script defer src="card-scan.js"></script>
-<script id="gameData" src="data.js?v=52b458495e98"></script>
-<script src="voice.js?v=63446f2f7f97"></script>
+<link rel="stylesheet" href="night.css?v=30dd58c56e0a">
+<script src="night.js?v=ea89bdf7512d"></script>
+<script id="gameData" src="data.js?v=b26cc01d9aa7"></script>
+<script src="voice.js?v=44db8a2a2dd1"></script>
 <script>
 (function(){
   /* ================= HELPERS ================= */
@@ -2079,7 +2081,7 @@ h2.title{font-family:var(--display);font-weight:800;font-size:38px;line-height:1
       rmP=(location.hostname==="wongluea.rikaworks.com"?Promise.resolve({directory:true}):
         fetch("server.json",{cache:"no-store"}).then(function(r){if(!r.ok)throw 0;return r.json()})).then(function(info){
         rmDirectory=info.directory===true;
-        return loadJs("net-ws.js?v=48bc05b717cf");
+        return loadJs("net-ws.js?v=3020cd11e3c1");
       },function(){
         return loadJs("https://cdn.jsdelivr.net/npm/peerjs@1.5.4/dist/peerjs.min.js").then(function(){return loadJs("net.js")});
       }).then(function(){
@@ -2252,10 +2254,10 @@ h2.title{font-family:var(--display);font-weight:800;font-size:38px;line-height:1
     mp.joinErr=""; mp.t0=Date.now();
     var opts={host:host,name:name};
     if(rmDirectory){
-      opts.pin=pin; opts.listed=true; opts.watch=mpWatch; mpWatch=null; clearTimeout(mpRetry);
+      opts.night=!!festival;opts.pin=pin; opts.listed=true; opts.watch=mpWatch; mpWatch=null; clearTimeout(mpRetry);
       opts.onName=mpRoomNamed;opts.resume=resume;opts.onReaction=pkReaction;opts.onSound=pkFxPlay;
       opts.onTableError=function(code){
-        mp.err={setup:"ตรวจชื่อผู้เล่นและบลายด์ แล้วลองใหม่อีกครั้ง",version:"ให้ทุกคนโหลดหน้าเว็บใหม่ก่อนเริ่มโป๊กเกอร์",full:"โต๊ะนี้นั่งได้สูงสุด 8 คน",players:"ต้องมีอย่างน้อย 2 ที่นั่งที่มีชิป เพิ่มบอต เติมชิป หรือเริ่มวงใหม่"}[code]||"สถานะโต๊ะเปลี่ยนแล้ว ลองใหม่อีกครั้ง";
+        mp.err={nightVersion:"มีเครื่องที่เปิดเว็บรุ่นเก่า ให้เครื่องนั้นรีเฟรชก่อนเล่นเกมปาร์ตี้",nightPlayers:"จำนวนคนเล่นเปลี่ยนไป เลือกผู้เล่นแล้วลองใหม่",nightMove:"คำตอบซ้ำหรือใช้ไม่ได้ ลองใหม่อีกครั้ง",setup:"ตรวจชื่อผู้เล่นและบลายด์ แล้วลองใหม่อีกครั้ง",version:"ให้ทุกคนโหลดหน้าเว็บใหม่ก่อนเริ่มโป๊กเกอร์",full:"โต๊ะนี้นั่งได้สูงสุด 8 คน",players:"ต้องมีอย่างน้อย 2 ที่นั่งที่มีชิป เพิ่มบอต เติมชิป หรือเริ่มวงใหม่"}[code]||"สถานะโต๊ะเปลี่ยนแล้ว ลองใหม่อีกครั้ง";
         if(mp.room){mpRender(mpPeers());$("mpBody").scrollTop=0;}
       };
     }
@@ -2298,15 +2300,17 @@ h2.title{font-family:var(--display);font-weight:800;font-size:38px;line-height:1
   }
   function mpTick(){
     if(!mp.room) return;
+    if(mp.room.party&&festival&&!MPG.some(function(g){return g.id==="fib"}))MPG=MPG.concat(WL_NIGHT);
     var ps=mpPeers(), me=mp.room.peers().filter(function(p){return p.sameTab})[0]; if(me) mp.me=me.peer;
     if(mp.room.table){
       mp.wasTable=true;mp.host=!!me&&me.presence.r==="host";mp.err="";
       var owner=ps.find(function(peer){return peer.presence.r==="host"});
       mp.hostPeer=owner&&owner.peer;
-      mp.st={g:mp.room.table.monitor?"monitor":"poker",v:mp.room.table.rev,poker:mp.room.table,order:ps.map(function(peer){return peer.peer})};
+      mp.st={g:mp.room.table.night?"night":mp.room.table.monitor?"monitor":"poker",v:mp.room.table.rev,poker:mp.room.table,order:ps.map(function(peer){return peer.peer})};
       mpRender(ps);return;
     }
     if(mp.wasTable){
+      if(festival)festival.reset();
       if(liveLast)liveReset();
       pkClose();mp.wasTable=false;mp.newTable=false;mp.pkPanel="";mp.seen={};mp.lastA="";mp.act=0;
       mp.st={v:1,g:"lobby",order:[],sb:sober,n:0};mp.err="";
@@ -2555,6 +2559,12 @@ h2.title{font-family:var(--display);font-weight:800;font-size:38px;line-height:1
     frame(t0);
   }
   var MPG=[{id:"story",t:"เล่าหรือดื่ม",min:2},{id:"spy",t:"คนโกหก",min:3},{id:"vote",t:"โหวตลับ",min:3},{id:"who",t:"ใครพิมพ์",min:3},{id:"fast",t:"กดเร็วชนะ",min:2},{id:"wheel",t:"วงล้อ",min:2},{id:"poker",t:"โป๊กเกอร์",min:2}];
+  var festival=window.WLNight&&typeof WL_NIGHT!=="undefined"&&typeof WL_NIGHT_CALLS!=="undefined"?window.WLNight({
+    mp:mp,esc:esc,box:liveBox,load:load,save:save,say:liveSpeak,stop:clearSound,tone:sfx,
+    motion:function(){return !reduceMotion},hideGif:function(){return pkMuted},
+    callName:function(s,id){return laName({names:s.names,order:s.ids},id)||WL_NIGHT_CALLS[s.ids.indexOf(id)-2]},
+    clip:function(i){if(mixer.fxOn&&mixer.fxVol&&!pkMuted)pkFxPlay({id:"night",index:i==="cat"?12:pkPairs[i]},true)}
+  }):null;
   function mpLink(){ var base=location.origin&&location.origin!=="null"?location.origin+location.pathname:location.href.split("?")[0]; return base+"?room="+mp.code; }
   function mpLinkHtml(){ return '<div class="box"><small>ลิงก์ชวนเพื่อน</small><span style="word-break:break-all;font-size:14px">'+esc(mpLink())+'</span><div class="row2" style="margin-top:8px"><button class="btn" type="button" data-mpcopy="1">คัดลอกลิงก์</button><button class="btn" type="button" data-mpshare="1">แชร์</button></div></div>'; }
   function mpCopy(txt,btn){
@@ -2575,6 +2585,7 @@ h2.title{font-family:var(--display);font-weight:800;font-size:38px;line-height:1
   function mpGuestLobby(st,order){
     var sug=st.sug||{}, mine=sug[mp.me], cnt={}; Object.keys(sug).forEach(function(id){ if(order.indexOf(id)>-1) cnt[sug[id]]=(cnt[sug[id]]||0)+1; });
     return '<div class="passcard" style="flex:none;padding:18px"><small>เข้าห้องแล้ว</small><strong style="font-size:26px">รอเจ้าของห้องเลือกเกม</strong><p>แตะเกมที่อยากเล่นเพื่อเสนอ (แตะซ้ำเพื่อยกเลิก)</p></div>'+
+      (festival&&mp.room.party?'<button type="button" class="pill" data-ng="scores">คะแนนคืนนี้</button>':'')+
       '<div class="mpbtns">'+MPG.map(function(g){ return '<button class="level" type="button" data-mpsg="'+g.id+'"'+(mine===g.id?' style="border-color:var(--story)"':'')+'><b>'+(mine===g.id?'✓ ':'')+esc(g.t)+'</b><span>'+(cnt[g.id]?cnt[g.id]+' คนเสนอ':'เสนอเกมนี้')+'</span></button>'; }).join("")+'</div>'+mpLinkHtml();
   }
   function mpLobby(){ if(mp.room.table)return mp.room.play("lobby"); mpHostDo(function(st){
@@ -2584,6 +2595,7 @@ h2.title{font-family:var(--display);font-weight:800;font-size:38px;line-height:1
     st.g="lobby"; st.card=null;
   }); }
   function mpExitRoom(){
+    if(festival)festival.reset();
     liveReset();pkClose();
     $("tableMixer").hidden=true;$("mpSound").setAttribute("aria-expanded","false");
     clearTimeout(mp.fastT);clearTimeout(mp.fastLocalT);
@@ -3105,7 +3117,7 @@ h2.title{font-family:var(--display);font-weight:800;font-size:38px;line-height:1
   }
   var laFun=load("wongluea-desk-fun",true)!==false;
   function laName(p,id){
-    var name=p.names[id],key=name.toLowerCase(),seat=PK_CUES.deskSeat[lcSeat(p,id)-1];
+    var name=p.names[id],key=name.toLowerCase(),seat=PK_CUES.deskSeat[lcSeat(p,id)-1]||(typeof WL_NIGHT_CALLS!=="undefined"&&WL_NIGHT_CALLS[lcSeat(p,id)-3]);
     var alias={rick:"ริก",rik:"ริก",beam:"บีม",bb:"บีบี",ping:"ปิง",june:"จูน",boss:"บอส",bank:"แบงค์",jay:"เจ",james:"เจมส์"};
     if(Object.prototype.hasOwnProperty.call(alias,key))name=alias[key];
     if(typeof WL_DESK==="object"&&WL_DESK.names.includes(name)&&AUD[name])return name;
@@ -3113,7 +3125,7 @@ h2.title{font-family:var(--display);font-weight:800;font-size:38px;line-height:1
   }
   // Keep custom nicknames out of the shared clip map. Speak them between recorded phrases.
   function liveSpeak(words){
-    if(!roomActive()||!liveVoice||!words.length||!mixer.voiceOn||!mixer.voiceVol||document.hidden)return;
+    if(!roomActive()||(!liveVoice&&!mp.room.table?.night)||!words.length||!mixer.voiceOn||!mixer.voiceVol||document.hidden)return;
     var at=words.findIndex(function(word){return typeof word==="object"});
     if(at===-1)return tableSay(words);
     if(at)return tableSay(words.slice(0,at),{done:function(){liveSpeak(words.slice(at))}});
@@ -3414,7 +3426,7 @@ h2.title{font-family:var(--display);font-weight:800;font-size:38px;line-height:1
   function pkFxPlay(d,short){
     if(!mp.room||!mp.room.table)return;
     if(d.index===-1){if(pkClip&&pkClip.id===d.id)pkFxStop();return;}
-    if(!Number.isInteger(d.index)||!pkFxNames[d.index])return;
+    if(!Number.isInteger(d.index)||(!pkFxNames[d.index]&&!(d.id==="night"&&d.index===12)))return;
     pkFxStop();
     if(document.hidden)return;
     var clip=pkClip={id:d.id,index:d.index};
@@ -3422,18 +3434,18 @@ h2.title{font-family:var(--display);font-weight:800;font-size:38px;line-height:1
     clip.timer=setTimeout(function(){if(pkClip===clip)pkFxStop()},short?3300:22000);
     if(!audioReady())return;
     var i=d.index;
-    if(!pkBuffers.has(i))pkBuffers.set(i,fetch("reactions/s"+i+".mp3").then(function(r){
+    if(!pkBuffers.has(i))pkBuffers.set(i,fetch(i===12?"reactions/night-fail.mp3":"reactions/s"+i+".mp3").then(function(r){
       if(!r.ok)throw Error("audio");return r.arrayBuffer();
     }).then(function(bytes){return ac.decodeAudioData(bytes)}));
     pkBuffers.get(i).then(function(buffer){
       if(clip!==pkClip||document.hidden)return;
       var source=clip.source=ac.createBufferSource();source.buffer=buffer;
       if(!pkSoundBus){pkSoundBus=ac.createGain();pkSoundBus.connect(ac.destination);soundLevels()}
-      if(d.id==="desk"){
+      if(d.id==="desk"||d.id==="night"){
         var duck=ac.createGain();duck.gain.value=.34;source.connect(duck);duck.connect(pkSoundBus);
       }else source.connect(pkSoundBus);
       source.onended=function(){if(pkClip===clip)pkFxStop()};
-      source.start(0,0,short?Math.min(d.id==="desk"?1.4:3,buffer.duration):buffer.duration);
+      source.start(0,0,short?Math.min(d.id==="desk"?1.4:d.id==="night"?2.25:3,buffer.duration):buffer.duration);
     }).catch(function(){
       pkBuffers.delete(i);
       if(clip===pkClip){pkFxStop();if($("pkFxNote"))$("pkFxNote").textContent="โหลดเสียงไม่ได้ ลองอีกครั้ง";}
@@ -3938,6 +3950,7 @@ h2.title{font-family:var(--display);font-weight:800;font-size:38px;line-height:1
   function mpRender(ps){
     if(!$("mpRoom").classList.contains("on")) return;
     var st=mp.st, body=$("mpBody"), names_={};
+    if(mp.room?.table?.night&&festival)return festival.render(mp.room.table);
     if(liveState())return liveRender(liveState());
     if(st&&st.g==="spy"&&st.spy&&mp.spyRound!==st.spy.r){ mp.spyRound=st.spy.r; mp.showWord=false; }
     ps.forEach(function(p){names_[p.peer]=String(p.presence.nm).slice(0,14)});
@@ -3961,6 +3974,7 @@ h2.title{font-family:var(--display);font-weight:800;font-size:38px;line-height:1
         h+='<div class="box"><small>'+(mp.room.locked?'🔒 ห้องล็อก · บอกรหัสผ่านเพื่อนแยกจากลิงก์':'บอกเลขห้องนี้ให้เพื่อน')+'</small><span class="mpcode" style="font-size:48px">'+esc(mp.code.toUpperCase())+'</span></div>'+mpLinkHtml()+mpSugHtml(st,order,nm);
         if(mp.room.party)h+='<div class="lmEntry"><div><b>จอกลางโป๊กเกอร์</b><small>ไพ่จริง · ชิปจริง · จับเวลาและจดผล</small></div>'+
           (mp.room.deskSaved?liveButton("continue","เล่นต่อ","hot"):"")+liveButton("setup",mp.room.deskSaved?"ตั้งโต๊ะใหม่":"ตั้งโต๊ะ",mp.room.deskSaved?"":"hot")+'</div>';
+        if(mp.room.party&&festival)h+=festival.gallery();
         h+='<p class="hint">มีคนในห้อง '+order.length+' คน เลือกเกมที่จะเล่น</p><div class="mpbtns">'+
           [1,2,3,0].map(function(lv){return '<button class="level" type="button" data-mpstory="'+lv+'"><b>เล่าหรือดื่ม · '+(lv?LEVELNAME[lv]:"ผสมทุกระดับ")+'</b></button>'}).join("")+
           '<button class="level" type="button" data-mpspy="1"'+(order.length<3?' disabled':'')+'><b>คนโกหก</b><span>'+(order.length<3?'ต้องมีอย่างน้อย 3 คน':'แจกคำลับให้ทุกเครื่อง')+'</span></button>'+
@@ -4055,10 +4069,11 @@ h2.title{font-family:var(--display);font-weight:800;font-size:38px;line-height:1
     body.querySelectorAll("[data-mpact]").forEach(function(b){b.onclick=function(){b.disabled=true;mpAct(b.dataset.mpact)}});
     body.querySelectorAll("[data-mpstory]").forEach(function(b){b.onclick=function(){mpStartStory(+b.dataset.mpstory)}});
     body.querySelectorAll("[data-mpspy]").forEach(function(b){b.onclick=mpStartSpy});
+    if(festival)body.querySelectorAll('[data-ng="scores"]').forEach(function(b){b.onclick=festival.scores});
     body.querySelectorAll("[data-mpsg]").forEach(function(b){b.onclick=function(){ mpAct("sg:"+b.dataset.mpsg); }});
     body.querySelectorAll("[data-mpcopy]").forEach(function(b){b.onclick=function(){ mpCopy(mpLink(),b); }});
     body.querySelectorAll("[data-mpshare]").forEach(function(b){b.onclick=function(){ if(navigator.share){ navigator.share({title:"วงเหล้า",text:"เข้าห้อง "+mp.code+" เล่นเกมด้วยกัน",url:mpLink()}).catch(function(){}); } else mpCopy(mpLink(),b); }});
-    body.querySelectorAll("[data-mpgo]").forEach(function(b){b.onclick=function(){ var g=b.dataset.mpgo; if(g==="story") mpStartStory(0); else if(g==="spy") mpStartSpy(); else if(g==="vote") mpStartVote(); else if(g==="who") mpStartWho(); else if(g==="fast") mpStartFast(); else if(g==="wheel") mpStartWheel("names"); }});
+    body.querySelectorAll("[data-mpgo]").forEach(function(b){b.onclick=function(){ var g=b.dataset.mpgo; if(festival&&festival.find(g))return festival.start(g); if(g==="story") mpStartStory(0); else if(g==="spy") mpStartSpy(); else if(g==="vote") mpStartVote(); else if(g==="who") mpStartWho(); else if(g==="fast") mpStartFast(); else if(g==="wheel") mpStartWheel("names"); }});
     if(st&&st.g==="wheel"&&st.wheel){
       body.scrollTop=0;
       mpWheelDraw(st.wheel,order.map(nm));

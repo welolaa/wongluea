@@ -7,10 +7,11 @@ const { randomBytes, createHmac, timingSafeEqual } = require("node:crypto");
 const { WebSocketServer } = require("ws");
 const { Table } = require("./poker");
 const { Monitor } = require("./monitor");
+const { Night,standings } = require("./night");
 
 const PORT = +process.env.PORT || 8790, HOST = process.env.BIND || "127.0.0.1";
 const SITE = path.resolve(process.env.SITE || path.join(__dirname, ".."));
-const TYPES = { ".webp": "image/webp", ".mp3":"audio/mpeg", ".html": "text/html; charset=utf-8", ".js": "text/javascript; charset=utf-8", ".json": "application/json", ".md": "text/plain; charset=utf-8", ".png": "image/png", ".ico": "image/x-icon" };
+const TYPES = { ".css":"text/css; charset=utf-8", ".jpg":"image/jpeg", ".webp": "image/webp", ".mp3":"audio/mpeg", ".html": "text/html; charset=utf-8", ".js": "text/javascript; charset=utf-8", ".json": "application/json", ".md": "text/plain; charset=utf-8", ".png": "image/png", ".ico": "image/x-icon" };
 
 const server = http.createServer((req, res) => {
   let p = decodeURIComponent(new URL(req.url, "http://x").pathname);
@@ -90,7 +91,7 @@ function broadcast(room) {
     for(const m of room.members.values())if(m.ws)send(m.ws,{t:"all",pres,table:room.table.view(m.id)});
     return;
   }
-  const msg = JSON.stringify({ t: "all", pres, saved:!!room.table, deskSaved:!!room.desk, away:room.table?[...room.table.away]:[] });
+  const msg = JSON.stringify({ t: "all", pres, nightScores:standings(room), saved:!!room.table, deskSaved:!!room.desk, away:room.table?[...room.table.away]:[] });
   for (const m of room.members.values()) if (m.ws && m.ws.readyState === 1) m.ws.send(msg);
 }
 function promote(room){
@@ -105,6 +106,26 @@ function promote(room){
 function poker(room,member,d){
   if(!member?.party)return;
   const fail=code=>send(member.ws,{t:"tableError",code});
+  if(d.cmd==="nightStart"){
+    if(room.owner!==member||playing(room))return fail("stale");
+    if([...room.members.values()].some(m=>m.ws&&!m.night))return fail("nightVersion");
+    const game=new Night(room,()=>broadcast(room));
+    if(!game.start(d))return fail("nightPlayers");
+    room.parked=room.table;room.table=game;
+    for(const m of room.members.values())delete m.pres.act;
+    room.owner.pres.st={g:"lobby",v:1,order:[...room.members.keys()]};
+    game.publish();notify();return;
+  }
+  if(room.table?.night){
+    const game=room.table;
+    if(!game.command(member,d))return fail("nightMove");
+    if(!game.active){
+      room.table=room.parked;room.parked=null;
+      room.owner.pres.st={g:"lobby",v:game.rev+1,order:[...room.members.keys()]};
+      notify();
+    }
+    game.publish();return;
+  }
   if(d.cmd==="monitor"){
     if(room.owner!==member||playing(room))return fail("stale");
     if([...room.members.values()].some(m=>m.ws&&!m.party))return fail("version");
@@ -175,7 +196,7 @@ function remove(room, member) {
   notify();
 }
 function sound(room,member,index){
-  if(room.table?.monitor||!room.table?.active||!Number.isInteger(index)||index < -1||index>11)return;
+  if(room.table?.night||room.table?.monitor||!room.table?.active||!Number.isInteger(index)||index < -1||index>11)return;
   // Stops must always go through, including while a clip is still downloading.
   if(index===-1&&room.speaker!==member.id)return;
   room.speaker=index<0?null:member.id;
@@ -212,6 +233,7 @@ function join(ws, d) {
   const fail = code => send(ws, {t:"err", code});
   if (typeof code !== "string" || !/^\d{4}$/.test(code) || !name) return fail("invalid");
   let room = rooms.get(code), member;
+  if(room?.table?.night&&d.night!==1)return fail("version");
   if (d.resume) {
     member = room && [...room.members.values()].find(m => m.resume === d.resume && (room.table?.active || (room.owner===m) === host));
     if (!member) return fail("room_closed");
@@ -243,6 +265,7 @@ function join(ws, d) {
     if (host) room.owner = member;
     room.members.set(id, member);
   }
+  member.night=d.night===1&&member.party;
   ws.watching = false; ws.nick = null;
   member.ws = ws; ws.room = code; ws.id = member.id;
   if(room.table?.active){
@@ -273,7 +296,7 @@ wss.on("connection", ws => {
     }
     if(d.t==="reaction"&&ws.room){
       const room=rooms.get(ws.room),member=room?.members.get(ws.id),now=Date.now();
-      if(room?.table?.monitor||!room?.table?.active||member?.ws!==ws||!Number.isInteger(d.index)||d.index<0||d.index>10)return;
+      if(room?.table?.night||room?.table?.monitor||!room?.table?.active||member?.ws!==ws||!Number.isInteger(d.index)||d.index<0||d.index>10)return;
       const target=d.target;
       if(target!=null&&(!room.table.p.seat.includes(target)||target===member.id))return;
       if(now<member.reactAt)return;

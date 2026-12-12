@@ -45,6 +45,7 @@
     var code = String(roomName).replace(/^wl-/, ""), isHost = !!opts.host, myName = String(opts.name || "");
     var pin = opts.pin || "", resume = opts.resume || null, listed = opts.listed === true;
     var lobby = opts.watch, onName = opts.onName, onSound=opts.onSound, onReaction=opts.onReaction, onTableError=opts.onTableError;
+    var night=opts.night?1:0;
     opts = null;
     var me = null, ws = null, pres = {}, mine = { nm: myName, c: code }, handlers = [], errHandlers = [];
     var closed = false, isConnected = false, snap = Object.freeze([]), settled = false, retry = null;
@@ -102,7 +103,7 @@
         lobby = null;
         ws.onopen = function(){
           if (closed) return ws.close();
-          send({ t:"join", code:code, name:myName, host:isHost, pin:pin, listed:listed, reconnect:true, party:1, resume:resume });
+          send({ t:"join", code:code, name:myName, host:isHost, pin:pin, listed:listed, reconnect:true, party:1, night:night, resume:resume });
           pin = "";
         };
         ws.onmessage = function(ev){
@@ -128,7 +129,7 @@
           else if(d.t==="reaction"){if(onReaction)onReaction(d);}
           else if (d.t === "all" && d.pres){
             var was=api.table;
-            pres=d.pres;api.table=d.table||null;api.saved=!!d.saved;api.deskSaved=!!d.deskSaved;
+            pres=d.pres;api.nightScores=d.nightScores||[];api.table=d.table||null;api.saved=!!d.saved;api.deskSaved=!!d.deskSaved;
             api.resting=!!(d.away&&d.away.includes(me));
             if((was||api.table)&&pres[me]){
               mine=clone(pres[me]);isHost=mine.r==="host";
