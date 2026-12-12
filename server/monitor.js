@@ -1,12 +1,39 @@
 "use strict";
-// Physical table only. No deck, hole cards, bets or virtual chip accounting.
-const {PK_LEVELS}=require("../data.js");
+// Physical table only. The board and voluntarily exposed showdown cards
+// are entered by the operator. No deck, private cards or virtual chip balances.
+const {PK_LEVELS,pkBest,pkCmp,pkName}=require("../data.js");
 const integer=(n,lo,hi)=>Number.isSafeInteger(n)&&n>=lo&&n<=hi;
 function clean(s){
   return typeof s==="string"?s.normalize("NFC").replace(/[\u0000-\u001f\u007f\u200b-\u200f\u202a-\u202e\u2060-\u206f\ufeff]/g,"").trim().replace(/\s+/g," "):"";
 }
 function uniqueMembers(ids,allowed){
   return Array.isArray(ids)&&ids.length<=allowed.length&&new Set(ids).size===ids.length&&ids.every(i=>allowed.includes(i));
+}
+function publicCards(cards){
+  return Array.isArray(cards)&&cards.every(c=>typeof c==="string"&&/^[2-9TJQKA][shdc]$/.test(c))
+    &&new Set(cards).size===cards.length;
+}
+// Compare all 21 five-card combinations. Suits never break a tie.
+function compare(p,entries){
+  if(p.board.length!==5||!Array.isArray(entries)||entries.length<2||entries.length>p.seat.length)return null;
+  const ids=entries.map(e=>e?.id);
+  if(!uniqueMembers(ids,p.seat)||entries.some(e=>!Array.isArray(e.cards)||e.cards.length!==2))return null;
+  if(!publicCards(p.board.concat(...entries.map(e=>e.cards))))return null;
+  let high=null,second=null,winners=[];
+  const rows=entries.map(({id,cards})=>{
+    const best=[],score=pkBest(p.board.concat(cards),best),diff=high?pkCmp(score,high):1;
+    if(diff>0){second=high;high=score;winners=[];}
+    else if(diff<0&&(!second||pkCmp(score,second)>0))second=score;
+    if(diff>=0)winners.push(id);
+    return {id,cards,best,label:pkName(score)};
+  });
+  winners.sort((a,b)=>p.order.indexOf(a)-p.order.indexOf(b));
+  // Only call out an actual kicker, never a pair rank, straight or flush high card.
+  const firstKicker=({0:2,1:2,2:3,3:2,7:2})[high[0]];
+  const deciding=second&&high.findIndex((v,i)=>v!==second[i]);
+  const kicker=winners.length===1&&firstKicker&&deciding>=firstKicker?[high[deciding],second[deciding]]:null;
+  return {rows,winners,kicker,rank:high[0]===8&&high[1]===12?9:high[0],score:high,
+    boardPlays:pkCmp(pkBest(p.board),high)===0};
 }
 class Monitor{
   constructor(room,changed){
@@ -21,7 +48,7 @@ class Monitor{
       !integer(d.dealer,0,names.length-1)||!integer(d.hand,1,99999))return false;
     this.since=Date.now();this.carried=0;this.paused=false;
     const all=names.map((_,i)=>i);
-    this.p={monitor:true,names,all,seat:all,next:all,h:d.hand,dealer:d.dealer,
+    this.p={monitor:true,names,all,order:all,seat:all,next:all,h:d.hand,dealer:d.dealer,board:[],showdown:null,
       sbBase:d.sb,bbBase:d.bb,minutes:d.minutes,level:0,levelStart:0,force:false,
       handStart:0,shot:null,wins:all.map(()=>0),history:[],count:0,action:"begin"};
     this.active=true;return true;
@@ -53,13 +80,16 @@ class Monitor{
     // Keep exactly one undo point, including the expired level and any evicted entry.
     this.saved={...p,history:p.history.slice(),wins:p.wins.slice(),shot:null};
     const row={h:p.h,dealer:p.dealer,...this.positions(),sb:b.sb,bb:b.bb,winners:ids,
+      board:p.board,showdown:p.showdown,
       reason:d.reason,rank:d.rank??null,pot:d.pot??null,seconds:Math.floor((time-p.handStart)/1000)};
     p.history.unshift(row);if(p.history.length>100)p.history.pop();
     for(const i of ids)p.wins[i]++;
     p.count++;p.h++;p.handStart=time;p.shot=null;
     if(b.due){p.level++;p.levelStart=time;}
     p.force=false;p.seat=p.next;
-    p.dealer=p.seat.find(i=>i>p.dealer)??p.seat[0];
+    const start=p.order.indexOf(p.dealer)+1;
+    p.dealer=p.order.slice(start).concat(p.order.slice(0,start)).find(id=>p.seat.includes(id));
+    p.board=[];p.showdown=null;
     return true;
   }
   command(member,d){
@@ -77,8 +107,26 @@ class Monitor{
         p.shot=d.seconds?this.elapsed(now)+d.seconds*1000:null;break;
       case "seats":
         if(!uniqueMembers(d.ids,p.all)||d.ids.length<2)return false;
-        p.next=p.all.filter(i=>d.ids.includes(i));break;
-      case "finish":if(!this.finish(d,now))return false;break;
+        p.next=p.order.filter(i=>d.ids.includes(i));break;
+      case "layout":
+        if(p.showdown||!uniqueMembers(d.order,p.all)||d.order.length!==p.all.length||!p.seat.includes(d.dealer))return false;
+        p.order=d.order.slice();p.seat=p.order.filter(id=>p.seat.includes(id));
+        p.next=p.order.filter(id=>p.next.includes(id));p.dealer=d.dealer;break;
+      case "board":
+        if(p.showdown||!Array.isArray(d.cards)||![0,3,4,5].includes(d.cards.length)||!publicCards(d.cards))return false;
+        p.board=d.cards.slice();break;
+      case "judge":{
+        const result=compare(p,d.entries);
+        if(!result)return false;
+        p.showdown=result;p.shot=null;break;
+      }
+      case "reopen":
+        if(!p.showdown)return false;
+        p.showdown=null;break;
+      case "save":
+        if(!p.showdown||!this.finish({winners:p.showdown.winners,rank:p.showdown.rank,reason:"show",pot:d.pot},now))return false;
+        break;
+      case "finish":if(p.showdown||!this.finish(d,now))return false;break;
       case "undo":
         if(!this.saved)return false;
         this.p=this.saved;this.saved=null;break;

@@ -14,10 +14,11 @@ function create(overrides={}){
   return g;
 }
 const win={winners:[2],reason:"show",rank:3,pot:400};
-test("physical table has no cards, bets or digital chips, and validates the roster",()=>{
+test("physical table starts without dealt cards, bets or digital chips, and validates the roster",()=>{
   const g=create(),p=g.view("tv");
   assert.equal(p.control,false);assert.ok(g.view("a").control);
-  for(const key of ["hands","stacks","bets","board","buy"])assert.ok(!(key in p));
+  assert.deepEqual(p.board,[]);assert.equal(p.showdown,null);
+  for(const key of ["hands","stacks","bets","deck","buy"])assert.ok(!(key in p));
   assert.deepEqual(g.positions(),{sbSeat:3,bbSeat:0,first:1,post:3});
   assert.equal(g.start({...config,names:["A","B"," a "]}),false);
   assert.equal(g.start({...config,bb:4}),false);
@@ -69,4 +70,71 @@ test("breaks begin on the next hand, heads-up dealer posts SB, split wins and sk
   for(let i=0;i<105;i++)assert.ok(g.act("finish",win));
   assert.equal(g.p.history.length,100);assert.equal(g.p.count,107);assert.equal(g.p.wins[2],106);
   assert.ok(g.act("undo"));assert.equal(g.p.count,106);assert.equal(g.p.history.length,100);
+});
+test("reorder keeps player identities, next dealer, breaks and heads-up positions",()=>{
+  const g=create(),order=[2,1,3,0];
+  assert.equal(g.act("layout",{order:[1,1,2,3],dealer:1}),false);
+  assert.equal(g.act("layout",{order:[0,3,1],dealer:1}),false);
+  assert.ok(g.act("seats",{ids:[0,3]}));
+  assert.ok(g.act("layout",{order,dealer:1}));
+  assert.deepEqual(g.positions(),{sbSeat:3,bbSeat:0,first:2,post:3});
+  assert.deepEqual(g.p.next,[3,0]);
+  assert.ok(g.act("finish",win));
+  assert.equal(g.p.dealer,3);assert.deepEqual(g.p.wins,[0,0,1,0]);
+  assert.deepEqual(g.positions(),{sbSeat:3,bbSeat:0,first:3,post:0});
+  assert.equal(g.act("layout",{order,dealer:1}),false);
+  assert.ok(g.act("board",{cards:["Ks","Kh","Kc","5h","7s"]}));
+  assert.equal(g.act("judge",{entries:[{id:1,cards:["As","Ac"]},{id:3,cards:["Ad","Ah"]}]}),false);
+});
+const board=["Ks","Kh","3s","6c","7d"];
+const entries=[{id:0,cards:["Kc","Ad"]},{id:1,cards:["Kd","Jd"]}];
+test("only a controller can publish exposed cards, no duplicates, incomplete or stale input",()=>{
+  const g=create(),tv=g.room.members.get("tv");
+  assert.equal(g.act("board",{cards:board},tv),false);
+  assert.ok(g.act("remote",{id:"tv"}));
+  for(const cards of [null,["Ks"],["As","Kh","T"],[4,3,2],["As","As","3c"],["As","Kh","2h","4c","5d","6d"]])
+    assert.equal(g.act("board",{cards}),false);
+  for(const n of [3,4,0,5]){
+    assert.ok(g.act("board",{cards:board.slice(0,n)},tv));
+    assert.deepEqual(g.view("a").board,board.slice(0,n));
+    if(n<5)assert.equal(g.act("judge",{entries}),false);
+  }
+  assert.equal(g.act("judge",{entries,rev:g.rev-1}),false);
+  for(const other of [null,[],entries.slice(1),[null,entries[1]],[entries[0],entries[0]],
+    ...[["As"],["As","As"],["Ad","Td"],["Ks","9c"],["4s","1d"]].map(cards=>[entries[0],{id:1,cards}])])
+    assert.equal(g.act("judge",{entries:other}),false);
+  assert.equal(g.p.showdown,null);
+});
+test("server compares kickers, ignores supplied winners, saves and restores the exact hand",()=>{
+  const g=create();
+  assert.ok(g.act("board",{cards:board}));
+  assert.ok(g.act("judge",{entries,winners:[2]}));
+  const result=g.view("tv").showdown;
+  assert.deepEqual(result.winners,[0]);assert.equal(result.rank,3);assert.deepEqual(result.kicker,[12,9]);
+  assert.equal(result.rows[0].best.length,5);assert.ok(result.rows[0].best.includes("Ad"));
+  assert.equal(g.act("board",{cards:[]}),false);assert.equal(g.act("finish",win),false);
+  assert.equal(g.act("layout",{order:g.p.order,dealer:0}),false);
+  assert.ok(g.act("reopen"));assert.equal(g.p.showdown,null);
+  assert.equal(g.act("save"),false);assert.ok(g.act("judge",{entries}));
+  assert.ok(g.act("save",{pot:400,winners:[1]}));
+  assert.deepEqual(g.p.wins,[1,0,0,0]);assert.deepEqual(g.p.board,[]);assert.equal(g.p.showdown,null);
+  assert.equal(g.p.history[0].pot,400);assert.deepEqual(g.p.history[0].showdown,result);
+  assert.equal(g.act("save"),false);
+  assert.ok(g.act("undo"));assert.deepEqual(g.p.board,board);assert.deepEqual(g.p.showdown,result);
+  assert.deepEqual(g.p.wins,[0,0,0,0]);
+});
+test("royal board, wheel, tie across suits and a higher flush",()=>{
+  const g=create();
+  for(const [cards,a,b,rank,winners,plays] of [
+    ["As Ks Qs Js Ts","2h 4d","9s 5s",9,[0,1],true],
+    ["As 2d 3c 4d 9h","5c Qc","Ah Ac",4,[0],false],
+    ["Ad Kh 5s 5h 8h","As Js","Ac Jd",2,[0,1],false],
+    ["2s 4s 6s 8s Js","5s 9d","Kd As",5,[1],false]
+  ]){
+    assert.ok(g.act("board",{cards:cards.split(" ")}));
+    assert.ok(g.act("judge",{entries:[a,b].map((s,id)=>({id,cards:s.split(" ")}))}));
+    assert.equal(g.p.showdown.rank,rank);assert.deepEqual(g.p.showdown.winners,winners);
+    assert.equal(g.p.showdown.boardPlays,plays);assert.equal(g.p.showdown.kicker,null);
+    assert.ok(g.act("save"));
+  }
 });
