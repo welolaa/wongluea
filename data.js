@@ -193,3 +193,118 @@ function pkName(sc){
   return PK_NAMES[c]+" "+R(sc[1]);
 }
 var POKER_EVENTS=["คนที่มีโพแดงในมือดื่ม","ใครหมอบตานี้ดื่ม","ทุกคนที่อยู่ถึง River ดื่มพร้อมกัน","คนชนะตานี้เลือกคนดื่มได้หนึ่งคน","ตานี้ blind เป็นสองเท่า","คนที่แพ้ตอนเปิดไพ่ดื่มสองเท่า","ทุกคนชนแก้วก่อนเริ่มตา","ตานี้ห้ามพูด ใครพูดดื่ม","คนที่ชิปเยอะที่สุดดื่ม","คนที่ถือไพ่คู่ในมือดื่ม"];
+
+/* ---- Poker chip engine (pure: works on a plain state object; the host page drives it) ---- */
+// Break an amount into the table's chip values, biggest first. Returns {parts:[[value,count]...], rest}
+function pkChips(amount, denoms){
+  var ds=denoms.slice().sort(function(a,b){return b-a}), parts=[], left=amount;
+  ds.forEach(function(d){ var n=Math.floor(left/d); if(n>0){ parts.push([d,n]); left-=n*d; } });
+  return {parts:parts, rest:left};
+}
+// Starting stack as a handy mix: about the same value in each chip, rest in the biggest that fits
+function pkStartMix(stack, denoms){
+  var ds=denoms.slice().sort(function(a,b){return a-b}), share=stack/ds.length, cnt={}, used=0;
+  ds.forEach(function(d){ cnt[d]=Math.floor(share/d); used+=cnt[d]*d; });
+  var left=stack-used;
+  ds.slice().reverse().forEach(function(d){ var n=Math.floor(left/d); cnt[d]+=n; left-=n*d; });
+  return {parts:ds.slice().reverse().filter(function(d){return cnt[d]>0}).map(function(d){return [d,cnt[d]]}), rest:left};
+}
+function pkChipText(x){ return x.parts.map(function(p){return p[0]+"×"+p[1]}).join(" · ")+(x.rest?" (+"+x.rest+" ทอนไม่ได้)":""); }
+
+function pkLive(p){ return p.seat.filter(function(id){return p.folded.indexOf(id)<0}); }
+function pkCanAct(p,id){ return p.folded.indexOf(id)<0 && p.stacks[id]>0; }
+function pkPending(p,id){ return pkCanAct(p,id) && !(p.acted.indexOf(id)>-1 && (p.bets[id]||0)===p.cur); }
+function pkNextFrom(p,from,test){ var n=p.seat.length, i=p.seat.indexOf(from); for(var k=1;k<=n;k++){ var id=p.seat[(i+k)%n]; if(test(id)) return id; } return null; }
+function pkPost(p,id,amt){ amt=Math.max(0,Math.min(amt,p.stacks[id])); p.stacks[id]-=amt; p.bets[id]=(p.bets[id]||0)+amt; p.total[id]=(p.total[id]||0)+amt; return amt; }
+function pkPot(p){ return p.seat.reduce(function(a,id){return a+(p.total[id]||0)},0); }
+function pkToCall(p,id){ return Math.max(0,Math.min(p.cur-(p.bets[id]||0), p.stacks[id])); }
+function pkMinRaiseTo(p){ return p.cur+p.minR; }
+
+// New hand. prev: the last hand's state or null. order: peers in the room, seat order. cfg: {start,sb,bb}
+function pkNewHand(prev, order, cfg, deck){
+  var stacks={}, buy={};
+  order.forEach(function(id){
+    if(prev&&prev.stacks[id]!==undefined){ stacks[id]=prev.stacks[id]; buy[id]=prev.buy[id]; }
+    else { stacks[id]=cfg.start; buy[id]=cfg.start; }
+  });
+  if(prev) Object.keys(prev.stacks).forEach(function(id){ if(stacks[id]===undefined){ stacks[id]=prev.stacks[id]; buy[id]=prev.buy[id]; } }); // keep people who stepped out
+  var seat=order.filter(function(id){return stacks[id]>0});
+  if(seat.length<2) return null;
+  var di=0; if(prev&&prev.dealer){ var pi=prev.seat.indexOf(prev.dealer);
+    for(var k=1;k<=prev.seat.length;k++){ var cand=prev.seat[(pi+k)%prev.seat.length]; if(seat.indexOf(cand)>-1){ di=seat.indexOf(cand); break; } } }
+  var hands={}; seat.forEach(function(id){ hands[id]=[deck.pop(),deck.pop()]; });
+  var n=seat.length, dealer=seat[di], sb=n===2?dealer:seat[(di+1)%n], bb=n===2?seat[(di+1)%2]:seat[(di+2)%n];
+  var p={h:(prev&&prev.h||0)+1, seat:seat, dealer:dealer, sb:sb, bb:bb, sbAmt:cfg.sb, bbAmt:cfg.bb, street:0, board:[], hands:hands,
+    folded:[], stacks:stacks, buy:buy, bets:{}, total:{}, cur:0, minR:cfg.bb, acted:[], toAct:null, ready:null, last:null, res:null};
+  pkPost(p,sb,cfg.sb); pkPost(p,bb,cfg.bb);
+  p.cur=Math.max(p.bets[sb]||0,p.bets[bb]||0);
+  pkAfter(p, bb);
+  return p;
+}
+// Decide who acts next, or whether the betting round is over.
+function pkAfter(p, from){
+  var live=pkLive(p);
+  if(live.length===1){ p.toAct=null; p.ready="win"; return; }
+  var can=live.filter(function(id){return p.stacks[id]>0});
+  var pend=can.filter(function(id){return pkPending(p,id)});
+  var done = pend.length===0 || can.length===0 || (can.length===1 && (p.bets[can[0]]||0)>=p.cur);
+  if(done){ p.toAct=null; p.ready=p.street>=3?"show":"deal"; return; }
+  p.toAct=pkNextFrom(p, from, function(id){return pkPending(p,id)});
+}
+// One action by the player whose turn it is. a: fold|check|call|raise|allin; to: raise-to amount
+function pkAct(p, id, a, to){
+  if(p.toAct!==id||p.res) return false;
+  var bet=p.bets[id]||0, need=p.cur-bet, amt=0;
+  if(a==="fold"){ p.folded.push(id); }
+  else if(a==="check"){ if(need>0) return false; p.acted.push(id); }
+  else if(a==="call"){ if(need<=0){ p.acted.push(id); a="check"; } else { amt=pkPost(p,id,need); p.acted.push(id); } }
+  else if(a==="raise"||a==="allin"){
+    var maxTo=bet+p.stacks[id];
+    to = a==="allin" ? maxTo : Math.min(Math.max(+to||0, pkMinRaiseTo(p)), maxTo);
+    if(to<=p.cur){ amt=pkPost(p,id,to-bet); p.acted.push(id); a=to>=maxTo?"allin":"call"; }    // short all-in that does not raise
+    else {
+      amt=pkPost(p,id,to-bet); if(to-p.cur>=p.minR) p.minR=to-p.cur; p.cur=to; p.acted=[id];
+      if(to>=maxTo) a="allin";
+    }
+  } else return false;
+  p.last={p:id,a:a,amt:amt};
+  pkAfter(p,id);
+  return true;
+}
+function pkNextStreet(p, board5){
+  if(p.street>=3) return;
+  p.street++; p.board=board5.slice(0,p.street===1?3:p.street===2?4:5);
+  p.bets={}; p.cur=0; p.minR=p.bbAmt; p.acted=[]; p.ready=null; p.last=null;
+  pkAfter(p,p.dealer);
+}
+// Showdown or fold-win: pay every pot (side pots included) and record results
+function pkSettle(p, board5){
+  var live=pkLive(p), pay={}, sc={}, names={};
+  p.street=4; p.toAct=null; p.ready=null;
+  if(live.length===1){ pay[live[0]]=pkPot(p); }
+  else {
+    p.board=board5.slice();
+    live.forEach(function(id){ sc[id]=pkBest(p.hands[id].concat(p.board)); names[id]=pkName(sc[id]); });
+    var levels=[]; p.seat.forEach(function(id){ var t=p.total[id]||0; if(t>0&&levels.indexOf(t)<0) levels.push(t); }); levels.sort(function(a,b){return a-b});
+    var prevL=0, carry=0;
+    levels.forEach(function(L){
+      var amount=carry; p.seat.forEach(function(id){ var t=p.total[id]||0; amount+=Math.max(0,Math.min(t,L)-prevL); });
+      var elig=live.filter(function(id){return (p.total[id]||0)>=L});
+      prevL=L;
+      if(!elig.length){ carry=amount; return; }
+      carry=0;
+      var best=null; elig.forEach(function(id){ if(!best||pkCmp(sc[id],best)>0) best=sc[id]; });
+      var w=elig.filter(function(id){return pkCmp(sc[id],best)===0});
+      w.sort(function(a,b){ var n=p.seat.length, da=(p.seat.indexOf(a)-p.seat.indexOf(p.dealer)+n)%n||n, db=(p.seat.indexOf(b)-p.seat.indexOf(p.dealer)+n)%n||n; return da-db; });
+      var share=Math.floor(amount/w.length), odd=amount-share*w.length;
+      w.forEach(function(id,i){ pay[id]=(pay[id]||0)+share+(i<odd?1:0); });
+    });
+  }
+  Object.keys(pay).forEach(function(id){ p.stacks[id]+=pay[id]; });
+  var net={}; p.seat.forEach(function(id){ net[id]=(pay[id]||0)-(p.total[id]||0); });
+  var top=Object.keys(pay).sort(function(a,b){return pay[b]-pay[a]});
+  p.res={pay:pay, net:net, names:names, show:live.length>1, win:top.filter(function(id){return pay[id]===pay[top[0]]})};
+}
+// Give everyone's chips back (a hand called off)
+function pkCancel(p){ p.seat.forEach(function(id){ p.stacks[id]+=p.total[id]||0; p.total[id]=0; p.bets[id]=0; }); p.street=4; p.toAct=null; p.ready=null; p.res={pay:{},net:{},names:{},show:false,win:[],cancel:true}; }
+function pkRebuy(p, id, amount){ p.stacks[id]=(p.stacks[id]||0)+amount; p.buy[id]=(p.buy[id]||0)+amount; }
