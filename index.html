@@ -371,6 +371,7 @@ h2.title{font-family:var(--display);font-weight:800;font-size:38px;line-height:1
   .mpbtns{display:grid;gap:8px}
   .chip.me{border-color:var(--story)}
   .chip.turn{background:var(--story);color:var(--ink);border-color:var(--story)}
+  .chip.out{opacity:.4;text-decoration:line-through}
   .chip small{color:inherit;opacity:.7;font-size:13px;margin-left:4px}
   .level.picked{border-color:var(--story);background:var(--story);color:var(--ink)}
   .bars{display:grid;gap:8px}
@@ -385,6 +386,18 @@ h2.title{font-family:var(--display);font-weight:800;font-size:38px;line-height:1
   .fastbtn{flex:1;min-height:260px;border:0;border-radius:28px;font-family:var(--display);font-weight:800;font-size:clamp(40px,13vw,72px);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:8px;cursor:pointer;touch-action:manipulation;user-select:none;-webkit-user-select:none}
   .fastbtn small{font-family:var(--body);font-weight:400;font-size:16px;opacity:.8}
   .fastbtn.wait{background:var(--vote);color:var(--ink)} .fastbtn.go{background:#3ddc84;color:var(--ink)} .fastbtn.done{background:var(--panel);color:var(--text)}
+  .pkhead{display:flex;justify-content:space-between;gap:8px;flex-wrap:wrap;font-size:13px;color:var(--muted)}
+  .pkboard{display:flex;justify-content:center;gap:6px;padding:12px 6px;border-radius:18px;background:radial-gradient(ellipse at 50% 30%,#1f6b4a,#0f3d2a);border:3px solid #3a2a1a}
+  .pcard.mini{width:min(16vw,64px);padding:4px 5px;border-radius:8px} .pcard.mini .r1,.pcard.mini .r3{font-size:13px} .pcard.mini .r2{font-size:clamp(22px,7vw,30px)}
+  .pcard.mini.back{border-width:3px}
+  .pcard.tiny{width:36px;padding:2px 3px;border-radius:5px;box-shadow:none} .pcard.tiny .r1{font-size:12px} .pcard.tiny .r2{font-size:16px} .pcard.tiny .r3{display:none}
+  .pkhand{display:flex;justify-content:center;align-items:center;gap:10px;flex-wrap:wrap;background:transparent;border:0;cursor:pointer;padding:6px}
+  .pkhand .pcard{width:min(30vw,120px)} .pkhand small{flex-basis:100%;text-align:center;color:var(--muted);font-size:14px}
+  .pkhand.folded .pcard{opacity:.35}
+  .pkact{display:flex;gap:8px} .pkact button{flex:1;padding:16px 6px;font-size:18px}
+  .pkshow{display:grid;gap:6px}
+  .pkrow{display:flex;align-items:center;gap:6px;background:var(--panel);border:2px solid var(--line);border-radius:12px;padding:6px 10px}
+  .pkrow.win{border-color:var(--never)} .pkrow .bn{flex:0 0 26%;font-weight:600;overflow:hidden;text-overflow:ellipsis;white-space:nowrap} .pkrow .hn{flex:1;text-align:right;font-size:14px}
   .mpword{flex:1;min-height:180px;border-radius:28px;border:0;background:var(--dare);color:var(--ink);font-family:var(--display);font-weight:800;font-size:clamp(40px,13vw,72px);cursor:pointer;padding:20px;overflow-wrap:anywhere}
   .mpword.hid{background:var(--panel);color:var(--muted);font-size:24px;border:2px dashed var(--muted)}
   </style>
@@ -704,6 +717,24 @@ h2.title{font-family:var(--display);font-weight:800;font-size:38px;line-height:1
   /* ================= SOUND + TIMER ================= */
   var ac=null;
   function beep(f,d){try{ac=ac||new(window.AudioContext||window.webkitAudioContext)();var o=ac.createOscillator(),g=ac.createGain();o.frequency.value=f;g.gain.setValueAtTime(.25,ac.currentTime);g.gain.exponentialRampToValueAtTime(.001,ac.currentTime+d);o.connect(g);g.connect(ac.destination);o.start();o.stop(ac.currentTime+d)}catch(e){}}
+  // card-table sounds, made in WebAudio (no files)
+  function sfx(name){
+    try{
+      ac=ac||new(window.AudioContext||window.webkitAudioContext)(); var t=ac.currentTime;
+      function noise(at,dur,freq,q,vol){ var len=Math.max(1,Math.floor(ac.sampleRate*dur)), b=ac.createBuffer(1,len,ac.sampleRate), d=b.getChannelData(0);
+        for(var i=0;i<len;i++) d[i]=(Math.random()*2-1)*Math.pow(1-i/len,3);
+        var src=ac.createBufferSource(), f=ac.createBiquadFilter(), g=ac.createGain(); f.type="bandpass"; f.frequency.value=freq; f.Q.value=q; g.gain.value=vol;
+        src.buffer=b; src.connect(f); f.connect(g); g.connect(ac.destination); src.start(at); }
+      function tone(at,freq,dur,vol,type){ var o=ac.createOscillator(), g=ac.createGain(); o.type=type||"sine"; o.frequency.value=freq;
+        g.gain.setValueAtTime(vol,at); g.gain.exponentialRampToValueAtTime(.0008,at+dur); o.connect(g); g.connect(ac.destination); o.start(at); o.stop(at+dur); }
+      if(name==="shuffle"){ for(var i=0;i<26;i++) noise(t+i*0.028+Math.random()*0.01,0.03,2600+Math.random()*1800,1.2,0.35); noise(t+0.8,0.09,1400,0.8,0.5); }
+      else if(name==="deal"){ noise(t,0.07,3200,0.9,0.55); noise(t+0.05,0.03,900,1,0.3); }
+      else if(name==="flip"){ noise(t,0.025,4200,1.5,0.5); noise(t+0.06,0.05,1800,1,0.45); }
+      else if(name==="chips"){ for(var j=0;j<5;j++){ var at=t+j*0.06+Math.random()*0.03; tone(at,2600+Math.random()*900,0.12,0.12,"triangle"); tone(at,4100+Math.random()*700,0.07,0.06); } }
+      else if(name==="fold"){ noise(t,0.12,700,0.7,0.35); }
+      else if(name==="win"){ [523,659,784,1047].forEach(function(f,k){ tone(t+k*0.09,f,0.35,0.16,"triangle"); }); sfx("chips"); }
+    }catch(e){}
+  }
   var tInt=null;
   function startTimer(sec){
     stopTimer(); var left=sec; $("timer").hidden=false; $("timerNum").textContent=left; $("timerMsg").textContent="กำลังจับเวลา"; beep(660,.15);
@@ -1277,6 +1308,9 @@ h2.title{font-family:var(--display);font-weight:800;font-size:38px;line-height:1
     ps.forEach(function(p){ if(order.indexOf(p.peer)<0) order.push(p.peer) });
     if(order.join()!==st.order.join()){ st.order=order; changed=true; }
     if(st.g==="story"&&order.length&&order.indexOf(st.turn)<0){ st.turn=order[0]; st.ph="draw"; st.card=null; changed=true; }
+    if(st.g==="poker"&&st.poker&&st.poker.street<4){
+      st.poker.seat.forEach(function(id){ if(ids.indexOf(id)<0&&st.poker.folded.indexOf(id)<0){ if(st.poker.toAct===id) mpPkAction(id,"fold"); else { st.poker.folded.push(id); mpPkCheckEnd(); } changed=true; } });
+    }
     if(changed){ st.v++; mpPub(); }
   }
   function mpDraw(){
@@ -1294,6 +1328,7 @@ h2.title{font-family:var(--display);font-weight:800;font-size:38px;line-height:1
       mp.answers[peer]=arg.trim().slice(0,80); st.who.n=st.order.filter(function(id){return mp.answers[id]}).length;
       if(st.who.n>=st.order.length) mpWhoStart(true); return true;
     }
+    if(st.g==="poker"&&st.poker&&verb==="pk"&&peer===st.poker.toAct){ mpPkAction(peer,arg); return true; }
     if(st.g==="fast"&&st.fast&&st.fast.ph==="go"&&verb==="tap"&&mp.taps[peer]===undefined){
       mp.taps[peer]=arg==="early"?-1:Math.max(0,Math.min(9999,parseInt(arg,10)||9999));
       if(st.order.every(function(id){return mp.taps[id]!==undefined})) mpFastFinish(true); return true;
@@ -1344,12 +1379,108 @@ h2.title{font-family:var(--display);font-weight:800;font-size:38px;line-height:1
       st.fast.res=st.order.map(function(id){var t=mp.taps[id];return [id,t===undefined?-2:t]}).sort(function(a,b){var x=a[1]<0?99999-a[1]:a[1],y=b[1]<0?99999-b[1]:b[1];return x-y}); st.fast.ph="res"; };
     if(inside) f(mp.st); else mpHostDo(f);
   }
+  /* ---- Texas Hold'em (host side). Chips stay on the table; the app deals, keeps turn order and judges hands. ---- */
+  function mpPkActive(){ var p=mp.st.poker; return p.seat.filter(function(id){return p.folded.indexOf(id)<0}); }
+  function mpPkNext(from){ var p=mp.st.poker, n=p.seat.length, i=p.seat.indexOf(from);
+    for(var k=1;k<=n;k++){ var id=p.seat[(i+k)%n]; if(p.folded.indexOf(id)<0) return id; } return null; }
+  function mpPkStreetStart(){
+    var p=mp.st.poker, n=p.seat.length; p.acted=[];
+    if(p.street===0) p.toAct= n===2 ? p.dealer : mpPkNext(p.bb);
+    else p.toAct= n===2 ? mpPkNext(p.dealer) : mpPkNext(p.dealer);
+  }
+  function mpPkCheckEnd(){
+    var p=mp.st.poker, act=mpPkActive();
+    if(act.length<=1){ mpPkFinish(act); return true; }
+    if(act.every(function(id){return p.acted.indexOf(id)>-1})){ p.toAct=null; if(p.street===3) p.ready="show"; else p.ready="deal"; return true; }
+    return false;
+  }
+  function mpPkAction(peer,a){
+    var p=mp.st.poker; if(p.street>3||p.toAct!==peer) return;
+    if(a==="fold") p.folded.push(peer);
+    else if(a==="raise"){ p.acted=[peer]; p.last={p:peer,a:"raise"}; }
+    else p.acted.push(peer);
+    if(a!=="raise") p.last={p:peer,a:a};
+    if(!mpPkCheckEnd()) p.toAct=mpPkNext(peer);
+  }
+  function mpPkStart(){ mpHostDo(function(st){
+    var seat=st.order.slice(); if(seat.length<2) return;
+    var prev=st.poker, h=(prev&&prev.h||0)+1, di=prev?(seat.indexOf(prev.dealer)+1)%seat.length:0; if(di<0) di=0;
+    var deck=[]; "shdc".split("").forEach(function(su){PK_R.split("").forEach(function(r){deck.push(r+su)})}); shuffle(deck);
+    var hands={}; seat.forEach(function(id){ hands[id]=[deck.pop(),deck.pop()]; });
+    mp.pkBoard=[deck.pop(),deck.pop(),deck.pop(),deck.pop(),deck.pop()];
+    var dealer=seat[di], sb=seat.length===2?dealer:seat[(di+1)%seat.length], bb=seat.length===2?seat[(di+1)%2]:seat[(di+2)%seat.length];
+    st.g="poker";
+    st.poker={h:h,seat:seat,dealer:dealer,sb:sb,bb:bb,street:0,board:[],hands:hands,folded:[],acted:[],toAct:null,ready:null,last:null,res:null,
+      ev:(h%5===0)?S(rnd(POKER_EVENTS)):null,sb_:sober};
+    mpPkStreetStart();
+  }); }
+  function mpPkDeal(){ mpHostDo(function(st){ var p=st.poker; if(p.street>=3) return;
+    p.street++; p.board=mp.pkBoard.slice(0,p.street===1?3:p.street===2?4:5); p.ready=null; p.last=null; mpPkStreetStart(); }); }
+  function mpPkShow(){ mpHostDo(function(st){ var p=st.poker; p.board=mp.pkBoard.slice(); mpPkFinish(mpPkActive()); }); }
+  function mpPkFinish(act){
+    var p=mp.st.poker; p.toAct=null; p.ready=null; p.street=4;
+    if(act.length===1){ p.res={win:[act[0]],names:{},show:false}; return; }
+    p.board=mp.pkBoard.slice(); var sc={}, names={}, best=null;
+    act.forEach(function(id){ sc[id]=pkBest(p.hands[id].concat(p.board)); names[id]=pkName(sc[id]); if(!best||pkCmp(sc[id],best)>0) best=sc[id]; });
+    p.res={win:act.filter(function(id){return pkCmp(sc[id],best)===0}),names:names,show:true};
+  }
   function mpLobby(){ mpHostDo(function(st){ st.g="lobby"; st.card=null; }); }
   $("mpLeave").onclick=function(){
     if(mp.room){ try{mp.unsub&&mp.unsub()}catch(e){} mp.room.presence({c:null,st:null,act:null,r:null,nm:null}).catch(function(){}); if(!mp.lobby) mp.room.leave().catch(function(){}); }
     mp.room=null; show("menu");
   };
 
+  function pkCardHtml(c,cls){
+    if(!c) return '<div class="pcard back '+(cls||"")+'"></div>';
+    var su={s:"♠",h:"♥",d:"♦",c:"♣"}[c[1]], r=c[0]==="T"?"10":c[0], red=c[1]==="h"||c[1]==="d";
+    return '<div class="pcard '+(red?"red ":"")+(cls||"")+'"><span class="r1">'+r+su+'</span><span class="r2">'+su+'</span><span class="r3">'+r+su+'</span></div>';
+  }
+  function mpPkHtml(p,nm){
+    var h='', mine=p.hands[mp.me], inHand=p.seat.indexOf(mp.me)>-1, folded=p.folded.indexOf(mp.me)>-1;
+    var STREET=["ก่อน Flop","Flop","Turn","River","เปิดไพ่"];
+    h+='<div class="pkhead"><span>ตาที่ '+p.h+' · '+STREET[p.street]+'</span><span>D '+esc(nm(p.dealer))+' · SB '+esc(nm(p.sb))+' · BB '+esc(nm(p.bb))+'</span></div>';
+    if(p.ev) h+='<div class="box" style="border-color:var(--special)"><small>การ์ดเหตุการณ์ตานี้</small>'+esc(p.ev)+'</div>';
+    var seenB=(mp.pkSeen&&mp.pkSeen.h===p.h)?mp.pkSeen.b:0;
+    h+='<div class="pkboard">'; for(var i=0;i<5;i++) h+=pkCardHtml(p.board[i],"mini"+(i<p.board.length&&i>=seenB?" flip":"")); h+='</div>';
+    if(p.res){
+      var winNames=p.res.win.map(nm).join(", ");
+      h+='<div class="passcard" style="flex:none;padding:16px"><small>'+(p.res.win.length>1?'แบ่งกองกลาง':'ผู้ชนะ')+'</small><strong style="color:var(--never);font-size:clamp(30px,9vw,44px)">'+esc(winNames)+'</strong>'+
+         (p.res.show?'<p>'+esc(p.res.names[p.res.win[0]])+'</p>':'<p>คนอื่นหมอบหมด</p>')+'</div>';
+      if(p.res.show){
+        h+='<div class="pkshow">'+p.seat.filter(function(id){return p.folded.indexOf(id)<0}).map(function(id){
+          var win=p.res.win.indexOf(id)>-1;
+          return '<div class="pkrow'+(win?' win':'')+'"><span class="bn">'+esc(nm(id))+'</span>'+pkCardHtml(p.hands[id][0],"tiny")+pkCardHtml(p.hands[id][1],"tiny")+'<span class="hn">'+esc(p.res.names[id]||"")+(win?'':' · '+esc(wlS("ดื่ม",p.sb_)))+'</span></div>';
+        }).join("")+'</div>';
+      }
+      if(mp.host) h+='<div class="row2"><button class="btn" style="background:var(--never)" type="button" data-pkstart="1">แจกตาใหม่</button><button class="btn ghost" type="button" data-mplobby="1">เปลี่ยนเกม</button></div>';
+      return h;
+    }
+    if(inHand&&mine){
+      h+='<button class="pkhand'+(folded?' folded':'')+'" type="button" data-pkpeek="1" aria-label="แตะเพื่อดูหรือซ่อนไพ่ของคุณ">'+
+         (mp.pkPeek&&!folded?pkCardHtml(mine[0])+pkCardHtml(mine[1]):pkCardHtml(null)+pkCardHtml(null))+
+         '<small>'+(folded?'คุณหมอบแล้ว':(mp.pkPeek?'แตะเพื่อปิดไพ่':'แตะเพื่อดูไพ่ของคุณ'))+'</small></button>';
+    } else h+='<div class="box">คุณเข้ามากลางตา รอตาถัดไปนะ</div>';
+    if(p.last) h+='<p class="hint" style="text-align:center">'+esc(nm(p.last.p))+' '+({fold:"หมอบ",call:"ตาม / เช็ก",raise:"เพิ่มเดิมพัน"}[p.last.a]||"")+'</p>';
+    if(p.toAct){
+      if(p.toAct===mp.me) h+='<div class="pkact"><button class="btn" style="background:var(--line);color:var(--text)" type="button" data-pkact="fold">หมอบ</button><button class="btn" style="background:var(--dare)" type="button" data-pkact="call">ตาม / เช็ก</button><button class="btn" style="background:var(--never)" type="button" data-pkact="raise">เพิ่ม</button></div><p class="hint" style="text-align:center">ตาคุณ วางชิปบนโต๊ะแล้วกดตามที่ทำ</p>';
+      else h+='<div class="box" style="text-align:center"><small>ตอนนี้ตาของ</small>'+esc(nm(p.toAct))+'</div>';
+      if(mp.host) h+='<button class="btn ghost" type="button" data-pkskip="1">เดิมพันรอบนี้จบแล้ว ข้ามไปเลย</button>';
+    } else if(p.ready){
+      if(mp.host) h+='<button class="btn big" style="background:var(--never)" type="button" data-pk'+(p.ready==="show"?'show':'deal')+'="1">'+(p.ready==="show"?'เปิดไพ่ทุกคน':'เปิด '+["Flop","Turn","River"][p.street])+'</button>';
+      else h+='<div class="box" style="text-align:center">เดิมพันรอบนี้ครบแล้ว รอเจ้าของห้องเปิดไพ่</div>';
+    }
+    return h;
+  }
+  // sounds follow what changed on the table
+  function mpPkSounds(st){
+    if(!st||st.g!=="poker"||!st.poker) return; var p=st.poker, k=mp.pkSeen||{};
+    if(k.h!==p.h){ mp.pkPeek=false; sfx("shuffle"); setTimeout(function(){sfx("deal")},900); setTimeout(function(){sfx("deal")},1150); }
+    else if((k.b||0)<p.board.length){ for(var i=0;i<p.board.length-(k.b||0);i++) (function(d){setTimeout(function(){sfx("flip")},d)})(i*160); }
+    if(p.last&&(!k.last||k.last!==JSON.stringify(p.last))&&k.h===p.h){ sfx(p.last.a==="fold"?"fold":"chips"); }
+    if(p.res&&!k.res){ setTimeout(function(){ sfx(p.res.win.indexOf(mp.me)>-1?"win":"chips"); },300); }
+    if(p.toAct===mp.me&&k.turn!==p.h+"|"+p.street+"|"+(p.acted||[]).length){ beep(880,.12); try{navigator.vibrate&&navigator.vibrate(150)}catch(e){} }
+    mp.pkSeen={h:p.h,b:p.board.length,last:p.last?JSON.stringify(p.last):null,res:!!p.res,turn:p.toAct===mp.me?p.h+"|"+p.street+"|"+(p.acted||[]).length:k.turn};
+  }
   function mpLiveText(st,order){ var el=$("mpLive"); if(!el||!st) return;
     var n=st.g==="vote"&&st.vote?st.vote.n:st.g==="who"&&st.who?st.who.n:0; el.textContent=n+"/"+order.length+" คน"; }
   function mpRender(ps){
@@ -1360,7 +1491,7 @@ h2.title{font-family:var(--display);font-weight:800;font-size:38px;line-height:1
     function nm(id){return names_[id]||"คนที่ออกไปแล้ว"}
     var order=st?st.order.filter(function(id){return names_[id]}):ps.map(function(p){return p.peer});
     $("mpPlayers").innerHTML=order.map(function(id){
-      var p=ps.filter(function(x){return x.peer===id})[0], cls="chip"+(id===mp.me?" me":"")+(st&&st.g==="story"&&st.turn===id?" turn":"");
+      var p=ps.filter(function(x){return x.peer===id})[0], cls="chip"+(id===mp.me?" me":"")+(st&&((st.g==="story"&&st.turn===id)||(st.g==="poker"&&st.poker&&st.poker.toAct===id))?" turn":"")+(st&&st.g==="poker"&&st.poker&&st.poker.folded.indexOf(id)>-1&&!st.poker.res?" out":"");
       return '<span class="'+cls+'" style="padding:4px 14px">'+esc(nm(id))+(id===mp.me?'<small>คุณ</small>':'')+(p&&p.presence.r==="host"?'<small>เจ้าของห้อง</small>':'')+'</span>';
     }).join("");
     var h="";
@@ -1375,7 +1506,8 @@ h2.title{font-family:var(--display);font-weight:800;font-size:38px;line-height:1
           '<button class="level" type="button" data-mpspy="1"'+(order.length<3?' disabled':'')+'><b>คนโกหก</b><span>'+(order.length<3?'ต้องมีอย่างน้อย 3 คน':'แจกคำลับให้ทุกเครื่อง')+'</span></button>'+
           '<button class="level" type="button" data-mpvote="1"'+(order.length<3?' disabled':'')+'><b>โหวตลับ</b><span>'+(order.length<3?'ต้องมีอย่างน้อย 3 คน':'โหวตในมือถือตัวเอง เฉลยพร้อมกัน')+'</span></button>'+
           '<button class="level" type="button" data-mpwho="1"'+(order.length<3?' disabled':'')+'><b>ใครพิมพ์</b><span>'+(order.length<3?'ต้องมีอย่างน้อย 3 คน':'ทุกคนพิมพ์คำตอบ แล้วทายว่าใครเขียน')+'</span></button>'+
-          '<button class="level" type="button" data-mpfast="1"'+(order.length<2?' disabled':'')+'><b>กดเร็วชนะ</b><span>จอเขียวแล้วกด ช้าสุดดื่ม</span></button></div>';
+          '<button class="level" type="button" data-mpfast="1"'+(order.length<2?' disabled':'')+'><b>กดเร็วชนะ</b><span>จอเขียวแล้วกด ช้าสุดดื่ม</span></button>'+
+          '<button class="level" type="button" data-pkstart="1"'+(order.length<2?' disabled':'')+'><b>โป๊กเกอร์ Texas Hold\'em</b><span>ไพ่ลับขึ้นจอตัวเอง ใช้ชิปจริงบนโต๊ะ</span></button></div>';
       } else h+='<div class="passcard"><small>เข้าห้องแล้ว</small><strong style="font-size:30px">รอเจ้าของห้องเลือกเกม</strong><p>ชื่อคุณขึ้นด้านบนแล้ว</p></div>';
     } else if(st.g==="story"){
       var mine=st.turn===mp.me;
@@ -1446,10 +1578,11 @@ h2.title{font-family:var(--display);font-weight:800;font-size:38px;line-height:1
         if(mp.host) h+='<div class="row2"><button class="btn" style="background:var(--never)" type="button" data-mpfast="1">อีกรอบ</button><button class="btn ghost" type="button" data-mplobby="1">เปลี่ยนเกม</button></div>';
       }
     }
-    if(h===mp.lastH&&!mp.err){ mpLiveText(st,order); return; }   // nothing changed: keep focus and typing
+    else if(st.g==="poker"&&st.poker){ h+=mpPkHtml(st.poker,nm); }
+    if(h===mp.lastH&&!mp.err){ mpLiveText(st,order); mpPkSounds(st); return; }   // nothing changed: keep focus and typing
     mp.lastH=h;
     body.innerHTML=h;
-    mpLiveText(st,order);
+    mpLiveText(st,order); mpPkSounds(st);
     var conn=mp.room&&mp.room.connected?mp.room.connected():false;
     if(mp.room&&mp.room.isPeer&&!mp.host&&!conn) body.insertAdjacentHTML("afterbegin",'<div class="box">หลุดจากเจ้าของห้อง กำลังต่อใหม่…</div>');
     $("mpDiag").textContent="สถานะ: "+(conn?"เชื่อมต่อแล้ว":"ยังไม่เชื่อมต่อ")+" · เห็นคนในห้อง "+ps.length+" คน · "+(mp.host?"คุณเป็นเจ้าของห้อง":(mp.hostPeer?"เจอเจ้าของห้องแล้ว":"ยังไม่เจอเจ้าของห้อง"))+" · "+(mp.lobby?"ห้องรวม ("+mp.joinErr+")":"ห้องแยก");
@@ -1467,6 +1600,12 @@ h2.title{font-family:var(--display);font-weight:800;font-size:38px;line-height:1
     body.querySelectorAll("[data-mpwhonext]").forEach(function(b){b.onclick=mpWhoNext});
     body.querySelectorAll("[data-mpans]").forEach(function(b){b.onclick=function(){var t=($("mpAns").value||"").trim().slice(0,80); if(!t) return; mp.myAns=t; mpAct("ans:"+t); mpRender(mpPeers());}});
     body.querySelectorAll("[data-mpfast]").forEach(function(b){b.onclick=mpStartFast});
+    body.querySelectorAll("[data-pkstart]").forEach(function(b){b.onclick=mpPkStart});
+    body.querySelectorAll("[data-pkdeal]").forEach(function(b){b.onclick=mpPkDeal});
+    body.querySelectorAll("[data-pkshow]").forEach(function(b){b.onclick=mpPkShow});
+    body.querySelectorAll("[data-pkskip]").forEach(function(b){b.onclick=function(){ mpHostDo(function(st){ var p=st.poker; p.toAct=null; p.ready=p.street===3?"show":"deal"; }); }});
+    body.querySelectorAll("[data-pkpeek]").forEach(function(b){b.onclick=function(){ mp.pkPeek=!mp.pkPeek; sfx("flip"); mpRender(mpPeers()); }});
+    body.querySelectorAll("[data-pkact]").forEach(function(b){b.onclick=function(){ b.disabled=true; mpAct("pk:"+b.dataset.pkact); }});
     body.querySelectorAll("[data-mptap]").forEach(function(b){b.addEventListener("pointerdown",function(e){ e.preventDefault(); var L=mp.fastLocal; if(!L||L.ph==="done") return;
       L.ms=L.ph==="green"?Math.round(performance.now()-L.t0):-1; L.ph="done"; clearTimeout(mp.fastLocalT); beep(L.ms<0?220:880,.1); mpAct("tap:"+(L.ms<0?"early":L.ms)); mpRender(mpPeers()); });});
     body.querySelectorAll("[data-mpword]").forEach(function(b){b.onclick=function(){mp.showWord=!mp.showWord;mpRender(mpPeers())}});
