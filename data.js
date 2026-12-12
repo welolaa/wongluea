@@ -198,6 +198,10 @@ function wlEventSpeech(t){return t.replace(/River/g,"ริเวอร์").rep
 var WL_ARCADE=["ผู้โชคดีคือ","หมุนอีกครั้ง","ทายถูกแล้ว ไปต่อเลย","เท่ากัน ส่งต่อให้เพื่อนเลย","ทายผิดแล้ว ส่งต่อให้เพื่อนเลย","ทายว่าสูงหรือต่ำ","หมดเวลาแล้ว มาดูคะแนนกัน"];
 var WL_ONLINE=["เริ่มโหวตกันเลย","ปิดโหวตแล้ว มาดูผลกัน","เสมอกันเลย","ถึงเวลาเฉลยแล้ว","ใครเป็นคนพิมพ์กันนะ","หมดคำตอบแล้ว","เตรียมตัวให้พร้อม","กดเร็วไปนิด","มาดูว่าใครไวที่สุด","ดูคำของตัวเอง แล้วเก็บไว้เป็นความลับ","ได้ผู้โชคดีแล้ว","เริ่มหมุนวงล้อ"];
 var PK_CUES={
+  warning:["เหลืออีกห้าวินาที"],bank:["เพิ่มเวลาอีกสิบห้าวินาที"],
+  battle:["เปิดไพ่เลย มาลุ้นกัน","ลุ้นกันทั้งโต๊ะ ใครจะได้ไป"],
+  upset:["โอ้โห พลิกกลับมาชนะได้เฉยเลย","พลิกเกมใบสุดท้าย สุดยอดเลย"],
+  timeout:["หมดเวลาแล้ว"],transfer:["เปลี่ยนเจ้าของโต๊ะแล้ว"],
   start:["พร้อมนะคะ แจกไพ่กันเลย","มาแล้ว ไพ่ตาใหม่","สับไพ่แล้ว ลุยกันเลย"],
   turn:["ถึงตาคุณแล้ว","ตาคุณแล้วนะ"], flop:["เปิดฟล็อปสามใบแรก","มาดูไพ่ฟล็อปกัน"],
   fourth:["มาลุ้นไพ่เทิร์นกัน","เปิดไพ่เทิร์น"],river:["ใบสุดท้ายแล้ว ริเวอร์","เปิดไพ่ริเวอร์"],
@@ -427,3 +431,10 @@ function pkSettle(p, board5){
 // Give everyone's chips back (a hand called off)
 function pkCancel(p){ p.seat.forEach(function(id){ p.stacks[id]+=p.total[id]||0; p.total[id]=0; p.bets[id]=0; }); p.street=4; p.toAct=null; p.ready=null; p.res={pay:{},net:{},names:{},show:false,win:[],cancel:true}; }
 function pkRebuy(p, id, amount){ p.stacks[id]=(p.stacks[id]||0)+amount; p.buy[id]=(p.buy[id]||0)+amount; }
+
+// The main site's dealer uses the same scoring and chip rules as offline clients.
+if(typeof module!=="undefined") Object.assign(module.exports,{
+  PK_R,PK_LEVELS,POKER_EVENTS,wlS,pkBest,pkCmp,pkName,pkNewHand,pkAct,pkSettle,pkCancel,
+  pkClock,pkClockChange,pkClockLeft,pkClockNext,pkBlind,pkAfter,pkLive,pkToCall,
+  pkNextStreet,pkResultInfo,pkMinRaiseTo,pkRebuy,pkPot
+});

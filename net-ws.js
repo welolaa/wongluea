@@ -31,11 +31,20 @@
     return {refresh:refresh, rename:rename, take:take, close:function(){ take(); socket.close(); }};
   }
 
+  function seat(){
+    try{return JSON.parse(sessionStorage.getItem("wongluea-seat"));}catch(e){return null;}
+  }
+  function remember(value){
+    try{
+      if(value)sessionStorage.setItem("wongluea-seat",JSON.stringify(value));
+      else sessionStorage.removeItem("wongluea-seat");
+    }catch(e){}
+  }
   function join(roomName, opts){
     opts = opts || {};
     var code = String(roomName).replace(/^wl-/, ""), isHost = !!opts.host, myName = String(opts.name || "");
-    var pin = opts.pin || "", resume = null, listed = opts.listed === true;
-    var lobby = opts.watch, onName = opts.onName;
+    var pin = opts.pin || "", resume = opts.resume || null, listed = opts.listed === true;
+    var lobby = opts.watch, onName = opts.onName, onSound=opts.onSound, onReaction=opts.onReaction, onTableError=opts.onTableError;
     opts = null;
     var me = null, ws = null, pres = {}, mine = { nm: myName, c: code }, handlers = [], errHandlers = [];
     var closed = false, isConnected = false, snap = Object.freeze([]), settled = false, retry = null;
@@ -55,6 +64,13 @@
 
     var api = {
       name: roomName, isPeer: true, locked: false,
+      party:false, saved:false, table:null,
+      play:function(cmd,args){
+        if(!isConnected||ws.readyState!==1)return;
+        send(Object.assign({},args,{t:"table",cmd:cmd,rev:api.table&&api.table.rev}));
+      },
+      sound:function(index){if(api.table&&isConnected)send({t:"sound",index:index});},
+      react:function(index){if(api.table&&isConnected)send({t:"reaction",index:index});},
       nickname: function(){ return myName; },
       rename: function(name){
         if (!isConnected || ws.readyState !== 1) return false;
@@ -68,12 +84,13 @@
         return function(){ handlers = handlers.filter(function(x){ return x !== h; }); errHandlers = errHandlers.filter(function(x){return x !== onErr;}); };
       },
       presence: function(patch){
+        if(api.table)return Promise.resolve();
         for (var k in patch){ if (patch[k] === null) delete mine[k]; else mine[k] = clone({ v: patch[k] }).v; }
         if (me){ pres[me] = clone(mine); changed(); }
         if (isConnected) send({ t: "pres", p: mine });
         return Promise.resolve();
       },
-      leave: function(){ closed = true; isConnected = false; clearTimeout(retry); resume = null; send({ t: "leave" }); try{ ws && ws.close(); }catch(e){} return Promise.resolve(); }
+      leave: function(){ remember(null); closed = true; isConnected = false; clearTimeout(retry); resume = null; send({ t: "leave" }); try{ ws && ws.close(); }catch(e){} return Promise.resolve(); }
     };
 
     return new Promise(function(resolve, reject){
@@ -85,7 +102,7 @@
         lobby = null;
         ws.onopen = function(){
           if (closed) return ws.close();
-          send({ t:"join", code:code, name:myName, host:isHost, pin:pin, listed:listed, reconnect:true, resume:resume });
+          send({ t:"join", code:code, name:myName, host:isHost, pin:pin, listed:listed, reconnect:true, party:1, resume:resume });
           pin = "";
         };
         ws.onmessage = function(ev){
@@ -97,15 +114,30 @@
               mine.nm = myName = d.name;
               if (!first && onName) onName(d);
             }
-            me = d.id; resume = d.resume; api.locked = !!d.locked; isConnected = true; first = false; send({ t:"pres", p:mine });
+            api.party=!!d.party;
+            if(api.party){isHost=!!d.host;mine.r=isHost?"host":"p";}
+            me = d.id; resume = d.resume; api.locked = !!d.locked; isConnected = true; first = false;
+            if(!api.party)send({t:"pres",p:mine});
           }
           else if (d.t === "named"){
             if(d.name) mine.nm = myName = d.name;
             if(onName) onName(d);
           }
-          else if (d.t === "all" && d.pres){ pres = d.pres; if (me) pres[me] = clone(mine); changed(); done(true, api); }
+          else if(d.t==="tableError"){if(onTableError)onTableError(d.code);}
+          else if(d.t==="sound"){if(onSound)onSound(d);}
+          else if(d.t==="reaction"){if(onReaction)onReaction(d);}
+          else if (d.t === "all" && d.pres){
+            var was=api.table;
+            pres=d.pres;api.table=d.table||null;api.saved=!!d.saved;
+            if((was||api.table)&&pres[me]){
+              mine=clone(pres[me]);isHost=mine.r==="host";
+            }else if(me)pres[me]=clone(mine);
+            if(api.table){api.sync=Date.now();remember({code:code,name:myName,host:isHost,resume:resume});}
+            else remember(null);
+            changed();done(true,api);
+          }
           else if (d.t === "err"){
-            closed = true; isConnected = false; ws.close();
+            remember(null);closed = true; isConnected = false; ws.close();
             if (!settled) done(false, {code:d.code});
             else errHandlers.slice().forEach(function(h){ if(h) h({code:d.code}); });
           }
@@ -123,5 +155,5 @@
       connect();
     });
   }
-  window.WLNet = { isPeer: true, join: join, watch: watch };
+  window.WLNet = { isPeer: true, join: join, watch: watch, seat:seat };
 })();

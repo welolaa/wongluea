@@ -452,6 +452,78 @@ h2.title{font-family:var(--display);font-weight:800;font-size:38px;line-height:1
     .pkhand .pcard .r2{font-size:24px}
     .pkhand .pcard .r1,.pkhand .pcard .r3{font-size:13px}
   }
+  /* Poker Party */
+  #mpBody:has(.pkfelt)>*{flex-shrink:0}
+  #mpBody:has(.pkfelt){gap:7px}
+  .pkfelt{position:relative;isolation:isolate;display:grid;grid-template-columns:minmax(0,1fr);min-width:0;gap:6px;padding:1px 0;container-type:inline-size}
+  .pkfelt:before{content:"";position:absolute;inset:10% 4px;z-index:-1;border-radius:50%/43%;border:4px solid #482e21;outline:1px solid #95704b;box-shadow:inset 0 0 0 2px #bf985e,inset 0 0 0 7px #13392e,inset 0 0 0 8px #548165,inset 0 0 30px 10px #00241c;
+    background:repeating-linear-gradient(118deg,#ffffff04 0 1px,transparent 1px 3px),radial-gradient(ellipse at 50% 34%,#21775a,#07533e 58%,#073425)}
+  .pkfelt .pkboard{min-width:0;background:none;border:0;gap:4px;row-gap:1px;padding:1px 9%;align-items:center}
+  .pkfelt .pcard.mini{width:min(14cqw,54px);padding:3px;border-radius:6px;line-height:1}
+  .pkfelt .pcard.mini .r2{font-size:clamp(14px,5.5cqw,22px)}
+  .pkfelt .pcard.mini .r1,.pkfelt .pcard.mini .r3{font-size:clamp(10px,3.5cqw,13px)}
+  .pkfelt .pkpot{font-size:13px;line-height:1.25}
+  .pkfelt .pkpot b{color:#ffe9ac;font-size:19px}
+  .pkrail{display:flex;min-width:0;gap:3px;justify-content:space-evenly}
+  .pkspot{position:relative;flex:0 1 112px;text-align:center;background:linear-gradient(#29251f,#181613);border:1px solid #786048;border-radius:13px;padding:4px 2px 2px;min-width:0;width:112px;line-height:1.25;font-size:13px;box-shadow:0 3px 6px #0005;font-variant-numeric:tabular-nums}
+  .pkspot b,.pkspot small{display:block;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+  .pkspot small{font-size:11px;color:#e7d7c2;min-height:14px}
+  .pkspot b{font-size:clamp(12px,3.6cqw,14px)}
+  .pkspot em{font-size:12px;color:#ffe59d;font-style:normal;font-weight:700}
+  .pkspot .pkavatar{display:inline-grid;place-content:center;border-radius:50%;background:hsl(var(--hue) 41% 32%);width:19px;height:19px;color:white;margin-right:3px;font-size:12px}
+  @container(max-width:360px){
+    .pkspot:where(:nth-child(4),:has(~:nth-child(4))) .pkavatar{display:none}
+    .pkspot .pcard.tiny .r1{font-size:11px}
+    .pkspot .pcard.tiny .r2{display:none}
+    .pkspot .pcard.tiny{justify-content:center;aspect-ratio:1}
+  }
+  .pkspot.now{border-color:#ffda75;box-shadow:0 0 0 1px #ffda75,0 0 17px #ffc44377}
+  .pkspot.won{border-color:#65ffc3;box-shadow:0 0 14px #21efa685}
+  .pkspot.out{filter:grayscale(1);opacity:.64}
+  .pkspot .equity{color:#80ffca;font-weight:bold;font-size:13px}
+  .pkcoin{background:repeating-conic-gradient(#ffcd65 0 27deg,#b95028 27deg 55deg);display:inline-block;border-radius:50%;width:12px;height:9px;box-shadow:inset 0 0 0 2px #ffcb5d88,0 2px #9a4327,0 3px #ffc05c,0 5px #8c3c21;vertical-align:2px;margin-right:5px}
+  .pkspot .pksmall{display:flex;justify-content:center;gap:2px;color:#161718}
+  .pkspot .pcard.tiny{width:min(8.5cqw,32px);line-height:1.1;aspect-ratio:1.05;padding:2px 0;align-items:center}
+  .pkspot .pcard.tiny .r2{font-size:12px}
+  .pkspot .pcard.tiny .r1{font-size:12px}
+  .pkflight{position:absolute;left:50%;top:50%;pointer-events:none;z-index:2;opacity:0;animation:pkFly .55s ease-in}
+  .pkflight.return{animation-direction:reverse}
+  .pkflight.deal{background:repeating-linear-gradient(45deg,#7946aa 0 3px,#56377d 3px 6px);border:1px solid white;border-radius:4px;width:21px;height:29px;animation-direction:reverse;animation-delay:var(--lag)}
+  @keyframes pkFly{0%{opacity:0}15%,84%{opacity:1}100%{opacity:0;transform:translate(var(--x),var(--y)) rotate(-120deg)}}
+  .pkstrip,.pkmenu{display:flex;align-items:center;gap:5px;flex-wrap:wrap;justify-content:center}
+  .pkstrip{justify-content:space-between;background:#24221c;border-radius:12px;padding:5px 9px;color:#ffdb88;font-size:14px;font-weight:600}
+  .pkstrip.danger{background:#592922;color:#ffe5dc}
+  .pkstrip strong{font:700 19px var(--display);font-variant-numeric:tabular-nums}
+  .pkstrip .pill,.pkmenu .pill,.pkhead .pill{padding:5px 9px;min-height:38px;font-size:14px}
+  .partyhead{align-items:center;gap:4px}
+  #mpBody:has(.pkfelt) .pkhand{flex-wrap:nowrap;padding:1px;gap:6px}
+  #mpBody:has(.pkfelt) .pkhand .pcard{width:50px;padding:4px;line-height:1}
+  #mpBody:has(.pkfelt) .pkhand .r1,#mpBody:has(.pkfelt) .pkhand .r3{font-size:13px}
+  #mpBody:has(.pkfelt) .pkhand .r2{font-size:20px}
+  #mpBody:has(.pkfelt) .pkhand small{flex-basis:auto}
+  #mpBody:has(.pkfelt) .pkact{position:sticky;bottom:0;background:var(--bg);padding:4px 0;z-index:3}
+  #mpBody:has(.pkfelt) .pkact button{min-height:48px;font-size:16px;padding:9px 4px}
+  #pkPanel{padding:14px;color:var(--text);background:var(--bg);width:min(94vw,480px);max-height:80dvh;border:1px solid #816541;border-radius:20px;overflow:auto;margin:auto}
+  #pkPanel::backdrop{background:#050403ac}
+  #pkPanel .bar{position:sticky;top:-14px;background:var(--bg);z-index:1;padding:8px 0}
+  #pkPanel .bar b{font-size:20px}
+  .pkpicker{display:grid;grid-template-columns:repeat(3,1fr);gap:6px;margin:10px 0}
+  .pkpicker button{font-size:13px;border-radius:14px;border:1px solid var(--line);background:#19372c;cursor:pointer;padding:6px 0}
+  .pkpicker img{display:block;object-fit:contain;width:100%;height:clamp(54px,10dvh,96px);margin-bottom:3px}
+  .pkpicker button:hover,.pkpicker button:focus-visible{border-color:#ffcf75}
+  .pkpicker button:disabled{opacity:.45}
+  .pkreport{margin:7px 0;padding:10px;border-radius:12px;background:var(--panel);overflow-wrap:anywhere;line-height:1.55}
+  .pkreport b{color:#ffda88}
+  .pkreport p{margin:3px 0;font-size:14px}
+  .pkreport summary{cursor:pointer}
+  #pkPop{position:fixed;z-index:10;pointer-events:none;top:20%;right:max(12px,calc(50% - 246px));text-align:center;animation:popGif 3s both}
+  #pkPop img{width:min(33vw,145px);height:min(33vw,145px);object-fit:contain;filter:drop-shadow(0 4px 5px #0008)}
+  #pkPop b{display:block;padding:3px 8px;background:#0e0f10e0;color:#fff;border-radius:16px;font-size:14px}
+  @keyframes popGif{0%,100%{opacity:0;transform:translateY(12px) scale(.65)}10%,90%{opacity:1;transform:none}}
+  @media(prefers-reduced-motion:reduce){.pkflight{display:none}#pkPop{animation:none}}
+  .pkfxgrid{display:grid;grid-template-columns:1fr 1fr;gap:7px;margin:12px 0}
+  .pkfxgrid .pill{min-height:50px;white-space:normal;font-size:15px;padding:8px}
+  .pkfxgrid [aria-pressed="true"]{background:#ffda88;color:#2e1705;border-color:#ffda88}
   .pkcfg .pkopt{min-height:42px}
   .pkcfg input{width:100%;min-width:0}
   #tableMixer{display:grid;gap:8px;background:var(--panel);border-radius:14px;padding:10px 12px;flex:none}
@@ -550,6 +622,7 @@ h2.title{font-family:var(--display);font-weight:800;font-size:38px;line-height:1
       <div class="addrow"><input id="mpRenameInput" type="text" maxlength="14" aria-label="ชื่อเล่นใหม่" autocomplete="nickname" enterkeyhint="done"><button id="mpRenameSave" class="btn" type="button">บันทึก</button><button type="button" class="pill" id="mpRenameCancel">ยกเลิก</button></div>
       <p class="hint" id="mpRenameError" role="alert"></p>
     </div>
+    <dialog id="pkPanel" aria-label="เครื่องมือโต๊ะโป๊กเกอร์"></dialog>
     <div class="mpbody" id="mpBody" aria-live="polite"></div>
     <p class="hint" id="mpDiag" style="font-size:12px"></p>
   </section>
@@ -725,8 +798,8 @@ h2.title{font-family:var(--display);font-weight:800;font-size:38px;line-height:1
   <button class="btn" id="timerClose" type="button">ปิด</button>
 </div>
 
-<script id="gameData" src="data.js?v=9699692fcac5"></script>
-<script src="voice.js?v=8d3d2012f505"></script>
+<script id="gameData" src="data.js?v=b14dee2edcea"></script>
+<script src="voice.js?v=f222eb12944b"></script>
 <script>
 (function(){
   /* ================= HELPERS ================= */
@@ -821,6 +894,7 @@ h2.title{font-family:var(--display);font-weight:800;font-size:38px;line-height:1
   var voiceBus=null,fxBus=null,voiceId=0,speaking=[],talkUntil=0,fxTimers=[],player=null;
   function roomActive(){return !!(mp&&mp.room);}
   function soundLevels(){
+    if(pkSoundBus)pkSoundBus.gain.value=mixer.fxOn?mixer.fxVol/100:0;
     if(voiceBus) voiceBus.gain.value=roomActive()?(mixer.voiceOn?mixer.voiceVol/100:0):1;
     if(player) player.volume=roomActive()?mixer.voiceVol/100:1;
     if(fxBus) fxBus.gain.value=roomActive()?(mixer.fxOn?mixer.fxVol/100:0):1;
@@ -853,6 +927,7 @@ h2.title{font-family:var(--display);font-weight:800;font-size:38px;line-height:1
       mixer[id]=toggle?this.checked:+this.value;
       save("wongluea-room-audio",mixer); soundLevels();
       if(!mixer.voiceOn||!mixer.voiceVol) stopSpeak();
+      if((!mixer.fxOn||!mixer.fxVol)&&pkClip&&pkClip.id!==mp.me)pkFxStop();
       if(id==="voiceOn"&&mixer.voiceOn) tableSay(["เปิดเสียงอ่านการ์ดแล้ว"]);
       if(id==="fxOn"&&mixer.fxOn) sfx("deal");
     };
@@ -942,7 +1017,8 @@ h2.title{font-family:var(--display);font-weight:800;font-size:38px;line-height:1
     if(!roomActive()||!mixer.voiceOn||!mixer.voiceVol) return;
     playLine(words,opts);
   }
-  function clearSound(){
+  function clearSound(keepClip){
+    if(!keepClip)pkFxStop();
     stopSpeak();fxTimers.forEach(clearTimeout);fxTimers=[];
     if(fxBus){fxBus.disconnect();fxBus=ac.createGain();fxBus.connect(ac.destination);soundLevels();}
   }
@@ -985,7 +1061,11 @@ h2.title{font-family:var(--display);font-weight:800;font-size:38px;line-height:1
         src.buffer=b; src.connect(f); f.connect(g); g.connect(fxBus); src.start(at); }
       function tone(at,freq,dur,vol,type){ var o=ac.createOscillator(), g=ac.createGain(); o.type=type||"sine"; o.frequency.value=freq;
         g.gain.setValueAtTime(vol,at); g.gain.exponentialRampToValueAtTime(.0008,at+dur); o.connect(g); g.connect(fxBus); o.start(at); o.stop(at+dur); }
-      if(name==="shuffle"){
+      if(name==="heartbeat"){
+        tone(t,75,.21,.21);tone(t+.16,60,.16,.15);
+        tone(t,147+tier*12,.59,.052,"triangle");
+      }
+      else if(name==="shuffle"){
         for(var i=0;i<36;i++){
           var at=t+0.64*Math.pow(i/36,1.28)+Math.random()*.006;
           noise(at,.052,2100+Math.random()*2400,1.1,.34);
@@ -1530,12 +1610,17 @@ h2.title{font-family:var(--display);font-weight:800;font-size:38px;line-height:1
       rmP=(location.hostname==="wongluea.rikaworks.com"?Promise.resolve({directory:true}):
         fetch("server.json",{cache:"no-store"}).then(function(r){if(!r.ok)throw 0;return r.json()})).then(function(info){
         rmDirectory=info.directory===true;
-        return loadJs("net-ws.js?v=fb7880eade16");
+        return loadJs("net-ws.js?v=58bb166d6f6e");
       },function(){
         return loadJs("https://cdn.jsdelivr.net/npm/peerjs@1.5.4/dist/peerjs.min.js").then(function(){return loadJs("net.js")});
       }).then(function(){
         RM=window.WLNet; rmDirectory=rmDirectory&&!!RM&&typeof RM.watch==="function";
-        rmState="ok"; mpStatus(); mpRefresh(); return RM;
+        rmState="ok";mpStatus();
+        var saved=rmDirectory&&RM.seat&&RM.seat();
+        if(saved&&saved.resume&&$("mpJoin").classList.contains("on")&&(!mp.pending||mp.pending===saved.code))
+          mpEnter(saved.code,saved.host,saved.name,"",0,saved.resume);
+        else mpRefresh();
+        return RM;
       },function(){rmState="no";mpStatus();return null});
   }catch(e){rmState="no"}
   var mp={room:null,code:"",host:false,me:null,act:0,lastA:"",st:null,seen:{},deck:[],liar:null,showWord:false,spoken:"",turnSeen:"",unsub:null,err:""};
@@ -1686,10 +1771,11 @@ h2.title{font-family:var(--display);font-weight:800;font-size:38px;line-height:1
     });
   });
 
-  function mpEnter(code,host,name,pin,tries){
+  function mpEnter(code,host,name,pin,tries,resume){
     if(mp.busy||mp.room) return;
     if(!RM){ if(rmState==="wait"&&rmP){ mp.busy=true; mpStatus(); rmP.then(function(r){ mp.busy=false; mpStatus(); if(r) mpEnter(code,host,name,pin,tries); }); } return; }
     mp.lastH=""; mp.votes={}; mp.answers={}; mp.taps={}; mp.playerNames={};
+    mp.wasTable=false;mp.pkPanel="";mp.pkWarn="";mp.nextReact=0;
     mp.newTable=false; mp.pkSeen=null; mp.audioGame=null; mp.pkPeek=false; mp.clockWarn=null;
     mp.code=code; mp.host=host; mp.name=name; mp.act=0; mp.lastA=""; mp.seen={}; mp.deck=[]; mp.showWord=false; mp.spoken=""; mp.turnSeen=""; mp.err="";
     mp.st=host?{v:1,g:"lobby",order:[],lv:0,turn:null,ph:"draw",card:null,last:null,sb:sober,n:0,spy:null}:null;
@@ -1698,7 +1784,11 @@ h2.title{font-family:var(--display);font-weight:800;font-size:38px;line-height:1
     var opts={host:host,name:name};
     if(rmDirectory){
       opts.pin=pin; opts.listed=true; opts.watch=mpWatch; mpWatch=null; clearTimeout(mpRetry);
-      opts.onName=mpRoomNamed;
+      opts.onName=mpRoomNamed;opts.resume=resume;opts.onReaction=pkReaction;opts.onSound=pkFxPlay;
+      opts.onTableError=function(code){
+        mp.err={version:"ให้ทุกคนโหลดหน้าเว็บใหม่ก่อนเริ่มโป๊กเกอร์",full:"โต๊ะนี้นั่งได้สูงสุด 8 คน",players:"ต้องมีอย่างน้อย 2 ที่นั่งที่มีชิป เพิ่มบอต เติมชิป หรือเริ่มวงใหม่"}[code]||"สถานะโต๊ะเปลี่ยนแล้ว ลองใหม่อีกครั้ง";
+        if(mp.room){mpRender(mpPeers());$("mpBody").scrollTop=0;}
+      };
     }
     RM.join("wl-"+code,opts).then(function(r){mp.lobby=false;return r},function(e){
       mp.busy=false;
@@ -1718,7 +1808,7 @@ h2.title{font-family:var(--display);font-weight:800;font-size:38px;line-height:1
       mp.room=r;
       mp.unsub=r.onPeers(mpTick,function(e){
         if(mp.room!==r) return;
-        if(e&&e.code==="room_closed"){mpExitRoom();mpInvalid("ห้องปิดแล้ว เลือกห้องอื่นหรือสร้างห้องใหม่ได้เลย");return;}
+        if(e&&(e.code==="room_closed"||e.code==="replaced")){mpExitRoom();mpInvalid("ห้องปิดแล้ว เลือกห้องอื่นหรือสร้างห้องใหม่ได้เลย");return;}
         mp.err=(e&&e.code==="name_taken")?"ชื่อนี้มีคนในห้องใช้แล้ว ออกแล้วเข้าใหม่ด้วยชื่ออื่น":(e&&e.code==="not_granted")?"บัญชีนี้เข้าห้องไม่ได้ ต้องได้รับเชิญเข้าหน้าเว็บนี้ก่อน":"การเชื่อมต่อหลุด ลองออกแล้วเข้าห้องใหม่"; mpRender(mpPeers());
       });
       try{history.replaceState(null,"",location.pathname)}catch(e){} mp.pending=""; mpPub(); show("mpRoom"); $("mpCodeTxt").textContent=code.toUpperCase(); mpTick();
@@ -1726,7 +1816,7 @@ h2.title{font-family:var(--display);font-weight:800;font-size:38px;line-height:1
   }
   setInterval(function(){ if(mp.room&&$("mpRoom").classList.contains("on")&&!mp.st) mpRender(mpPeers()); },2000);
   function mpPub(){
-    if(!mp.room) return;
+    if(!mp.room||mp.room.table) return;
     if(mp.host&&mp.st&&mp.st.g==="poker"&&mp.st.poker.clock){
       var c=mp.st.poker.clock;
       c.left=pkClockLeft(c,Date.now());
@@ -1740,6 +1830,17 @@ h2.title{font-family:var(--display);font-weight:800;font-size:38px;line-height:1
   function mpTick(){
     if(!mp.room) return;
     var ps=mpPeers(), me=mp.room.peers().filter(function(p){return p.sameTab})[0]; if(me) mp.me=me.peer;
+    if(mp.room.table){
+      mp.wasTable=true;mp.host=!!me&&me.presence.r==="host";mp.err="";
+      var owner=ps.find(function(peer){return peer.presence.r==="host"});
+      mp.hostPeer=owner&&owner.peer;
+      mp.st={g:"poker",v:mp.room.table.rev,poker:mp.room.table,order:ps.map(function(peer){return peer.peer})};
+      mpRender(ps);return;
+    }
+    if(mp.wasTable){
+      pkClose();mp.wasTable=false;mp.newTable=false;mp.pkPanel="";mp.seen={};mp.lastA="";mp.act=0;
+      mp.st={v:1,g:"lobby",order:[],sb:sober,n:0};mp.err="";
+    }
     if(mp.host){ mpHostSync(ps); }
     else { var h=ps.filter(function(p){return p.presence.r==="host"})[0]; var st=h&&h.presence.st; mp.st=(st&&typeof st==="object"&&Array.isArray(st.order))?st:null; mp.hostPeer=h?h.peer:null; }
     mpRender(ps);
@@ -1806,10 +1907,15 @@ h2.title{font-family:var(--display);font-weight:800;font-size:38px;line-height:1
     return false;
   }
   function mpAct(a){
+    if(mp.room.table){
+      var parts=a.split(":");
+      if(parts[0]==="pk")mp.room.play("move",{action:parts[1],to:+parts[2]||0});
+      return;
+    }
     if(mp.host){ if(mpHandle(mp.me,a)){ mp.st.v++; mpPub(); mpTick(); } }
     else { mp.act++; mp.lastA=a; mpPub(); }
   }
-  function mpHostDo(fn){ if(!mp.host) return; fn(mp.st); if(mp.st.g!=="lobby") mp.st.sug={}; mp.st.v++; mpPub(); mpTick(); }
+  function mpHostDo(fn){ if(!mp.host||mp.room.table) return; fn(mp.st); if(mp.st.g!=="lobby") mp.st.sug={}; mp.st.v++; mpPub(); mpTick(); }
   function mpStartStory(lv){ mpHostDo(function(st){ st.g="story"; st.lv=lv; st.turn=st.order[0]||null; st.ph="draw"; st.card=null; st.last=null; st.sb=sober; st.n=0; mp.deck=[]; }); }
   function mpStartSpy(){ mpHostDo(function(st){
     var pair=shuffle(rnd(SPYPAIRS).slice()), liar=rnd(st.order), w={};
@@ -1847,13 +1953,21 @@ h2.title{font-family:var(--display);font-weight:800;font-size:38px;line-height:1
   var pkCfg=load("wongluea-pkcfg",{denoms:[5,10,25,100],start:1000,sb:5});
   if(!pkCfg||!Array.isArray(pkCfg.denoms)||!pkCfg.denoms.length) pkCfg={denoms:[5,10,25,100],start:1000,sb:5};
   if(!Number.isInteger(pkCfg.minutes)||pkCfg.minutes<0||pkCfg.minutes>120) pkCfg.minutes=10;
+  if(![0,15,30,60].includes(pkCfg.seconds))pkCfg.seconds=30;
+  if(![0,1,2,3,4,5].includes(pkCfg.bots))pkCfg.bots=0;
+  if(!["mixed","tight","bold","bluff"].includes(pkCfg.style))pkCfg.style="mixed";
   function pkSaveCfg(){ save("wongluea-pkcfg",pkCfg); }
   function mpPkAction(peer,arg){
     var p=mp.st.poker, parts=String(arg).split(":");
     if(!pkAct(p,peer,parts[0],+parts[1])) return;
     if(p.ready==="win") pkSettle(p,mp.pkBoard);
   }
-  function mpPkStart(reset){ mpHostDo(function(st){
+  function mpPkStart(reset){
+    if(mp.room.party){
+      if(mp.room.table)return mp.room.play("next");
+      return mp.room.play("start",Object.assign({},pkCfg,{sober:sober,reset:!!reset}));
+    }
+    mpHostDo(function(st){
     var prev=(!reset&&st.poker&&st.poker.stacks)?st.poker:null;
     var deck=[]; "shdc".split("").forEach(function(su){PK_R.split("").forEach(function(r){deck.push(r+su)})}); shuffle(deck);
     var cfg={start:pkCfg.start,sb:pkCfg.sb,bb:pkCfg.sb*2};
@@ -1876,10 +1990,10 @@ h2.title{font-family:var(--display);font-weight:800;font-size:38px;line-height:1
     st.g="poker"; st.poker=p;
     if(p.ready==="win") pkSettle(p,mp.pkBoard);
   }); }
-  function mpPkDeal(){ mpHostDo(function(st){ pkNextStreet(st.poker,mp.pkBoard); }); }
-  function mpPkShow(){ mpHostDo(function(st){ pkSettle(st.poker,mp.pkBoard); }); }
-  function mpPkCancel(){ mpHostDo(function(st){ pkCancel(st.poker); }); }
-  function mpPkRebuy(id){ mpHostDo(function(st){ pkRebuy(st.poker,id,st.poker.start); }); }
+  function mpPkDeal(){ if(mp.room.table)return mp.room.play("deal"); mpHostDo(function(st){ pkNextStreet(st.poker,mp.pkBoard); }); }
+  function mpPkShow(){ if(mp.room.table)return mp.room.play("deal"); mpHostDo(function(st){ pkSettle(st.poker,mp.pkBoard); }); }
+  function mpPkCancel(){ if(mp.room.table)return mp.room.play("cancel"); mpHostDo(function(st){ pkCancel(st.poker); }); }
+  function mpPkRebuy(id){ if(mp.room.table)return mp.room.play("rebuy",{id:id}); mpHostDo(function(st){ pkRebuy(st.poker,id,st.poker.start); }); }
   function mpPkLeft(p,id){   // a player left mid-hand: fold them
     if(p.toAct===id) pkAct(p,id,"fold"); else { p.folded.push(id); if(pkLive(p).length===1) p.ready="win"; }
     if(p.ready==="win") pkSettle(p,mp.pkBoard);
@@ -1993,13 +2107,14 @@ h2.title{font-family:var(--display);font-weight:800;font-size:38px;line-height:1
     return '<div class="passcard" style="flex:none;padding:18px"><small>เข้าห้องแล้ว</small><strong style="font-size:26px">รอเจ้าของห้องเลือกเกม</strong><p>แตะเกมที่อยากเล่นเพื่อเสนอ (แตะซ้ำเพื่อยกเลิก)</p></div>'+
       '<div class="mpbtns">'+MPG.map(function(g){ return '<button class="level" type="button" data-mpsg="'+g.id+'"'+(mine===g.id?' style="border-color:var(--story)"':'')+'><b>'+(mine===g.id?'✓ ':'')+esc(g.t)+'</b><span>'+(cnt[g.id]?cnt[g.id]+' คนเสนอ':'เสนอเกมนี้')+'</span></button>'; }).join("")+'</div>'+mpLinkHtml();
   }
-  function mpLobby(){ mpHostDo(function(st){
+  function mpLobby(){ if(mp.room.table)return mp.room.play("lobby"); mpHostDo(function(st){
     clearTimeout(mp.wheelTimer); delete st.wheel;
     var c=st.g==="poker"&&st.poker.clock;
     if(c&&c.min&&!c.paused){pkClockChange(c,"pause",Date.now());c.auto=true;}
     st.g="lobby"; st.card=null;
   }); }
   function mpExitRoom(){
+    pkClose();
     $("tableMixer").hidden=true;$("mpSound").setAttribute("aria-expanded","false");
     clearTimeout(mp.fastT);clearTimeout(mp.fastLocalT);
     $("mpRename").hidden=true;
@@ -2063,12 +2178,13 @@ h2.title{font-family:var(--display);font-weight:800;font-size:38px;line-height:1
       mp.clockV=st.v;mp.clockSync=now;
     }
     if(c.i===PK_LEVELS.length-1){$("pkLeft").textContent="คงที่";return;}
-    var left=mp.host?pkClockLeft(c,now):Math.max(0,c.left-(c.paused?0:now-mp.clockSync));
+    if(st.poker.party)mp.clockSync=mp.room.sync;
+    var left=mp.host&&!st.poker.party?pkClockLeft(c,now):Math.max(0,c.left-(c.paused?0:now-mp.clockSync));
     var sec=Math.ceil(left/1000);
     $("pkLeft").textContent=sec?(c.paused?"พัก · ":"")+Math.floor(sec/60)+":"+String(sec%60).padStart(2,"0"):"ขึ้นมือหน้า";
     el.classList.toggle("soon",sec<=60);
     $("pkFill").style.transform="scaleX("+(left/(c.min*60000))+")";
-    if(mp.host&&!sec&&c.end!==0){mpHostDo(function(){pkClockChange(c,"next",now)});return;}
+    if(mp.host&&!st.poker.party&&!sec&&c.end!==0){mpHostDo(function(){pkClockChange(c,"next",now)});return;}
     var key=c.i+"|"+c.base;
     if(!c.paused&&sec<=60&&sec>0&&mp.clockWarn!==key&&Date.now()>=talkUntil&&!document.hidden){
       mp.clockWarn=key;
@@ -2079,9 +2195,10 @@ h2.title{font-family:var(--display);font-weight:800;font-size:38px;line-height:1
   document.addEventListener("visibilitychange",function(){if(!document.hidden)mpClockTick()});
   function mpPkLobbyHtml(st,order){
     if(!mpPokerReady()) return mpDataNotice("โหลดข้อมูลโป๊กเกอร์ไม่ครบ เลือกเกมอื่นได้เลย");
-    var c=pkCfg, cont=st.poker&&st.poker.stacks, h='<div class="pkcfg"><b>โป๊กเกอร์ Texas Hold\'em</b>';
+    var c=pkCfg, cont=mp.room.saved||st.poker&&st.poker.stacks, h='<div class="pkcfg"><b>โป๊กเกอร์ Texas Hold\'em</b>';
+    var solo=order.length<2&&!mp.room.party;
     if(cont&&!mp.newTable){
-      h+='<p class="hint">มียอดชิปจากตาก่อนอยู่ เล่นต่อได้ หรือเริ่มวงใหม่เพื่อรีเซ็ตชิปทุกคน</p><div class="row2"><button class="btn" style="background:var(--never)" type="button" data-pkstart="1"'+(order.length<2?' disabled':'')+'>เล่นต่อ</button><button class="btn ghost" type="button" data-pkreset="1"'+(order.length<2?' disabled':'')+'>เริ่มวงใหม่</button></div></div>';
+      h+='<p class="hint">มียอดชิปจากตาก่อนอยู่ เล่นต่อได้ หรือเริ่มวงใหม่เพื่อรีเซ็ตชิปทุกคน</p><div class="row2"><button class="btn" style="background:var(--never)" type="button" data-pkstart="1"'+(solo?' disabled':'')+'>เล่นต่อ</button><button class="btn ghost" type="button" data-pkreset="1"'+(solo?' disabled':'')+'>เริ่มวงใหม่</button></div></div>';
       return h;
     }
     if(cont) h+='<button data-pkback class="pill" type="button">← กลับไปใช้ชิปวงเดิม</button>';
@@ -2098,7 +2215,20 @@ h2.title{font-family:var(--display);font-weight:800;font-size:38px;line-height:1
     if(custom) h+='<div class="addrow"><input type="number" id="pkMinutes" min="1" max="120" step="1" inputmode="numeric" aria-label="เวลาต่อระดับ 1 ถึง 120 นาที" value="'+(c.minutes||10)+'"></div><small>ตั้งได้ 1–120 นาทีต่อระดับ</small>';
     if(c.minutes||custom) h+='<small>เริ่มมือใหม่จึงขึ้นระดับ · '+[1,2,3].map(function(n){return n*c.sb+'/'+(2*n*c.sb)}).join(' → ')+' …</small>';
     h+='<div class="box"><small>แจกชิปจริงคนละ '+c.start.toLocaleString()+'</small>'+esc(pkChipText(pkStartMix(c.start,c.denoms)))+'</div>';
-    h+='<button class="btn" style="background:var(--never)" type="button" data-pkstart="1"'+(order.length<2?' disabled':'')+'>เริ่มโป๊กเกอร์'+(order.length<2?' (ต้องมี 2 คนขึ้นไป)':'')+'</button></div>';
+    if(mp.room.party){
+      function choices(key,title,list,labels){
+        return '<small>'+title+'</small><div class="pkopts">'+list.map(function(v,i){
+          var on=c[key]===v;
+          return '<button type="button" class="pkopt'+(on?' on':'')+'" aria-pressed="'+on+'" data-pkcfg="'+key+'" data-value="'+v+'">'+labels[i]+'</button>';
+        }).join("")+'</div>';
+      }
+      h+=choices("seconds","เวลาคิดต่อตา · ขอเพิ่มได้ 15 วินาทีหนึ่งครั้งต่อมือ",[0,15,30,60],["ปิด","15 วิ","30 วิ","60 วิ"]);
+      h+=choices("bots","เพิ่มบอต · คนจริงได้นั่งก่อน รวมไม่เกิน 8 ที่",[0,1,2,3,4,5],["ไม่เพิ่ม","+1","+2","+3","+4","+5"]);
+      if(c.bots)h+=choices("style","สไตล์บอต",["mixed","tight","bold","bluff"],["คละกัน","รัดกุม","บุกหนัก","ชอบบลัฟ"]);
+      h+='<label><input type="checkbox" id="pkAuto" style="width:auto" '+(c.auto?'checked':'')+'> แจกมือถัดไปอัตโนมัติหลัง 12 วินาที</label>';
+    }
+    var short=order.length<2&&(!mp.room.party||!c.bots);
+    h+='<button class="btn" style="background:var(--never)" type="button" data-pkstart="1"'+(short?' disabled':'')+'>เริ่มโป๊กเกอร์'+(short?(mp.room.party?' · ชวนเพื่อนหรือเพิ่มบอต':' (ต้องมี 2 คนขึ้นไป)'):'')+'</button></div>';
     return h;
   }
   function pkCardHtml(c,cls){
@@ -2106,16 +2236,177 @@ h2.title{font-family:var(--display);font-weight:800;font-size:38px;line-height:1
     var su={s:"♠",h:"♥",d:"♦",c:"♣"}[c[1]], r=c[0]==="T"?"10":c[0], red=c[1]==="h"||c[1]==="d";
     return '<div class="pcard '+(red?"red ":"")+(cls||"")+'"><span class="r1">'+r+su+'</span><span class="r2">'+su+'</span><span class="r3">'+r+su+'</span></div>';
   }
+  var pkGIF=["ดำน้ำ","โยกเลย","กรี๊ด","งานท่วม","ห๊ะ","กล้วยร้องไห้","น้ำตาซึม","ขอบคุณ","ปวดหัว","หมดแรง","เต้นยับ"];
+  var pkMuted=load("wongluea-hide-gif",false);
+  var pkVerbs={fold:"หมอบ",check:"เช็ก",call:"ตาม",raise:"เพิ่มเป็น",allin:"ออลอิน"};
+  var pkFxNames=["ไอ้สัส","แอ้ฮื้อ","ไม่ไหวแล้ว","จะทำได้ไหม","ฟ้าาา","เพลงมีม","เสียงหนัง","โอ้ มาย ก็อด","โปรยเสน่ห์","อ๊าววว","มีมพิเศษ","อย่าาา"];
+  // GIF index -> sound button. Keep the explicit clip on the manual pad only.
+  var pkPairs=[8,5,4,2,7,11,9,6,3,1,10];
+  var pkClip=null,pkSoundBus=null,pkBuffers=new Map();
+  function pkFxMark(){
+    document.querySelectorAll("[data-pkfx]").forEach(function(b){
+      var i=+b.dataset.pkfx,on=!!pkClip&&pkClip.index===i;
+      b.setAttribute("aria-pressed",String(on));b.textContent=(on?"■ หยุด ":"▶ ")+pkFxNames[i];
+    });
+    if($("pkFxNote"))$("pkFxNote").textContent=pkClip?"กำลังเล่น "+pkFxNames[pkClip.index]+" · กดซ้ำเพื่อหยุด":
+      !mixer.fxOn||!mixer.fxVol?"เครื่องคุณปิดเอฟเฟกต์อยู่ เพื่อนยังได้ยินเสียง":"กดเพื่อเล่นทั้งโต๊ะ · กดซ้ำเพื่อหยุด";
+  }
+  function pkFxStop(){
+    var clip=pkClip;pkClip=null;
+    if(clip){
+      clearTimeout(clip.timer);
+      if(clip.source){clip.source.onended=null;try{clip.source.stop()}catch(e){}clip.source.disconnect();}
+      pkFxMark();
+    }
+  }
+  function pkFxPlay(d,short){
+    if(!mp.room||!mp.room.table)return;
+    if(d.index===-1){if(pkClip&&pkClip.id===d.id)pkFxStop();return;}
+    if(!Number.isInteger(d.index)||!pkFxNames[d.index])return;
+    pkFxStop();
+    if(document.hidden)return;
+    var clip=pkClip={id:d.id,index:d.index};
+    pkFxMark();
+    clip.timer=setTimeout(function(){if(pkClip===clip)pkFxStop()},short?3300:22000);
+    if(!audioReady())return;
+    var i=d.index;
+    if(!pkBuffers.has(i))pkBuffers.set(i,fetch("reactions/s"+i+".mp3").then(function(r){
+      if(!r.ok)throw Error("audio");return r.arrayBuffer();
+    }).then(function(bytes){return ac.decodeAudioData(bytes)}));
+    pkBuffers.get(i).then(function(buffer){
+      if(clip!==pkClip||document.hidden)return;
+      var source=clip.source=ac.createBufferSource();source.buffer=buffer;
+      if(!pkSoundBus){pkSoundBus=ac.createGain();pkSoundBus.connect(ac.destination);soundLevels()}
+      source.connect(pkSoundBus);source.onended=function(){if(pkClip===clip)pkFxStop()};
+      source.start(0,0,short?Math.min(3,buffer.duration):buffer.duration);
+    }).catch(function(){
+      pkBuffers.delete(i);
+      if(clip===pkClip){pkFxStop();if($("pkFxNote"))$("pkFxNote").textContent="โหลดเสียงไม่ได้ ลองอีกครั้ง";}
+    });
+  }
+  function pkFxToggle(i){
+    if(pkClip&&pkClip.index===i){
+      if(pkClip.id===mp.me)mp.room.sound(-1);
+      pkFxStop();return;
+    }
+    pkFxPlay({id:mp.me,index:i},false);mp.room.sound(i);
+  }
+  function pkClose(){
+    pkFxStop();
+    if($("pkPanel")&&$("pkPanel").open)$("pkPanel").close();
+    if($("pkPop"))$("pkPop").remove();
+  }
+  function pkReaction(d){
+    if(!mp.room||!mp.room.table||!pkGIF[d.index]||document.hidden)return;
+    if(pkMuted){pkFxStop();return;}
+    var sender=mpPeers().find(function(x){return x.peer===d.id});
+    if(!sender)return;
+    pkFxPlay({id:d.id,index:pkPairs[d.index]},true);
+    if($("pkPop"))$("pkPop").remove();
+    var pop=document.createElement("div");pop.id="pkPop";
+    pop.innerHTML='<img alt="'+pkGIF[d.index]+'" src="reactions/'+d.index+'.webp"><b>'+esc(sender.presence.nm)+'</b>';
+    $("mpRoom").appendChild(pop);setTimeout(function(){pop.remove()},3050);
+  }
+  function pkReport(kind,p,nm){
+    if(kind==="fx")return '<p class="hint" id="pkFxNote" role="status"></p><div class="pkfxgrid">'+pkFxNames.map(function(t,i){
+      return '<button class="pill" type="button" data-pkfx="'+i+'">'+t+'</button>';
+    }).join("")+'</div>';
+    if(kind==="gif"){
+      return '<label><input type="checkbox" id="pkMuteGif" '+(pkMuted?'checked':'')+'> ซ่อน GIF บนเครื่องนี้</label>'+
+        '<div class="pkpicker">'+pkGIF.map(function(title,i){
+          return '<button type="button" data-gif="'+i+'"><img src="reactions/'+i+'.webp" alt="">'+title+'</button>';
+        }).join("")+'</div><p class="hint">ส่งให้เพื่อนทั้งโต๊ะ · เว้น 2.5 วินาทีต่อครั้ง · <a style="color:inherit" href="reactions/credits.html" target="_blank" rel="noopener">ที่มา Tenor</a></p>';
+    }
+    if(!p.history.length)return '<p class="hint">จบมือแรกแล้วกลับมาดูได้เลย</p>';
+    if(kind==="history")return '<p class="hint">เก็บ 30 มือล่าสุด · แสดงสูงสุด 80 จังหวะต่อมือ</p>'+p.history.map(function(r){
+      return '<details class="pkreport"><summary>มือ '+r.h+' · <b>'+esc(r.cancel?"ยกเลิก":r.ids.map(nm).join(" / "))+'</b> · '+r.pot.toLocaleString()+' ชิป</summary>'+
+        '<p>'+esc(r.hand||(r.cancel?"คืนชิปแล้ว":"ชนะจากการหมอบ"))+'</p><p>'+esc(r.board.map(wlCardName).join(" · "))+'</p>'+
+        '<p>'+esc(Object.keys(r.net).map(function(id){return nm(id)+" "+(r.net[id]>0?"+":"")+r.net[id]}).join(" · "))+'</p>'+
+        r.moves.map(function(m){return '<p>'+["ก่อนฟล็อป","ฟล็อป","เทิร์น","ริเวอร์"][m[0]]+' · '+esc(nm(m[1]))+' '+pkVerbs[m[2]]+
+          (["allin","call","raise"].includes(m[2])?' '+m[3]:'')+(m[4]?' (หมดเวลา)':'')+'</p>'}).join("")+'</details>';
+    }).join("");
+    var stats=p.stats,ids=Object.keys(stats).sort(function(a,b){return stats[b].wins-stats[a].wins||stats[b].big-stats[a].big});
+    function badge(k,label,id){
+      var best=Math.max.apply(null,ids.map(function(v){return stats[v][k]}));
+      return best&&stats[id][k]===best?' · '+label:'';
+    }
+    return '<p class="hint">MVP นับจากจำนวนมือที่ชนะ · ไพ่ดีที่สุดนับจากมือที่เปิดไพ่</p>'+ids.map(function(id){
+      var s=stats[id];
+      return '<div class="pkreport"><b>'+esc(nm(id))+badge("wins","MVP",id)+badge("run","มือร้อน",id)+badge("big","เจ้ากองโต",id)+'</b>'+
+        '<p>ชนะ '+s.wins+'/'+s.hands+' มือ · ติดกันสูงสุด '+s.run+' มือ</p><p>กองใหญ่สุด '+s.big.toLocaleString()+' · หมอบ '+s.folds+' · เติมชิป '+s.buys+'</p>'+
+        '<p>ไพ่ดีที่สุด '+(s.best?esc(pkName(s.best)):"—")+'</p></div>';
+    }).join("");
+  }
+  function pkPanelOpen(kind,p,nm){
+    var panel=$("pkPanel");
+    panel.innerHTML='<div class="bar"><b>'+({fx:"ปุ่มเสียง",gif:"แซวเพื่อน",history:"ย้อนหลัง",stats:"สถิติวง"})[kind]+'</b><button type="button" class="pill" id="pkDismiss">ปิด</button></div>'+pkReport(kind,p,nm);
+    $("pkDismiss").onclick=function(){panel.close()};
+    if($("pkMuteGif"))$("pkMuteGif").onchange=function(){
+      pkMuted=this.checked;save("wongluea-hide-gif",pkMuted);
+      if(pkMuted&&$("pkPop")){$("pkPop").remove();pkFxStop();}
+    };
+    panel.querySelectorAll("[data-gif]").forEach(function(b){
+      var wait=mp.nextReact-Date.now();
+      if(wait>0){b.disabled=true;setTimeout(function(){b.disabled=false},wait);}
+      b.onclick=function(){mp.nextReact=Date.now()+2500;mp.room.react(+b.dataset.gif);panel.close()};
+    });
+    panel.querySelectorAll("[data-pkfx]").forEach(function(b){b.onclick=function(){pkFxToggle(+b.dataset.pkfx)}});
+    pkFxMark();
+    panel.showModal();panel.scrollTop=0;
+  }
+  function pkArena(p,nm,board){
+    var ids=p.seat.slice(),idx=ids.indexOf(mp.me),seen=mp.pkSeen||{},fresh=seen.h!==p.h;
+    if(idx>=0)ids=ids.slice(idx).concat(ids.slice(0,idx));
+    var row=ids.splice(1,Math.ceil(ids.length/2));
+    ids.splice(Math.floor((ids.length-1)/2),0,ids.shift());
+    function rail(list,bottom){
+      return '<div class="pkrail">'+list.map(function(id,i){
+        var down=p.folded.includes(id),paid=p.res&&p.res.pay[id],cards=p.open&&!p.res&&!down&&p.hands[id];
+        var role=(p.dealer===id?"D ":"")+(p.sb===id?"SB ":p.bb===id?"BB ":"");
+        var state=down?"หมอบ":paid?"+"+paid:p.offline.includes(id)?"หลุด":!p.res&&!p.stacks[id]?"ALL-IN":!p.res&&p.bets[id]?"ลง "+p.bets[id]:"";
+        var fx=fresh&&!p.res?"deal":paid&&!seen.res?"return":!p.res&&p.last&&p.last.p===id&&p.last.amt&&p.seq!==seen.seq?"bet":"";
+        var letter=p.bots[id]?"🤖":Array.from(nm(id))[0]||"•";
+        return '<div class="pkspot'+(p.toAct===id?' now':'')+(down?' out':'')+(paid?' won':'')+'" style="--hue:'+((p.seat.indexOf(id)*57+183)%360)+';--x:'+((.5-(i+.5)/list.length)*100)+'cqw;--y:'+(bottom?-82:82)+'px;--lag:'+(i*.08)+'s">'+
+          '<b><span class="pkavatar">'+esc(letter)+'</span>'+esc(id===mp.me?"คุณ":nm(id))+'</b>'+
+          (cards?'<div class="pksmall">'+cards.map(function(c){return pkCardHtml(c,"tiny")}).join("")+'</div><small class="equity">'+p.odds[id]+'%</small>':
+            '<em><i class="pkcoin"></i>'+p.stacks[id].toLocaleString()+'</em><small>'+role+state+'</small>')+
+          (fx?'<i class="pkflight pkcoin '+fx+'"></i>':'')+'</div>';
+      }).join("")+'</div>';
+    }
+    return '<div class="pkfelt">'+rail(row,false)+board+rail(ids,true)+'</div>';
+  }
+  function pkCountdown(){
+    var el=$("pkSec"),p=mp.room&&mp.room.table;
+    if(!el||!p||p.remaining==null)return;
+    var left=Math.max(0,Math.ceil((p.remaining+mp.room.sync-Date.now())/1000)),key=[p.h,p.street,p.seq].join("-");
+    el.textContent=left+" วิ";
+    el.parentNode.classList.toggle("danger",p.toAct===mp.me&&left<=5);
+    if(p.toAct===mp.me&&p.seconds&&left<=5&&left&&key!==mp.pkWarn){
+      mp.pkWarn=key;tableSay(PK_CUES.warning);beep(760,.12);
+    }
+    if(p.open&&!p.res&&Date.now()>(mp.beat||0)){
+      mp.beat=Date.now()+940-75*p.board.length;sfx("heartbeat",p.board.length);
+    }
+  }
+  setInterval(pkCountdown,250);
   function mpPkHtml(p,nm){
-    if(!mp.pkSeen||mp.pkSeen.h!==p.h){mp.pkPeek=false;mp.pkRaise=false;}
+    if(!mp.pkSeen||mp.pkSeen.h!==p.h){mp.pkPeek=false;mp.pkRaise=false;mp.pkWarn="";}
     if(!p.stacks) return '<div class="box">เกมนี้เริ่มจากเวอร์ชันเก่า ให้เจ้าของห้องกด เปลี่ยนเกม แล้วเริ่มใหม่</div>'+(mp.host?'<button class="btn ghost" type="button" data-mplobby="1">เปลี่ยนเกม</button>':'');
     var h='', me=mp.me, mine=p.hands[me], inHand=p.seat.indexOf(me)>-1, folded=p.folded.indexOf(me)>-1, pot=pkPot(p), money=function(v){return (+v||0).toLocaleString()};
     var STREET=["ก่อน Flop","Flop","Turn","River","จบตา"];
-    h+='<div class="pkhead"><span>ตาที่ '+p.h+' · '+STREET[p.street]+'</span><span>Blind '+p.sbAmt+' / '+p.bbAmt+'</span></div>';
+    h+='<div class="pkhead'+(p.party?' partyhead':'')+'"><span>ตาที่ '+p.h+' · '+STREET[p.street]+'</span><span>Blind '+p.sbAmt+' / '+p.bbAmt+'</span>'+
+      (p.party?'<div class="pkmenu"><button type="button" class="pill" data-panel="gif">แซว GIF</button><button type="button" class="pill" data-panel="fx">ปุ่มเสียง</button></div>':'')+'</div>';
     if(p.clock&&p.clock.min) h+=mpClockHtml(p.clock);
     if(p.ev) h+='<div class="box" style="border-color:var(--special)"><small>การ์ดเหตุการณ์ตานี้</small>'+esc(p.ev)+'</div>';
     var seenB=(mp.pkSeen&&mp.pkSeen.h===p.h)?mp.pkSeen.b:0;
-    h+='<div class="pkboard">'; for(var i=0;i<5;i++) h+=pkCardHtml(p.board[i],"mini"+(i<p.board.length&&i>=seenB?" flip":"")); h+='<div class="pkpot">กองกลาง <b>'+money(pot)+'</b></div></div>';
+    var board='<div class="pkboard">'; for(var i=0;i<5;i++)board+=pkCardHtml(p.board[i],"mini"+(i<p.board.length&&i>=seenB?" flip":""));
+    board+='<div class="pkpot">กองกลาง <b>'+money(pot)+'</b></div></div>';
+    h+=p.party?pkArena(p,nm,board):board;
+    if(p.party){
+      if(p.open&&!p.res)h+='<p class="hint">ALL-IN · โอกาสชนะโดยประมาณ แบ่งส่วนที่เสมอกัน</p>';
+      if(p.remaining!=null)h+='<div class="pkstrip"><span>'+esc(p.res?"แจกมือถัดไป":p.toAct?(p.toAct===me?"ตาคุณ":nm(p.toAct)):p.ready==="show"?"เปิดไพ่":"เปิดใบต่อไป")+'</span><strong id="pkSec"></strong>'+
+        (p.toAct===me&&p.seconds&&!p.bank[me]?'<button class="pill" type="button" data-table="bank">+15 วิ</button>':'')+'</div>';
+    }
     // table of stacks
     var tbl='<div class="pktable">'+p.seat.map(function(id){
       var tags=(id===p.dealer?'<i>D</i>':'')+(id===p.sb?'<i>SB</i>':'')+(id===p.bb?'<i>BB</i>':'');
@@ -2125,7 +2416,7 @@ h2.title{font-family:var(--display);font-weight:800;font-size:38px;line-height:1
         '<span class="bt">'+(!p.res&&p.bets[id]?'ลง '+money(p.bets[id]):'')+'</span><span class="sk">'+money(p.stacks[id])+pay+'</span><span class="ss">'+st_+'</span></div>';
     }).join("")+'</div>';
     if(p.res){
-      h+=tbl;
+      if(!p.party)h+=tbl;
       if(p.res.cancel) h+='<div class="box">ยกเลิกตานี้แล้ว คืนชิปให้ทุกคน</div>';
       else {
         var result=pkResultInfo(p), winners=result?result.ids:p.res.win;
@@ -2134,17 +2425,17 @@ h2.title{font-family:var(--display);font-weight:800;font-size:38px;line-height:1
         if(p.res.show) h+='<div class="pkshow">'+pkLive(p).map(function(id){ var won=(p.res.pay[id]||0)>0;
           return '<div class="pkrow'+(won?' win':'')+'"><span class="bn">'+esc(nm(id))+'</span>'+pkCardHtml(p.hands[id][0],"tiny")+pkCardHtml(p.hands[id][1],"tiny")+'<span class="hn">'+esc(p.res.names[id]||"")+(won?'':' · '+esc(wlS("ดื่ม",p.sb_)))+'</span></div>'; }).join("")+'</div>';
       }
-      var broke=p.seat.filter(function(id){return p.stacks[id]===0});
+      var broke=Object.keys(p.stacks).filter(function(id){return p.stacks[id]===0&&(!p.party||p.bots[id]||mp.st.order.includes(id))});
       if(mp.host){
         h+=broke.map(function(id){return '<button class="btn ghost" type="button" data-pkrebuy="'+esc(id)+'">เติมชิปให้ '+esc(nm(id))+' +'+money(p.start)+' · '+esc(wlS("ดื่มหนึ่งช็อต",p.sb_))+'</button>'}).join("");
         h+='<div class="row2"><button class="btn" style="background:var(--never)" type="button" data-pkstart="1">แจกตาใหม่</button><button class="btn ghost" type="button" data-mplobby="1">เปลี่ยนเกม</button></div>';
       }
     } else {
-      if(inHand&&mine){
+      if(inHand&&mine&&!p.open){
         h+='<button class="pkhand'+(folded?' folded':'')+'" type="button" data-pkpeek="1" aria-label="แตะเพื่อดูหรือซ่อนไพ่ของคุณ">'+
            (mp.pkPeek&&!folded?pkCardHtml(mine[0])+pkCardHtml(mine[1]):pkCardHtml(null)+pkCardHtml(null))+
            '<small>'+(folded?'คุณหมอบแล้ว':(mp.pkPeek?'แตะเพื่อปิดไพ่':'แตะเพื่อดูไพ่ของคุณ'))+'</small></button>';
-      } else h+='<div class="box">คุณไม่ได้อยู่ในตานี้ รอตาถัดไปนะ</div>';
+      } else if(!inHand)h+='<div class="box">คุณไม่ได้อยู่ในตานี้ รอตาถัดไปนะ</div>';
       if(p.last){ var L=p.last; h+='<p class="hint" style="text-align:center">'+esc(nm(L.p))+' '+({fold:"หมอบ",check:"เช็ก",call:"ตาม "+money(L.amt),raise:"เพิ่มเป็น "+money(p.bets[L.p]),allin:"ALL-IN "+money(p.bets[L.p])}[L.a]||"")+'</p>'; }
       if(p.toAct===me){
         var call=pkToCall(p,me), stack=p.stacks[me], maxTo=(p.bets[me]||0)+stack, minTo=Math.min(pkMinRaiseTo(p),maxTo);
@@ -2163,14 +2454,16 @@ h2.title{font-family:var(--display);font-weight:800;font-size:38px;line-height:1
                '<button class="btn big" style="background:var(--never)" type="button" data-pkact="'+(mp.pkTo>=maxTo?'allin':'raise')+'" data-amt="'+mp.pkTo+'">'+(mp.pkTo>=maxTo?'ALL-IN '+money(maxTo):'เพิ่มเป็น '+money(mp.pkTo))+'</button></div>';
           }
         }
-      } else if(p.toAct) h+='<div class="box" style="text-align:center"><small>ตอนนี้ตาของ</small>'+esc(nm(p.toAct))+'</div>';
-      else if(p.ready==="deal"||p.ready==="show"){
+      } else if(p.toAct&&(!p.party||p.remaining==null)) h+='<div class="box" style="text-align:center"><small>ตอนนี้ตาของ</small>'+esc(nm(p.toAct))+'</div>';
+      else if(!p.open&&(p.ready==="deal"||p.ready==="show")){
         if(mp.host) h+='<button class="btn big" style="background:var(--never)" type="button" data-pk'+(p.ready==="show"?'show':'deal')+'="1">'+(p.ready==="show"?'เปิดไพ่ทุกคน':'เปิด '+["Flop","Turn","River"][p.street])+'</button>';
-        else h+='<div class="box" style="text-align:center">เดิมพันรอบนี้ครบแล้ว รอเจ้าของห้องเปิดไพ่</div>';
+        else if(!p.party)h+='<div class="box" style="text-align:center">เดิมพันรอบนี้ครบแล้ว รอเจ้าของห้องเปิดไพ่</div>';
       }
-      h+=tbl;
-      if(mp.host) h+='<button class="btn ghost" type="button" data-pkcancel="1" style="font-size:14px;padding:10px">ยกเลิกตานี้ คืนชิปทุกคน</button>';
+      if(!p.party)h+=tbl;
+      if(mp.host&&!p.open) h+='<button class="btn ghost" type="button" data-pkcancel="1" style="font-size:14px;padding:10px">ยกเลิกตานี้ คืนชิปทุกคน</button>';
     }
+    if(p.party)h+='<div class="pkmenu"><button class="pill" type="button" data-panel="stats">สถิติวง</button><button class="pill" type="button" data-panel="history">ย้อนหลัง</button>'+
+      (mp.host?'<button type="button" class="pill" data-table="auto">แจกอัตโนมัติ · '+(p.auto?'เปิด':'ปิด')+'</button>':'')+'</div>';
     // whole-table totals, for everyone
     h+='<button class="btn ghost" type="button" data-pksum="1">'+(mp.pkSum?'ซ่อนยอดทั้งวง':'ดูยอดชิปทั้งวง')+'</button>';
     if(mp.pkSum){
@@ -2194,7 +2487,7 @@ h2.title{font-family:var(--display);font-weight:800;font-size:38px;line-height:1
       if(st.g==="story") loadVoice(["story","partysober"]);
     }
     if(st.g==="poker"&&st.poker&&st.poker.stacks&&mpPokerReady()){
-      mpPkSounds(st.poker,late);mpClockTick();return;
+      mpPkSounds(st.poker,late);mpClockTick();pkCountdown();return;
     }
     var v=st[st.g],key="",words=[];
     if(st.g==="story"){
@@ -2233,7 +2526,7 @@ h2.title{font-family:var(--display);font-weight:800;font-size:38px;line-height:1
     if(fresh){
       if(p.h===1)mp.clockWarn=null;
       if(!late){
-        clearSound();sfx("shuffle");afterFx(770,function(){sfx("deal")});afterFx(970,function(){sfx("deal")});
+        clearSound(true);sfx("shuffle");afterFx(770,function(){sfx("deal")});afterFx(970,function(){sfx("deal")});
         if(c&&c.up){
           cue("level");words=words.concat(wlChipWords(p.sbAmt),PK_CUES.vs,wlChipWords(p.bbAmt));
         }else cue("start");
@@ -2243,11 +2536,17 @@ h2.title{font-family:var(--display);font-weight:800;font-size:38px;line-height:1
       cue(c.paused?"pause":"resume");
     }else if(c&&k.left>0&&c.left===0) cue("next");
     if(!fresh&&p.board.length>k.b){
-      if(!p.res)cue(["","flop","fourth","river"][p.street]);
+      if(!p.res&&p.street)cue(["","flop","fourth","river"][p.street]);
       p.board.slice(k.b).forEach(function(card,i){
         afterFx(i*145,function(){sfx("flip")}); words.push(wlCardName(card));
       });
       if(p.street===3)sfx("reveal");
+    }
+    if(!fresh&&p.party){
+      if(!k.open&&p.open)cue("battle");
+      if(k.host&&mp.hostPeer!==k.host)cue("transfer");
+      if(Object.keys(p.bank).length>k.bank)cue("bank");
+      if(moved&&p.last.timeout)cue("timeout");
     }
     if(moved&&PK_CUES[act]){
       sfx(act==="fold"||act==="check"||act==="allin"?act:"chips");
@@ -2259,7 +2558,7 @@ h2.title{font-family:var(--display);font-weight:800;font-size:38px;line-height:1
       if(p.res.cancel) cue("cancel");
       else if(!info) cue("uncontested");
       else {
-        sfx("reveal");cue("show");
+        sfx("reveal");cue(p.upset?"upset":"show");
         if(info.ids.length>1)cue("split");
         else words=words.concat(wlWinLine(info.score,Math.random()<.5?0:1));
         if(info.side)cue("side");
@@ -2273,7 +2572,7 @@ h2.title{font-family:var(--display);font-weight:800;font-size:38px;line-height:1
       cue("turn");
     }
     mp.pkSeen={h:p.h,b:p.board.length,last:last,seq:seq,res:!!p.res,turn:turn,paid:paid,
-      paused:c&&c.paused,left:c&&c.left,level:c&&c.i};
+      host:mp.hostPeer,open:p.open,bank:Object.keys(p.bank||{}).length,paused:c&&c.paused,left:c&&c.left,level:c&&c.i};
     if(words.length)tableSay(words,opts);
   }
   function mpLiveText(st,order){ var el=$("mpLive"); if(!el||!st) return;
@@ -2283,7 +2582,7 @@ h2.title{font-family:var(--display);font-weight:800;font-size:38px;line-height:1
     var st=mp.st, body=$("mpBody"), names_={};
     if(st&&st.g==="spy"&&st.spy&&mp.spyRound!==st.spy.r){ mp.spyRound=st.spy.r; mp.showWord=false; }
     ps.forEach(function(p){names_[p.peer]=String(p.presence.nm).slice(0,14)});
-    function nm(id){return names_[id]||"คนที่ออกไปแล้ว"}
+    function nm(id){return names_[id]||(st&&st.poker&&st.poker.names&&st.poker.names[id])||"คนที่ออกไปแล้ว"}
     var order=st?st.order.filter(function(id){return names_[id]}):ps.map(function(p){return p.peer});
     $("mpPlayers").innerHTML=order.map(function(id){
       var p=ps.filter(function(x){return x.peer===id})[0], cls="chip"+(id===mp.me?" me":"")+(st&&((st.g==="story"&&st.turn===id)||(st.g==="poker"&&st.poker&&st.poker.toAct===id))?" turn":"")+(st&&st.g==="poker"&&st.poker&&st.poker.folded.indexOf(id)>-1&&!st.poker.res?" out":"");
@@ -2414,6 +2713,12 @@ h2.title{font-family:var(--display);font-weight:800;font-size:38px;line-height:1
     body.querySelectorAll("[data-mpwhonext]").forEach(function(b){b.onclick=mpWhoNext});
     body.querySelectorAll("[data-mpans]").forEach(function(b){b.onclick=function(){var t=($("mpAns").value||"").trim().slice(0,80); if(!t) return; mp.myAns=t; mpAct("ans:"+t); mpRender(mpPeers());}});
     body.querySelectorAll("[data-mpfast]").forEach(function(b){b.onclick=mpStartFast});
+    body.querySelectorAll("[data-table]").forEach(function(b){b.onclick=function(){mp.room.play(b.dataset.table)}});
+    body.querySelectorAll("[data-panel]").forEach(function(b){b.onclick=function(){pkPanelOpen(b.dataset.panel,mp.room.table,nm)}});
+    body.querySelectorAll("[data-pkcfg]").forEach(function(b){b.onclick=function(){
+      var k=b.dataset.pkcfg;pkCfg[k]=k==="style"?b.dataset.value:+b.dataset.value;pkSaveCfg();mpRender(mpPeers());
+    }});
+    if($("pkAuto"))$("pkAuto").onchange=function(){pkCfg.auto=this.checked;pkSaveCfg()};
     body.querySelectorAll("[data-pkstart]").forEach(function(b){b.onclick=function(){mpPkStart(mp.newTable)}});
     body.querySelectorAll("[data-pkreset],[data-pkback]").forEach(function(b){b.onclick=function(){mp.newTable=b.hasAttribute("data-pkreset");mpRender(mpPeers())}});
     body.querySelectorAll("[data-pkden]").forEach(function(b){b.onclick=function(){ var d=+b.dataset.pkden, i=pkCfg.denoms.indexOf(d);
@@ -2427,10 +2732,12 @@ h2.title{font-family:var(--display);font-weight:800;font-size:38px;line-height:1
     }});
     if($("pkMinutes")) $("pkMinutes").oninput=function(){
       var valid=this.value!==""&&this.validity.valid;
-      body.querySelector("[data-pkstart]").disabled=!valid||order.length<2;
+      body.querySelector("[data-pkstart]").disabled=!valid||order.length<2&&(!mp.room.party||!pkCfg.bots);
       if(valid){pkCfg.minutes=+this.value; pkSaveCfg();}
     };
-    body.querySelectorAll("[data-clock]").forEach(function(b){b.onclick=function(){mpHostDo(function(state){
+    body.querySelectorAll("[data-clock]").forEach(function(b){b.onclick=function(){
+      if(mp.room.table)return mp.room.play("clock",{op:b.dataset.clock});
+      mpHostDo(function(state){
       pkClockChange(state.poker.clock,b.dataset.clock,Date.now());
     })}});
     body.querySelectorAll("[data-pkcancel]").forEach(function(b){b.onclick=mpPkCancel});

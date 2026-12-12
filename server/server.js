@@ -1,14 +1,15 @@
 // เกมวงเหล้า: static site + room relay over WebSocket.
 // Rooms hold each phone's presence and send the full list to everyone in the room.
-// The host phone keeps the game state in its own presence (same model as the in-Claude version).
+// Poker uses private seat views. Other games keep the state in the host's presence.
 "use strict";
 const http = require("http"), fs = require("fs"), path = require("path");
 const { randomBytes, createHmac, timingSafeEqual } = require("node:crypto");
 const { WebSocketServer } = require("ws");
+const { Table } = require("./poker");
 
 const PORT = +process.env.PORT || 8790, HOST = process.env.BIND || "127.0.0.1";
 const SITE = path.resolve(process.env.SITE || path.join(__dirname, ".."));
-const TYPES = { ".html": "text/html; charset=utf-8", ".js": "text/javascript; charset=utf-8", ".json": "application/json", ".md": "text/plain; charset=utf-8", ".png": "image/png", ".ico": "image/x-icon" };
+const TYPES = { ".webp": "image/webp", ".mp3":"audio/mpeg", ".html": "text/html; charset=utf-8", ".js": "text/javascript; charset=utf-8", ".json": "application/json", ".md": "text/plain; charset=utf-8", ".png": "image/png", ".ico": "image/x-icon" };
 
 const server = http.createServer((req, res) => {
   let p = decodeURIComponent(new URL(req.url, "http://x").pathname);
@@ -45,6 +46,7 @@ function taken(ws, name) {
   return false;
 }
 function playing(room) {
+  if(room.table?.active)return true;
   const state = room.owner.pres.st;
   return !!(state && state.g && state.g !== "lobby");
 }
@@ -83,13 +85,51 @@ function rename(ws, input) {
 function broadcast(room) {
   const pres = {};
   for (const [id, m] of room.members) pres[id] = m.pres;
-  const msg = JSON.stringify({ t: "all", pres });
+  if(room.table?.active){
+    for(const m of room.members.values())if(m.ws)send(m.ws,{t:"all",pres,table:room.table.view(m.id)});
+    return;
+  }
+  const msg = JSON.stringify({ t: "all", pres, saved:!!room.table });
   for (const m of room.members.values()) if (m.ws && m.ws.readyState === 1) m.ws.send(msg);
 }
+function promote(room){
+  const next=[...room.members.values()].find(m=>m.ws&&m.party);
+  if(!next||room.owner.ws)return false;
+  room.owner.pres.r="p";delete room.owner.pres.st;
+  room.owner=next;next.pres.r="host";
+  next.pres.st={g:"lobby",v:1,order:[...room.members.keys()]};
+  return true;
+}
+function poker(room,member,d){
+  if(!member?.party)return;
+  const fail=code=>send(member.ws,{t:"tableError",code});
+  if(d.cmd==="start"){
+    if(room.owner!==member||room.table?.active||playing(room))return fail("stale");
+    if([...room.members.values()].some(m=>m.ws&&!m.party))return fail("version");
+    if([...room.members.values()].filter(m=>m.ws).length>8)return fail("full");
+    const table=room.table&&!d.reset?room.table:new Table(room,d,()=>broadcast(room));
+    if(!table.start())return fail("players");
+    room.table=table;
+    for(const m of room.members.values())delete m.pres.act;
+    room.owner.pres.st={g:"lobby",v:1,order:[...room.members.keys()]};
+    table.publish(); notify();return;
+  }
+  if(!room.table?.active||!room.table.command(member,d))return fail("stale");
+  if(!room.table.active){
+    room.owner.pres.st={g:"lobby",v:room.table.rev+1,order:[...room.members.keys()]};
+    notify();
+  }
+  room.table.publish();
+}
 function remove(room, member) {
+  clearTimeout(member.promote);clearTimeout(member.expire);
+  if(rooms.get(room.code)!==room||room.members.get(member.id)!==member)return;
+  if(room.owner===member&&room.table?.active)promote(room);
   if (room.owner === member) {
+    room.table?.stop();
     rooms.delete(room.code);
     for (const m of room.members.values()) {
+      clearTimeout(m.promote);
       clearTimeout(m.expire);
       if (!m.ws) continue;
       m.ws.room = null;
@@ -102,12 +142,33 @@ function remove(room, member) {
   }
   notify();
 }
+function sound(room,member,index){
+  if(!room.table?.active||!Number.isInteger(index)||index < -1||index>11)return;
+  // Stops must always go through, including while a clip is still downloading.
+  if(index===-1&&room.speaker!==member.id)return;
+  room.speaker=index<0?null:member.id;
+  for(const m of room.members.values())if(m.ws&&m!==member)send(m.ws,{t:"sound",id:member.id,index});
+}
 function leave(ws, explicit) {
   ws.watching = false; ws.nick = null;
   const code = ws.room; if (!code) return; ws.room = null;
   const room = rooms.get(code), member = room && room.members.get(ws.id);
   if (!member || member.ws !== ws) return;
+  sound(room,member,-1);
   member.ws = null;
+  if(room.table?.active){
+    room.table.connection(member.id,false);
+    if(!explicit&&member.resume){
+      // Keep the seat after a reload. The new host gets controls, never the old host's hand.
+      member.expire=setTimeout(()=>remove(room,member),90000);
+      if(room.owner===member)member.promote=setTimeout(()=>{
+        if(rooms.get(code)===room&&room.owner===member&&room.table?.active&&promote(room)){
+          broadcast(room);notify();
+        }
+      },5000);
+      broadcast(room);notify();return;
+    }
+  }
   if (explicit || !member.resume) return remove(room, member);
   // A brief network drop should not change a player's seat or make the host role available.
   member.expire = setTimeout(() => remove(room, member), 15000);
@@ -120,10 +181,10 @@ function join(ws, d) {
   if (typeof code !== "string" || !/^\d{4}$/.test(code) || !name) return fail("invalid");
   let room = rooms.get(code), member;
   if (d.resume) {
-    member = room && [...room.members.values()].find(m => m.resume === d.resume && (room.owner===m) === host);
+    member = room && [...room.members.values()].find(m => m.resume === d.resume && (room.table?.active || (room.owner===m) === host));
     if (!member) return fail("room_closed");
-    clearTimeout(member.expire);
-    if (member.ws) { member.ws.room = null; member.ws.close(); }
+    clearTimeout(member.expire);clearTimeout(member.promote);
+    if (member.ws) { member.ws.room = null;send(member.ws,{t:"err",code:"replaced"}); member.ws.close(); }
   } else {
     const pin = d.pin === undefined ? "" : d.pin;
     if (typeof pin !== "string" || (pin && !/^\d{4,8}$/.test(pin))) return fail("invalid_pin");
@@ -131,6 +192,7 @@ function join(ws, d) {
       if (room) return fail("room_taken");
     } else {
       if (!room || !room.owner.ws) return fail("no_room");
+      if(room.table?.active&&d.party!==1)return fail("version");
       if (room.proof) {
         if (!pin) return fail("pin_required");
         const now = Date.now();
@@ -145,13 +207,17 @@ function join(ws, d) {
       rooms.set(code, room);
     }
     const id = "p" + randomBytes(6).toString("hex");
-    member = {id, pres:{nm:name,c:code,r:host?"host":"p"}, resume:d.reconnect===true ? randomBytes(24).toString("hex") : null};
+    member = {id, party:d.party===1, pres:{nm:name,c:code,r:host?"host":"p"}, resume:d.reconnect===true ? randomBytes(24).toString("hex") : null};
     if (host) room.owner = member;
     room.members.set(id, member);
   }
   ws.watching = false; ws.nick = null;
   member.ws = ws; ws.room = code; ws.id = member.id;
-  send(ws, {t:"joined", id:ws.id, name:member.pres.nm, resume:member.resume, locked:!!room.proof});
+  if(room.table?.active){
+    if(!room.owner.ws)promote(room);
+    room.table.connection(member.id,true);
+  }
+  send(ws, {t:"joined", id:ws.id, name:member.pres.nm, resume:member.resume, locked:!!room.proof,party:member.party,host:member===room.owner});
   broadcast(room);
   notify();
 }
@@ -168,9 +234,29 @@ wss.on("connection", ws => {
     }
     if (d.t === "rename") return rename(ws,d.name);
     if (d.t === "join" && !ws.room) return join(ws, d);
+    if(d.t==="sound"&&ws.room){
+      const room=rooms.get(ws.room),member=room?.members.get(ws.id);
+      if(member?.ws===ws)sound(room,member,d.index);
+      return;
+    }
+    if(d.t==="reaction"&&ws.room){
+      const room=rooms.get(ws.room),member=room?.members.get(ws.id),now=Date.now();
+      if(!room?.table?.active||member?.ws!==ws||!Number.isInteger(d.index)||d.index<0||d.index>10)return;
+      if(now<member.reactAt)return;
+      member.reactAt=now+2500;room.speaker=member.id;
+      for(const m of room.members.values())if(m.ws)send(m.ws,{t:"reaction",id:member.id,index:d.index});
+      return;
+    }
+    if(d.t==="table"&&ws.room){
+      const room=rooms.get(ws.room), member=room?.members.get(ws.id);
+      if(member?.ws===ws)poker(room,member,d);
+      return;
+    }
     if (d.t === "pres" && ws.room && d.p && typeof d.p === "object") {
       if (JSON.stringify(d.p).length > 4096) return;
       const room = rooms.get(ws.room), m = room && room.members.get(ws.id); if (!m || m.ws !== ws) return;
+      if(room.table?.active)return;
+      if(d.p.st?.poker?.hands)return send(ws,{t:"tableError",code:"version"});
       const act = d.p.act;
       if (act && Number.isSafeInteger(act.n) && typeof act.a === "string") m.pres.act = {n:act.n,a:act.a};
       if (m === room.owner && d.p.st) {
@@ -181,7 +267,7 @@ wss.on("connection", ws => {
       broadcast(room);
     } else if (d.t === "leave") leave(ws, true);
   });
-  ws.on("close", code => leave(ws, code === 1000 || code === 1001));
+  ws.on("close", code => leave(ws, !rooms.get(ws.room)?.table?.active && (code === 1000 || code === 1001)));
   ws.on("error", () => ws.terminate());
 });
 const heartbeat = setInterval(() => { for (const ws of wss.clients) { if (!ws.alive) { ws.terminate(); continue; } ws.alive = false; try { ws.ping(); } catch {} } }, 15000);
