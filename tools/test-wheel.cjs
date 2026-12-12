@@ -44,7 +44,7 @@ async function until(test) {
   assert.fail("Timed out waiting for " + test);
 }
 
-async function join(name, code, sober=false, staleData=false) {
+async function join(name, code, sober=false, staleData=false, listen=false) {
   const { window:w } = new JSDOM(html, {
     url:"https://example.test/" + (code ? "?room="+code : ""),
     runScripts:"outside-only", pretendToBeVisual:true
@@ -61,11 +61,29 @@ async function join(name, code, sober=false, staleData=false) {
   });
   w.fetch = () => Promise.reject(new Error("offline"));
   w.Peer = FakePeer;
+  const calls=[];
+  if(listen){
+    // Exercise the real clip index and lazy loader without a sound device.
+    const lookup=new Map(), node=()=>({gain:{},connect(){},disconnect(){}});
+    w.AudioContext=class {
+      state="running";currentTime=0;
+      createGain(){return node();}
+      decodeAudioData(buf,ok){ok({key:lookup.get(Buffer.from(buf).toString("base64")),duration:.01});}
+      createBufferSource(){return {...node(),playbackRate:{},stop(){},start(){calls.push(this.buffer.key)}}}
+    };
+    w._indexAudio=id=>{
+      for(const [k,[chunk,i]] of Object.entries(w.WL_AUDIO))if(chunk===id) lookup.set(w.WL_CLIPS[chunk][i].split(",")[1],k);
+    };
+  }
   w.localStorage.setItem("wongluea-sober", JSON.stringify(sober));
   const append = w.document.head.appendChild.bind(w.document.head);
   w.document.head.appendChild = el => {
     if (el.src?.endsWith("/net.js")) w.eval(read("net.js"));
     if (el.src?.includes("/data.js?")) w.eval(read("data.js"));
+    if(listen&&el.src?.includes("/voice-")){
+      const file=new URL(el.src).pathname.slice(1);
+      w.eval(read(file));w._indexAudio(file.slice(6,-3));
+    }
     if (el.onload) queueMicrotask(() => el.onload());
     return append(el);
   };
@@ -86,7 +104,7 @@ async function join(name, code, sober=false, staleData=false) {
   find("#mpName").value = name;
   click(code ? "#mpJoinBtn" : "#mpCreate");
   await until(() => find("#mpRoom.on") && find(code ? "[data-mpsg], #mpWheel" : "[data-mpstory]"));
-  return { w, find, click, result, reveal:() => { assert.ok(finish); finish(); finish=null; } };
+  return { w, find, click, result, calls, reveal:() => { assert.ok(finish); finish(); finish=null; } };
 }
 
 async function staleLobby() {
@@ -108,10 +126,104 @@ async function staleLobby() {
   console.log("PASS host with stale data can start wheel and reload poker in the same room");
 }
 
+async function pokerAudio(){
+  const a=await join("เจ้าบ้าน",null,false,false,true);
+  const b=await join("เพื่อน",a.find("#mpCodeTxt").textContent,false,false,true);
+  await until(()=>!a.find("[data-pkstart]").disabled);
+  for(const p of [a,b])p.w.Math.random=()=>0;
+  assert.ok(a.find('[data-pkmins="10"].on'));
+  a.click("[data-pkstart]");
+  await until(()=>a.calls.includes("ถึงตาคุณแล้ว")&&b.calls.length>0);
+  assert.ok(!b.calls.includes("ถึงตาคุณแล้ว"));
+  assert.equal(b.find("[data-clock]"),null);
+  assert.ok(!a.calls.concat(b.calls).some(v=>/โพดำ|โพแดง|ดอกจิก|ข้าวหลามตัด/.test(v)));
+  const len=a.calls.length;
+  a.click("[data-pkpeek]");a.click("[data-pkpeek]");await pause();
+  assert.equal(a.calls.length,len);
+  a.click('[data-clock="pause"]');await until(()=>b.find("#pkLeft").textContent.includes("พัก"));
+  a.click('[data-clock="resume"]');await until(()=>!b.find("#pkLeft").textContent.includes("พัก"));
+  a.click('[data-pkact="call"]');
+  await until(()=>b.calls.includes("ถึงตาคุณแล้ว"));
+  assert.ok(a.calls.includes("ตามแล้ว"));
+  b.click('[data-pkact="check"]');await until(()=>a.find("[data-pkdeal]"));
+  a.click("[data-pkdeal]");
+  await until(()=>b.calls.includes("เปิดฟล็อปสามใบแรก"));
+  assert.equal(b.calls.filter(v=>/โพดำ|โพแดง|ดอกจิก|ข้าวหลามตัด/.test(v)).length,3);
+  a.click('[data-clock="next"]');await until(()=>b.find("#pkLeft").textContent.includes("ขึ้นมือหน้า"));
+  assert.match(b.find(".pkhead").textContent,/5 \/ 10/);
+  b.click('[data-pkact="fold"]');await until(()=>a.calls.includes("หมอบกันหมด รับชิปไปเลย"));
+  a.click("[data-pkstart]");await until(()=>b.calls.includes("บลายด์ขึ้นแล้ว จากนี้เป็น"));
+  assert.match(b.find(".pkhead").textContent,/10 \/ 20/);
+  b.click("#voiceOn");const muted=b.calls.length;
+  a.click("[data-pkcancel]");await until(()=>a.calls.includes("ยกเลิกมือนี้ คืนชิปทุกคน"));
+  await until(()=>b.find("#mpBody").textContent.includes("ยกเลิกตานี้แล้ว"));
+  assert.equal(b.calls.length,muted);
+  const now=a.w.Date.now();
+  a.w.Date.now=()=>now+545000;
+  await until(()=>a.calls.includes("อีกหนึ่งนาที บลายด์จะขึ้นแล้ว"));
+  a.w.Date.now=()=>now+605000;
+  await until(()=>b.find("#pkLeft").textContent.includes("ขึ้นมือหน้า"));
+  assert.match(b.find(".pkhead").textContent,/10 \/ 20/);
+  a.click("[data-pkstart]");
+  await until(()=>b.find(".pkhead").textContent.includes("15 / 30"));
+  assert.equal(a.calls.filter(t=>t==="อีกหนึ่งนาที บลายด์จะขึ้นแล้ว").length,1);
+  assert.ok(!a.calls.concat(b.calls).some(s=>!s||s.includes("เจ้าบ้าน")));
+  b.click("#mpLeave");a.click("#mpLeave");
+  console.log("PASS synced blind changes, turn ownership, private cards silent, flop, fold and local mute");
+}
+
+async function otherGameAudio(){
+  const a=await join("กานต์",null,true,false,true);
+  const code=a.find("#mpCodeTxt").textContent;
+  const b=await join("แนน",code,true,false,true),c=await join("นัท",code,true,false,true);
+  await until(()=>!a.find("[data-mpspy]").disabled);
+  const heard=async (fn,re)=>{
+    const n=b.calls.length;fn();
+    await until(()=>b.calls.slice(n).some(k=>re.test(k)));
+  };
+  const lobby=async()=>{a.click("[data-mplobby]");await until(()=>b.find("[data-mpsg]"));};
+  await heard(()=>a.click("[data-mpspy]"),/เก็บไว้เป็นความลับ/);
+  b.click("[data-mpword]");await pause();
+  assert.ok(!b.calls.some(x=>x.includes("คำของวงคือ")));
+  await heard(()=>a.click("[data-mpreveal]"),/คำของวงคือ/);await lobby();
+  await heard(()=>a.click("[data-mpvote]"),/ใครมีโอกาสมากที่สุด/);
+  await heard(()=>a.click("[data-mpvotereveal]"),/ปิดโหวต/);await lobby();
+  await heard(()=>a.click("[data-mpwho]"),/./);
+  a.find("#mpAns").value="ข้อความของผู้เล่น"; a.click("[data-mpans]");
+  await heard(()=>a.click("[data-mpwhostart]"),/ใครเป็นคนพิมพ์/);
+  await heard(()=>a.click("[data-mpwhoreveal]"),/เฉลย/);
+  await heard(()=>a.click("[data-mpwhonext]"),/หมดคำตอบ/);await lobby();
+  a.click('[data-mpstory="1"]');
+  await heard(()=>a.click('[data-mpact="draw"]'),/./);await lobby();
+  await heard(()=>{a.click('[data-mpgo="wheel"]');a.click('[data-mpwmode="dares"]');a.click("[data-mpspin]");},/เริ่มหมุน/);
+  await heard(()=>a.reveal(),/./);await lobby();
+  await heard(()=>a.click("[data-mpfast]"),/เตรียมตัว/);
+  assert.doesNotMatch(b.calls.join(" "),/ข้อความของผู้เล่น|กานต์|แนน|นัท/);
+  c.click("#mpLeave");b.click("#mpLeave");a.click("#mpLeave");
+  a.click("#mpBackMode");a.click("#modeSolo");a.click("#ttsToggle");
+  const solo=async (game,steps,re)=>{
+    const n=a.calls.length;
+    a.click('[data-go="'+game+'"]');for(const selector of steps)a.click(selector);
+    await until(()=>a.calls.slice(n).some(k=>re.test(k)));
+  };
+  await solo("partySetup",["#partyStart"],/./);
+  await solo("storySetup",['[data-level="1"]',"#drawBtn"],/./);
+  await solo("kings",["#vDraw"],/ไพ่/);
+  await solo("bomb",["#bombBtn"],/หมวด/);
+  await solo("hilo",[],/สูงหรือต่ำ/);
+  await solo("spySetup",["#spyStart"],/ส่งมือถือ/);
+  const interval=a.w.setInterval;
+  a.w.setInterval=(f,ms)=>interval(f,ms===800||ms===1000?1:ms);
+  await solo("guessSetup",["#guessStart","#gGo"],/หมดเวลา/);
+  assert.ok(a.calls.every(Boolean));
+  console.log("PASS party, story, Kings, bomb, high-low, spy, guessing, online vote, anonymous answers, wheel and reaction cues");
+}
 async function run() {
   const version=require("node:crypto").createHash("sha256").update(read("data.js").replace(/\r\n/g,"\n")).digest("hex").slice(0,12);
   assert.ok(html.includes('src="data.js?v='+version+'"'), "Update the data.js cache version to "+version);
   await staleLobby();
+  await pokerAudio();
+  await otherGameAudio();
   const host=await join("มะลิ", null, true);
   const code=host.find("#mpCodeTxt").textContent;
   const start='[data-mpgo="wheel"]', suggest='[data-mpsg="wheel"]', spin="[data-mpspin]";

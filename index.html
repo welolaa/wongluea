@@ -431,6 +431,36 @@ h2.title{font-family:var(--display);font-weight:800;font-size:38px;line-height:1
   .fastbtn small{font-family:var(--body);font-weight:400;font-size:16px;opacity:.8}
   .fastbtn.wait{background:var(--vote);color:var(--ink)} .fastbtn.go{background:#3ddc84;color:var(--ink)} .fastbtn.done{background:var(--panel);color:var(--text)}
   .pkhead{display:flex;justify-content:space-between;gap:8px;flex-wrap:wrap;font-size:13px;color:var(--muted)}
+  .pkclock{display:grid;gap:6px;border-radius:14px;background:var(--panel);padding:10px 12px;font-variant-numeric:tabular-nums}
+  .pkclock .bar{min-height:26px;flex-wrap:wrap}
+  .pkclock strong{font:700 20px var(--display);color:var(--dare)}
+  .pkclock.soon strong{color:var(--never)}
+  .pktrack{height:4px;border-radius:5px;background:var(--line);overflow:hidden}
+  .pktrack i{display:block;width:100%;height:100%;background:var(--dare);transform-origin:left}
+  .pkclock.soon i{background:var(--never)}
+  .pkclock .pill{padding:6px 12px;min-height:40px}
+  .pkclock .pktools{display:flex;gap:8px;flex-wrap:wrap}
+  #mpRoom:has(.pkboard) #mpPlayers{flex-wrap:nowrap;overflow-x:auto;flex:none}
+  #mpRoom:has(.pkboard) #mpPlayers .chip{white-space:nowrap;flex:none}
+  #mpRoom:has(.pkboard) #mpPlayers .me{order:-1}
+  #mpRoom:has(.pkboard) #mpDiag{display:none}
+  @media(max-height:740px){
+    #mpRoom:has(.pkboard){gap:6px}
+    #mpRoom:has(.pkboard) #mpBody{gap:7px}
+    .pkclock{padding:6px 10px;gap:4px}
+    .pkhand .pcard{width:clamp(48px,14vw,66px);padding:4px}
+    .pkhand .pcard .r2{font-size:24px}
+    .pkhand .pcard .r1,.pkhand .pcard .r3{font-size:13px}
+  }
+  .pkcfg .pkopt{min-height:42px}
+  .pkcfg input{width:100%;min-width:0}
+  #tableMixer{display:grid;gap:8px;background:var(--panel);border-radius:14px;padding:10px 12px;flex:none}
+  #tableMixer>div{display:grid;grid-template-columns:7.5em 1fr;gap:8px;align-items:center;min-height:40px}
+  #tableMixer label{display:flex;align-items:center;gap:6px;cursor:pointer}
+  #tableMixer input{min-width:0;accent-color:var(--dare)}
+  #tableMixer input[type=checkbox]{width:20px;height:20px}
+  #mpSound{padding:8px 12px;min-height:44px}
+  @media(max-width:370px){#mpRoom>.bar .pill{font-size:14px;padding:7px 10px}.mphead .mpcode{font-size:23px}}
   .pkboard{display:flex;justify-content:center;gap:6px;padding:12px 6px;border-radius:18px;background:radial-gradient(ellipse at 50% 30%,#1f6b4a,#0f3d2a);border:3px solid #3a2a1a}
   .pcard.mini{width:min(16vw,64px);padding:4px 5px;border-radius:8px} .pcard.mini .r1,.pcard.mini .r3{font-size:13px} .pcard.mini .r2{font-size:clamp(22px,7vw,30px)}
   .pcard.mini.back{border-width:3px}
@@ -441,6 +471,7 @@ h2.title{font-family:var(--display);font-weight:800;font-size:38px;line-height:1
   .pkact{display:flex;gap:8px} .pkact button{flex:1;padding:16px 6px;font-size:18px}
   .pkshow{display:grid;gap:6px}
   .pkboard{position:relative;flex-wrap:wrap;row-gap:8px}
+  .pkboard .pcard.mini{width:min(64px,calc((100% - 25px) / 5));min-width:0}
   .pkpot{flex-basis:100%;text-align:center;color:#e9f5ee;font-size:15px} .pkpot b{font-family:var(--display);font-size:22px;color:var(--never)}
   .pktable{display:grid;gap:4px}
   .pkseat{display:grid;grid-template-columns:1fr auto auto;grid-template-rows:auto auto;column-gap:10px;align-items:center;background:var(--panel);border:2px solid var(--line);border-radius:12px;padding:6px 10px;font-variant-numeric:tabular-nums}
@@ -506,7 +537,13 @@ h2.title{font-family:var(--display);font-weight:800;font-size:38px;line-height:1
   <section id="mpRoom" class="screen" aria-label="ห้องเล่นหลายเครื่อง">
     <div class="bar">
       <button type="button" class="pill" id="mpLeave">ออกจากห้อง</button>
+      <button type="button" class="pill" id="mpSound" aria-controls="tableMixer" aria-expanded="false">เสียง</button>
       <div class="mphead">ห้อง <span class="mpcode" id="mpCodeTxt"></span></div>
+    </div>
+    <div id="tableMixer" hidden>
+      <div><label><input type="checkbox" id="voiceOn">พากย์ไทย</label><input id="voiceVol" type="range" min="0" max="100" aria-label="ระดับเสียงพากย์"></div>
+      <div><label><input type="checkbox" id="fxOn">เอฟเฟกต์</label><input id="fxVol" type="range" min="0" max="100" aria-label="ระดับเอฟเฟกต์"></div>
+      <p class="hint" id="audioNote">ตั้งค่าเฉพาะเครื่องนี้</p>
     </div>
     <div class="chips" id="mpPlayers" style="margin-top:0"></div>
     <div id="mpRename" hidden>
@@ -688,8 +725,8 @@ h2.title{font-family:var(--display);font-weight:800;font-size:38px;line-height:1
   <button class="btn" id="timerClose" type="button">ปิด</button>
 </div>
 
-<script id="gameData" src="data.js?v=b2d55b7c90b6"></script>
-<script src="voice.js"></script>
+<script id="gameData" src="data.js?v=9699692fcac5"></script>
+<script src="voice.js?v=8d3d2012f505"></script>
 <script>
 (function(){
   /* ================= HELPERS ================= */
@@ -718,11 +755,13 @@ h2.title{font-family:var(--display);font-weight:800;font-size:38px;line-height:1
   /* ================= SCREENS ================= */
   var LEAVE=[];
   function show(id){
-    stopSpeak(); stopTimer(); if(gInt){clearInterval(gInt);gInt=null}
+    clearSound(); stopTimer(); if(gInt){clearInterval(gInt);gInt=null}
     LEAVE.forEach(function(f){try{f(id)}catch(e){}});
     document.querySelectorAll(".screen").forEach(function(s){s.classList.toggle("on",s.id===id)});
     if(SHOW[id]) SHOW[id]();
     var need={menu:["base"],partySetup:[sober?"partysober":"party"],play:[sober?"partysober":"party"],storySetup:["story"],story:["story","partysober"],kings:["kings"],guessSetup:["base"],guess:["base"],spySetup:["base"],spy:["base"],mpRoom:["story","partysober"]}[id];
+    if(id==="mpRoom"){need=["online"];soundLevels();}
+    if(["bomb","wheel","hilo"].indexOf(id)>-1)need=["arcade","cards"];
     if(need&&(ttsOn||id!=="menu")) loadVoice(need);
   }
   var SHOW={};
@@ -774,31 +813,145 @@ h2.title{font-family:var(--display);font-weight:800;font-size:38px;line-height:1
       });
     } else devSpeak(text);
   }
-  // pre-made Thai voice clips (MakHamTTS Paradee); anything without a clip goes to speak()
+  // Shared, lazy-loaded OmniVoice clips. A new announcement cancels older work,
+  // including pending downloads and any sounds scheduled for the previous move.
   var voiceMode=load("wongluea-voice","model"); if(voiceMode!=="claude") voiceMode="model";
-  var AUD=(typeof WL_AUDIO==="object"&&WL_AUDIO)||{};
-  var au=new Audio(); au.preload="auto"; try{au.preservesPitch=true}catch(e){}
-  function say(key,fallback){
-    key=wlNorm(key);
-    var ref=AUD[key], clip=ref&&window.WL_CLIPS&&WL_CLIPS[ref[0]]&&WL_CLIPS[ref[0]][ref[1]];
-    if(ref&&!clip) loadChunk(ref[0]);
-    if(voiceMode==="model"&&clip){
-      stopSpeak(); au.src=clip; au.playbackRate=rate;
-      var p=au.play(); if(p&&p.catch) p.catch(function(){speak(fallback||key)});
-      return;
-    }
-    speak(fallback||key);
+  var AUD=(typeof WL_AUDIO==="object"&&WL_AUDIO)||{}, loadedChunks={}, decoded=new Map();
+  var mixer=Object.assign({voiceOn:true,fxOn:true,voiceVol:90,fxVol:65},load("wongluea-room-audio",{}));
+  var voiceBus=null,fxBus=null,voiceId=0,speaking=[],talkUntil=0,fxTimers=[],player=null;
+  function roomActive(){return !!(mp&&mp.room);}
+  function soundLevels(){
+    if(voiceBus) voiceBus.gain.value=roomActive()?(mixer.voiceOn?mixer.voiceVol/100:0):1;
+    if(player) player.volume=roomActive()?mixer.voiceVol/100:1;
+    if(fxBus) fxBus.gain.value=roomActive()?(mixer.fxOn?mixer.fxVol/100:0):1;
+    $("mpSound").textContent=mixer.voiceOn&&mixer.voiceVol?"เสียง":"ปิดพากย์";
   }
-  // voice clips come in per-game files, loaded only when that game is opened
-  var loadedChunks={};
+  function audioReady(){
+    try{
+      ac=ac||new(window.AudioContext||window.webkitAudioContext)();
+      if(!voiceBus){
+        voiceBus=ac.createGain(); voiceBus.connect(ac.destination);
+        fxBus=ac.createGain(); fxBus.connect(ac.destination);
+      }
+      soundLevels();
+      return ac;
+    }catch(e){return null;}
+  }
+  function unlockSound(){
+    if(!audioReady())return;
+    if(ac.state!=="running") ac.resume().then(function(){ $("audioNote").textContent="ตั้งค่าเฉพาะเครื่องนี้"; }).catch(function(){});
+  }
+  ["pointerdown","touchend","keydown"].forEach(function(evt){document.addEventListener(evt,unlockSound,{capture:true,passive:true});});
+  $("mpSound").onclick=function(){
+    $("tableMixer").hidden=!$("tableMixer").hidden;
+    this.setAttribute("aria-expanded",String(!$("tableMixer").hidden));
+  };
+  ["voiceOn","fxOn","voiceVol","fxVol"].forEach(function(id){
+    var b=$(id), toggle=b.type==="checkbox";
+    if(toggle) b.checked=!!mixer[id]; else b.value=mixer[id];
+    b.oninput=function(){
+      mixer[id]=toggle?this.checked:+this.value;
+      save("wongluea-room-audio",mixer); soundLevels();
+      if(!mixer.voiceOn||!mixer.voiceVol) stopSpeak();
+      if(id==="voiceOn"&&mixer.voiceOn) tableSay(["เปิดเสียงอ่านการ์ดแล้ว"]);
+      if(id==="fxOn"&&mixer.fxOn) sfx("deal");
+    };
+  });
   function loadChunk(name){
-    if(loadedChunks[name]) return; loadedChunks[name]=1;
-    var sc=document.createElement("script"); sc.src="voice-"+name+".js"; sc.async=true;
-    sc.onerror=function(){loadedChunks[name]=0}; document.head.appendChild(sc);
+    if(window.WL_CLIPS&&WL_CLIPS[name])return Promise.resolve(true);
+    if(!loadedChunks[name]) loadedChunks[name]=new Promise(function(resolve){
+      var sc=document.createElement("script");
+      sc.src="voice-"+name+".js";sc.async=true;
+      sc.onload=function(){resolve(true)};
+      sc.onerror=function(){delete loadedChunks[name];resolve(false)};
+      document.head.appendChild(sc);
+    });
+    return loadedChunks[name];
   }
-  function loadVoice(groups){ if(voiceMode!=="model"||typeof WL_CHUNKS!=="object") return; groups.forEach(function(g){(WL_CHUNKS[g]||[]).forEach(loadChunk)}); }
+  function loadVoice(groups){
+    if(typeof WL_CHUNKS!=="object")return;
+    groups.forEach(function(g){(WL_CHUNKS[g]||[]).forEach(loadChunk)});
+  }
+  function clipURL(key){
+    var ref=AUD[wlNorm(key)];
+    if(!ref) return Promise.reject(Error("ไม่มีคลิป"));
+    return loadChunk(ref[0]).then(function(){return WL_CLIPS[ref[0]][ref[1]]});
+  }
+  function clipBuffer(key){
+    if(decoded.has(key)) return decoded.get(key);
+    var ready=clipURL(key).then(function(url){
+      var raw=atob(url.split(",")[1]), bytes=new Uint8Array(raw.length);
+      for(var i=0;i<raw.length;i++) bytes[i]=raw.charCodeAt(i);
+      return new Promise(function(resolve,reject){ac.decodeAudioData(bytes.buffer,resolve,reject)});
+    }).catch(function(e){decoded.delete(key);throw e;});
+    if(decoded.size>=48) decoded.delete(decoded.keys().next().value);
+    decoded.set(key,ready);return ready;
+  }
+  function stopSpeak(){
+    voiceId++; talkUntil=0;
+    if(player){player.onended=player.onerror=null;player.pause();}
+    speaking.forEach(function(src){try{src.stop();src.disconnect()}catch(e){}});speaking=[];
+    try{cTTS&&cTTS.stop()}catch(e){} try{hasDev&&speechSynthesis.cancel()}catch(e){}
+  }
+  function playLine(words,opts){
+    opts=opts||{}; if(!words.length||document.hidden)return;
+    if(opts.idle&&Date.now()<talkUntil) return;
+    stopSpeak();
+    var id=voiceId, text=words.join(" "), usedFallback=false, fallback=function(){
+      if(id!==voiceId||document.hidden||usedFallback)return;
+      usedFallback=true;
+      if(roomActive()&&!thVoice&&!cTTS) $("audioNote").textContent="โหลดเสียงไม่ได้ ลองเปิดเสียงไทยในเครื่อง";
+      speak(text);
+    };
+    function playMedia(){
+      if(id!==voiceId)return;
+      Promise.all(words.map(clipURL)).then(function(urls){
+        if(id!==voiceId||document.hidden)return;
+        if(!player)player=new Audio();
+        soundLevels();
+        function next(){
+          if(id!==voiceId||document.hidden||!urls.length){talkUntil=0;return;}
+          player.src=urls.shift(); player.playbackRate=opts.speed||1;
+          player.onended=next;player.onerror=fallback;
+          var started=player.play();if(started)started.catch(fallback);
+        }
+        next();
+      }).catch(fallback);
+    }
+    talkUntil=Date.now()+2000;
+    if(!audioReady()||ac.state!=="running")return playMedia();
+    var timer=setTimeout(function(){if(id===voiceId){stopSpeak();speak(text)}},4000);
+    Promise.all(words.map(clipBuffer)).then(function(buffers){
+      clearTimeout(timer);
+      if(id!==voiceId||document.hidden) return;
+      var start=ac.currentTime+(opts.delay||0), speed=opts.speed||1;
+      buffers.forEach(function(buf,i){
+        var src=ac.createBufferSource();
+        src.buffer=buf;src.playbackRate.value=speed;
+        src.connect(voiceBus);src.start(start);speaking.push(src);
+        start+=buf.duration/speed+(opts.gap||0.035);
+      });
+      talkUntil=Date.now()+(start-ac.currentTime)*1000;
+    }).catch(function(){clearTimeout(timer);playMedia()});
+  }
+  function say(key,fallback){
+    if(voiceMode!=="model"){stopSpeak();speak(fallback||key);return;}
+    playLine([key],{speed:rate});
+  }
+  function tableSay(words,opts){
+    if(!roomActive()||!mixer.voiceOn||!mixer.voiceVol) return;
+    playLine(words,opts);
+  }
+  function clearSound(){
+    stopSpeak();fxTimers.forEach(clearTimeout);fxTimers=[];
+    if(fxBus){fxBus.disconnect();fxBus=ac.createGain();fxBus.connect(ac.destination);soundLevels();}
+  }
+  function afterFx(ms,fn){
+    var handle=setTimeout(function(){fxTimers=fxTimers.filter(function(t){return t!==handle});fn()},ms);
+    fxTimers.push(handle);
+  }
+  document.addEventListener("visibilitychange",function(){if(document.hidden)clearSound()});
   function autoSay(key,fallback){ if(ttsOn) say(key,fallback); }
-  function stopSpeak(){ try{au.pause()}catch(e){} try{cTTS&&cTTS.stop()}catch(e){} try{hasDev&&speechSynthesis.cancel()}catch(e){} }
   function renderTts(){
     $("ttsToggle").setAttribute("aria-checked",ttsOn?"true":"false");
     var src=cTTS?"ใช้เสียง Claude":(hasDev?(voicesChecked&&!thVoice?"เครื่องนี้อาจไม่มีเสียงไทย ลองเปิดในตั้งค่ามือถือ":"ใช้เสียงในเครื่อง"):"อ่านออกเสียงไม่ได้ในเบราว์เซอร์นี้");
@@ -807,7 +960,7 @@ h2.title{font-family:var(--display);font-weight:800;font-size:38px;line-height:1
     $("voiceSeg").querySelectorAll("button").forEach(function(b){b.setAttribute("aria-pressed",b.dataset.voice===voiceMode?"true":"false")});
     if(voiceMode==="model") $("ttsNote").textContent=(ttsOn?"อ่านทุกใบอัตโนมัติ":"ปิดอยู่ กด 🔊 เพื่อฟังทีละใบ")+" · เสียงไทยชัด ไม่อ่านชื่อคน";
   }
-  $("ttsToggle").onclick=function(){ttsOn=!ttsOn;save("wongluea-tts",ttsOn);renderTts();if(ttsOn) say("เปิดเสียงอ่านการ์ดแล้ว")};
+  $("ttsToggle").onclick=function(){ttsOn=!ttsOn;save("wongluea-tts",ttsOn);renderTts();if(ttsOn) say("เปิดเสียงอ่านการ์ดแล้ว");else stopSpeak()};
   $("voiceSeg").querySelectorAll("button").forEach(function(b){b.onclick=function(){voiceMode=b.dataset.voice;save("wongluea-voice",voiceMode);renderTts();loadVoice(["base"]);say(voiceMode==="model"?"นี่คือเสียงไทยที่ใช้อ่านการ์ด":"นี่คือเสียง Claude อ่านชื่อเพื่อนในวงได้ด้วย")}});
   $("rateSeg").querySelectorAll("button").forEach(function(b){b.onclick=function(){rate=+b.dataset.rate;save("wongluea-rate",rate);renderTts();say("ความเร็วเสียงแบบนี้")}});
   function auto(text){ if(ttsOn) speak(text); }
@@ -820,23 +973,41 @@ h2.title{font-family:var(--display);font-weight:800;font-size:38px;line-height:1
 
   /* ================= SOUND + TIMER ================= */
   var ac=null;
-  function beep(f,d){try{ac=ac||new(window.AudioContext||window.webkitAudioContext)();var o=ac.createOscillator(),g=ac.createGain();o.frequency.value=f;g.gain.setValueAtTime(.25,ac.currentTime);g.gain.exponentialRampToValueAtTime(.001,ac.currentTime+d);o.connect(g);g.connect(ac.destination);o.start();o.stop(ac.currentTime+d)}catch(e){}}
+  function beep(f,d){try{if(!audioReady())return;var o=ac.createOscillator(),g=ac.createGain();o.frequency.value=f;g.gain.setValueAtTime(.22,ac.currentTime);g.gain.exponentialRampToValueAtTime(.001,ac.currentTime+d);o.connect(g);g.connect(fxBus);o.start();o.stop(ac.currentTime+d)}catch(e){}}
   // card-table sounds, made in WebAudio (no files)
-  function sfx(name){
+  function sfx(name,tier,royal){
     try{
-      ac=ac||new(window.AudioContext||window.webkitAudioContext)(); var t=ac.currentTime;
+      if(document.hidden||!audioReady()||(roomActive()&&!mixer.fxOn))return;
+      var t=ac.currentTime;
       function noise(at,dur,freq,q,vol){ var len=Math.max(1,Math.floor(ac.sampleRate*dur)), b=ac.createBuffer(1,len,ac.sampleRate), d=b.getChannelData(0);
         for(var i=0;i<len;i++) d[i]=(Math.random()*2-1)*Math.pow(1-i/len,3);
         var src=ac.createBufferSource(), f=ac.createBiquadFilter(), g=ac.createGain(); f.type="bandpass"; f.frequency.value=freq; f.Q.value=q; g.gain.value=vol;
-        src.buffer=b; src.connect(f); f.connect(g); g.connect(ac.destination); src.start(at); }
+        src.buffer=b; src.connect(f); f.connect(g); g.connect(fxBus); src.start(at); }
       function tone(at,freq,dur,vol,type){ var o=ac.createOscillator(), g=ac.createGain(); o.type=type||"sine"; o.frequency.value=freq;
-        g.gain.setValueAtTime(vol,at); g.gain.exponentialRampToValueAtTime(.0008,at+dur); o.connect(g); g.connect(ac.destination); o.start(at); o.stop(at+dur); }
-      if(name==="shuffle"){ for(var i=0;i<26;i++) noise(t+i*0.028+Math.random()*0.01,0.03,2600+Math.random()*1800,1.2,0.35); noise(t+0.8,0.09,1400,0.8,0.5); }
+        g.gain.setValueAtTime(vol,at); g.gain.exponentialRampToValueAtTime(.0008,at+dur); o.connect(g); g.connect(fxBus); o.start(at); o.stop(at+dur); }
+      if(name==="shuffle"){
+        for(var i=0;i<36;i++){
+          var at=t+0.64*Math.pow(i/36,1.28)+Math.random()*.006;
+          noise(at,.052,2100+Math.random()*2400,1.1,.34);
+          noise(at+.008,.038,600+Math.random()*450,1.3,.23);
+        }
+        noise(t+.69,.13,1400,.8,.52);tone(t+.7,148,.09,.09);
+      }
       else if(name==="deal"){ noise(t,0.07,3200,0.9,0.55); noise(t+0.05,0.03,900,1,0.3); }
       else if(name==="flip"){ noise(t,0.025,4200,1.5,0.5); noise(t+0.06,0.05,1800,1,0.45); }
       else if(name==="chips"){ for(var j=0;j<5;j++){ var at=t+j*0.06+Math.random()*0.03; tone(at,2600+Math.random()*900,0.12,0.12,"triangle"); tone(at,4100+Math.random()*700,0.07,0.06); } }
       else if(name==="fold"){ noise(t,0.12,700,0.7,0.35); }
-      else if(name==="win"){ [523,659,784,1047].forEach(function(f,k){ tone(t+k*0.09,f,0.35,0.16,"triangle"); }); sfx("chips"); }
+      else if(name==="check"){tone(t,310,.06,.11);tone(t+.09,280,.07,.1);}
+      else if(name==="allin"){sfx("chips");tone(t,98,.65,.18);tone(t+.12,196,.48,.12);noise(t,.36,1800,1,.34);}
+      else if(name==="reveal"){[0,.2,.32].forEach(function(dt,i){tone(t+dt,98+24*i,.24,.15);noise(t+dt,.11,1500,1,.22);});}
+      else if(name==="win"){
+        var notes=[523,659,784,1047,1319,1568,2093],count=(tier||1)+2;
+        notes.slice(0,count).forEach(function(f,k){tone(t+k*.085,f,.32,.11,"triangle")});
+        if(tier>=3) [262,330,392].forEach(function(f){tone(t+.26,f,.5,.06)});
+        if(tier>=4) noise(t+.41,.75,3500,.75,.2);
+        if(royal) [1047,1319,1568,2093].forEach(function(f,k){tone(t+.72+k*.13,f,.75,.115,"triangle")});
+        sfx("chips");
+      }
     }catch(e){}
   }
   var tInt=null;
@@ -1033,7 +1204,7 @@ h2.title{font-family:var(--display);font-weight:800;font-size:38px;line-height:1
     $("gRule").innerHTML="<small>ทายถูก "+ok+" คำ</small>"+esc(ok<5?S("ทายได้น้อยกว่า 5 คำ คนทายดื่ม"):"ผ่าน! คนใบ้ที่ช่วยน้อยที่สุดดื่ม".replace(/ดื่ม$/,sober?"รับโทษ":"ดื่ม"));
     $("gList").innerHTML=gRes.map(function(r){return '<span class="'+(r[1]?"ok":"no")+'">'+esc(r[0])+'</span>'}).join("");
     $("gGo").hidden=false; $("gGo").textContent="รอบต่อไป";
-    say(wlGuessEnd(ok));
+    say(ok<=60?wlGuessEnd(ok):"หมดเวลาแล้ว มาดูคะแนนกัน");
   }
   $("gGo").onclick=function(){ if(gState==="done") gReady(); else gCountdown(); };
 
@@ -1246,7 +1417,7 @@ h2.title{font-family:var(--display);font-weight:800;font-size:38px;line-height:1
       beep(660,.12); setTimeout(function(){beep(990,.25)},120);
       try{navigator.vibrate&&navigator.vibrate([60,40,120])}catch(e){}
       if(wh.mode==="dares"){ var full=whFull(nm,sober); $("wFull").hidden=false; $("wFull").innerHTML="<small>ต้องทำ</small>"+esc(full); autoSay(full); }
-      else autoSay("ได้ "+nm,"ได้ "+nm);
+      else autoSay("ได้ผู้โชคดีแล้ว");
       wh.drawn.push(nm);
       if(wh.auto){
         if(wh.items.length===1){ whRemove(win); }
@@ -1324,7 +1495,10 @@ h2.title{font-family:var(--display);font-weight:800;font-size:38px;line-height:1
     $("hlRow").innerHTML=(hl.prev?hlCard(hl.prev,"small"):"")+hlCard(hl.cur,flip?"flip":"");
     $("hlStreak").textContent=hl.streak; $("hlCount").textContent="เหลือในกอง "+hl.deck.length+" ใบ";
   }
-  SHOW.hilo=function(){ if(!hl.cur){ hlNewDeck(); hl.cur=hl.deck.pop(); } hlRender(false); };
+  function hlName(c){return wlCardName(PK_R[c.v]+"shdc"["♠♥♦♣".indexOf(c.s)])}
+  SHOW.hilo=function(){ if(!hl.cur){ hlNewDeck(); hl.cur=hl.deck.pop(); } hlRender(false);
+    if(ttsOn) playLine([hlName(hl.cur),"ทายว่าสูงหรือต่ำ"]);
+  };
   function hlGuess(up){
     if(hl.busy) return; hl.busy=true;
     if(!hl.deck.length){ hlNewDeck(); }
@@ -1336,8 +1510,9 @@ h2.title{font-family:var(--display);font-weight:800;font-size:38px;line-height:1
         var n=Math.max(1,hl.streak); msg.className="hlmsg bad";
         msg.textContent=(next.v===hl.prev.v?"เท่ากัน! ":"ผิด! ")+S("ดื่ม "+n+" อึก")+" แล้วส่งต่อ";
         beep(220,.35); try{navigator.vibrate&&navigator.vibrate(200)}catch(e){}
-        autoSay(S("ผิด! ดื่ม "+n+" อึก แล้วส่งต่อ")); hl.streak=0;
+        hl.streak=0;
       }
+      if(ttsOn&&$("hilo").classList.contains("on"))playLine([hlName(next),ok?"ทายถูกแล้ว ไปต่อเลย":next.v===hl.prev.v?"เท่ากัน ส่งต่อให้เพื่อนเลย":"ทายผิดแล้ว ส่งต่อให้เพื่อนเลย"]);
       $("hlStreak").textContent=hl.streak; hl.busy=false;
     }, reduceMotion?0:420);
   }
@@ -1515,6 +1690,7 @@ h2.title{font-family:var(--display);font-weight:800;font-size:38px;line-height:1
     if(mp.busy||mp.room) return;
     if(!RM){ if(rmState==="wait"&&rmP){ mp.busy=true; mpStatus(); rmP.then(function(r){ mp.busy=false; mpStatus(); if(r) mpEnter(code,host,name,pin,tries); }); } return; }
     mp.lastH=""; mp.votes={}; mp.answers={}; mp.taps={}; mp.playerNames={};
+    mp.newTable=false; mp.pkSeen=null; mp.audioGame=null; mp.pkPeek=false; mp.clockWarn=null;
     mp.code=code; mp.host=host; mp.name=name; mp.act=0; mp.lastA=""; mp.seen={}; mp.deck=[]; mp.showWord=false; mp.spoken=""; mp.turnSeen=""; mp.err="";
     mp.st=host?{v:1,g:"lobby",order:[],lv:0,turn:null,ph:"draw",card:null,last:null,sb:sober,n:0,spy:null}:null;
     mp.busy=true; mpStatus();
@@ -1551,6 +1727,10 @@ h2.title{font-family:var(--display);font-weight:800;font-size:38px;line-height:1
   setInterval(function(){ if(mp.room&&$("mpRoom").classList.contains("on")&&!mp.st) mpRender(mpPeers()); },2000);
   function mpPub(){
     if(!mp.room) return;
+    if(mp.host&&mp.st&&mp.st.g==="poker"&&mp.st.poker.clock){
+      var c=mp.st.poker.clock;
+      c.left=pkClockLeft(c,Date.now());
+    }
     mp.room.presence({c:mp.code,r:mp.host?"host":"p",nm:mp.name,act:{n:mp.act,a:mp.lastA},st:mp.host?mp.st:null}).catch(function(){});
   }
   function mpPeers(){
@@ -1666,6 +1846,7 @@ h2.title{font-family:var(--display);font-weight:800;font-size:38px;line-height:1
   var PK_DENOMS=[1,5,10,20,25,50,100,500,1000];
   var pkCfg=load("wongluea-pkcfg",{denoms:[5,10,25,100],start:1000,sb:5});
   if(!pkCfg||!Array.isArray(pkCfg.denoms)||!pkCfg.denoms.length) pkCfg={denoms:[5,10,25,100],start:1000,sb:5};
+  if(!Number.isInteger(pkCfg.minutes)||pkCfg.minutes<0||pkCfg.minutes>120) pkCfg.minutes=10;
   function pkSaveCfg(){ save("wongluea-pkcfg",pkCfg); }
   function mpPkAction(peer,arg){
     var p=mp.st.poker, parts=String(arg).split(":");
@@ -1676,11 +1857,22 @@ h2.title{font-family:var(--display);font-weight:800;font-size:38px;line-height:1
     var prev=(!reset&&st.poker&&st.poker.stacks)?st.poker:null;
     var deck=[]; "shdc".split("").forEach(function(su){PK_R.split("").forEach(function(r){deck.push(r+su)})}); shuffle(deck);
     var cfg={start:pkCfg.start,sb:pkCfg.sb,bb:pkCfg.sb*2};
-    if(prev){ cfg.start=prev.start; cfg.sb=prev.sbAmt; cfg.bb=prev.bbAmt; }
+    var now=Date.now(), clock;
+    if(prev){
+      cfg.start=prev.start;
+      clock=pkClockNext(prev.clock||pkClock(prev.sbAmt,0,now),now);
+      if(clock.auto){pkClockChange(clock,"resume",now);delete clock.auto;}
+    }else clock=pkClock(cfg.sb,pkCfg.minutes,now);
+    cfg.sb=pkBlind(clock); cfg.bb=cfg.sb*2;
     var p=pkNewHand(prev,st.order,cfg,deck);
     if(!p){ mp.err="ต้องมีคนที่ยังมีชิปอย่างน้อย 2 คน เติมชิปให้คนที่หมดก่อน"; return; }
-    mp.err=""; mp.pkBoard=[deck.pop(),deck.pop(),deck.pop(),deck.pop(),deck.pop()];
-    p.start=cfg.start; p.denoms=prev?prev.denoms:pkCfg.denoms.slice(); p.ev=(p.h%5===0)?S(rnd(POKER_EVENTS)):null; p.sb_=sober;
+    mp.err=""; mp.newTable=false; mp.pkBoard=[deck.pop(),deck.pop(),deck.pop(),deck.pop(),deck.pop()];
+    p.start=cfg.start; p.denoms=prev?prev.denoms:pkCfg.denoms.slice();
+    clock.up=!!(prev&&prev.clock&&clock.i>prev.clock.i);
+    p.clock=clock; p.sb_=sober;
+    p.ev=(p.h%5===0)?S(rnd(POKER_EVENTS.filter(function(t){return !clock.min||!t.includes("blind")}))):null;
+    mp.pkPeek=mp.pkRaise=false; mp.pkToKey=null;
+    if(!prev){mp.pkSeen=null;mp.clockWarn=null;}
     st.g="poker"; st.poker=p;
     if(p.ready==="win") pkSettle(p,mp.pkBoard);
   }); }
@@ -1725,6 +1917,7 @@ h2.title{font-family:var(--display);font-weight:800;font-size:38px;line-height:1
         w.pool=mpWheelRemaining(w,roster);
       }
       var labels=mpWheelLabels(w,roster);
+      w.round=(w.round||0)+1;
       w.pick=Math.floor(Math.random()*labels.length);
       w.spin=labels.length>1;
       if(w.mode==="names") w.drawn.push(labels[w.pick]);
@@ -1800,11 +1993,17 @@ h2.title{font-family:var(--display);font-weight:800;font-size:38px;line-height:1
     return '<div class="passcard" style="flex:none;padding:18px"><small>เข้าห้องแล้ว</small><strong style="font-size:26px">รอเจ้าของห้องเลือกเกม</strong><p>แตะเกมที่อยากเล่นเพื่อเสนอ (แตะซ้ำเพื่อยกเลิก)</p></div>'+
       '<div class="mpbtns">'+MPG.map(function(g){ return '<button class="level" type="button" data-mpsg="'+g.id+'"'+(mine===g.id?' style="border-color:var(--story)"':'')+'><b>'+(mine===g.id?'✓ ':'')+esc(g.t)+'</b><span>'+(cnt[g.id]?cnt[g.id]+' คนเสนอ':'เสนอเกมนี้')+'</span></button>'; }).join("")+'</div>'+mpLinkHtml();
   }
-  function mpLobby(){ mpHostDo(function(st){ clearTimeout(mp.wheelTimer); delete st.wheel; st.g="lobby"; st.card=null; }); }
+  function mpLobby(){ mpHostDo(function(st){
+    clearTimeout(mp.wheelTimer); delete st.wheel;
+    var c=st.g==="poker"&&st.poker.clock;
+    if(c&&c.min&&!c.paused){pkClockChange(c,"pause",Date.now());c.auto=true;}
+    st.g="lobby"; st.card=null;
+  }); }
   function mpExitRoom(){
+    $("tableMixer").hidden=true;$("mpSound").setAttribute("aria-expanded","false");
+    clearTimeout(mp.fastT);clearTimeout(mp.fastLocalT);
     $("mpRename").hidden=true;
     clearTimeout(mp.wheelTimer);
-    clearTimeout(mp.fastT); clearTimeout(mp.fastLocalT);
     if(mp.room){ try{mp.unsub&&mp.unsub()}catch(e){} mp.room.presence({c:null,st:null,act:null,r:null,nm:null}).catch(function(){}); if(!mp.lobby) mp.room.leave().catch(function(){}); }
     mp.room=null; mp.st=null; mp.pending=""; show("mpJoin");
   }
@@ -1836,7 +2035,7 @@ h2.title{font-family:var(--display);font-weight:800;font-size:38px;line-height:1
 
   // An older cached data.js may still have the card evaluator but no chip helpers.
   function mpPokerReady(){
-    return typeof pkChipText==="function"&&typeof pkStartMix==="function"&&typeof pkNewHand==="function";
+    return typeof pkChipText==="function"&&typeof pkStartMix==="function"&&typeof pkNewHand==="function"&&typeof pkClock==="function";
   }
   function mpDataNotice(message){
     return '<div class="box">'+esc(message)+'</div><button class="btn ghost" type="button" data-mpretry>โหลดข้อมูลเกมอีกครั้ง</button>';
@@ -1850,18 +2049,54 @@ h2.title{font-family:var(--display);font-weight:800;font-size:38px;line-height:1
       if(mp.room) mpRender(mpPeers());
     },failed);
   }
+  function mpClockHtml(c){
+    var top=c.i===PK_LEVELS.length-1, next=pkBlind(c,1);
+    return '<div id="pkClock" class="pkclock"><div class="bar"><span>ระดับ '+(c.i+1)+(top?' · สูงสุด':' · ถัดไป '+next+' / '+(2*next))+'</span><strong id="pkLeft"></strong></div>'+
+      (top?'':'<div class="pktrack"><i id="pkFill"></i></div>')+
+      (mp.host&&!top&&c.left>0?'<div class="pktools"><button type="button" class="pill" data-clock="'+(c.paused?'resume':'pause')+'">'+(c.paused?'เดินเวลาต่อ':'พักเวลา')+'</button><button class="pill" type="button" data-clock="next">ขึ้นระดับมือหน้า</button></div>':'')+'</div>';
+  }
+  function mpClockTick(){
+    var st=mp.st, el=$("pkClock");
+    if(!el||!mp.room||!st||st.g!=="poker"||!st.poker.clock) return;
+    var c=st.poker.clock, now=Date.now();
+    if(mp.clockV!==st.v){
+      mp.clockV=st.v;mp.clockSync=now;
+    }
+    if(c.i===PK_LEVELS.length-1){$("pkLeft").textContent="คงที่";return;}
+    var left=mp.host?pkClockLeft(c,now):Math.max(0,c.left-(c.paused?0:now-mp.clockSync));
+    var sec=Math.ceil(left/1000);
+    $("pkLeft").textContent=sec?(c.paused?"พัก · ":"")+Math.floor(sec/60)+":"+String(sec%60).padStart(2,"0"):"ขึ้นมือหน้า";
+    el.classList.toggle("soon",sec<=60);
+    $("pkFill").style.transform="scaleX("+(left/(c.min*60000))+")";
+    if(mp.host&&!sec&&c.end!==0){mpHostDo(function(){pkClockChange(c,"next",now)});return;}
+    var key=c.i+"|"+c.base;
+    if(!c.paused&&sec<=60&&sec>0&&mp.clockWarn!==key&&Date.now()>=talkUntil&&!document.hidden){
+      mp.clockWarn=key;
+      if(c.min>1) tableSay([PK_CUES.warn[0]],{idle:true});
+    }
+  }
+  setInterval(mpClockTick,500);
+  document.addEventListener("visibilitychange",function(){if(!document.hidden)mpClockTick()});
   function mpPkLobbyHtml(st,order){
     if(!mpPokerReady()) return mpDataNotice("โหลดข้อมูลโป๊กเกอร์ไม่ครบ เลือกเกมอื่นได้เลย");
     var c=pkCfg, cont=st.poker&&st.poker.stacks, h='<div class="pkcfg"><b>โป๊กเกอร์ Texas Hold\'em</b>';
-    if(cont){
+    if(cont&&!mp.newTable){
       h+='<p class="hint">มียอดชิปจากตาก่อนอยู่ เล่นต่อได้ หรือเริ่มวงใหม่เพื่อรีเซ็ตชิปทุกคน</p><div class="row2"><button class="btn" style="background:var(--never)" type="button" data-pkstart="1"'+(order.length<2?' disabled':'')+'>เล่นต่อ</button><button class="btn ghost" type="button" data-pkreset="1"'+(order.length<2?' disabled':'')+'>เริ่มวงใหม่</button></div></div>';
       return h;
     }
+    if(cont) h+='<button data-pkback class="pill" type="button">← กลับไปใช้ชิปวงเดิม</button>';
     h+='<small>ชิปที่วงมี (แตะเลือกได้หลายแบบ)</small><div class="pkopts">'+PK_DENOMS.map(function(d){return '<button type="button" class="pkopt'+(c.denoms.indexOf(d)>-1?' on':'')+'" data-pkden="'+d+'">'+d+'</button>'}).join("")+'</div>';
     h+='<small>ชิปเริ่มต้นคนละ</small><div class="pkopts">'+[500,1000,2000,5000,10000].map(function(v){return '<button type="button" class="pkopt'+(c.start===v?' on':'')+'" data-pkstartamt="'+v+'">'+v.toLocaleString()+'</button>'}).join("")+'</div>';
     var d0=Math.min.apply(null,c.denoms), sbs=[d0,d0*2,d0*5,d0*10].filter(function(v,i,a){return a.indexOf(v)===i&&v*2<=c.start/10});
     if(sbs.indexOf(c.sb)<0) c.sb=sbs[0]||d0;
     h+='<small>Blind (SB / BB)</small><div class="pkopts">'+sbs.map(function(v){return '<button type="button" class="pkopt'+(c.sb===v?' on':'')+'" data-pksb="'+v+'">'+v+' / '+(v*2)+'</button>'}).join("")+'</div>';
+    var custom=[0,5,10,15,20].indexOf(c.minutes)<0||mp.customTime;
+    h+='<small>ขึ้นบลายด์ทุกกี่นาที</small><div class="pkopts">'+[0,5,10,15,20,-1].map(function(t){
+      var chosen=t===-1?custom:!custom&&t===c.minutes;
+      return '<button type="button" class="pkopt'+(chosen?' on':'')+'" aria-pressed="'+!!chosen+'" data-pkmins="'+t+'">'+(t<0?'กำหนดเอง':t?t+' นาที':'ปิด')+'</button>';
+    }).join("")+'</div>';
+    if(custom) h+='<div class="addrow"><input type="number" id="pkMinutes" min="1" max="120" step="1" inputmode="numeric" aria-label="เวลาต่อระดับ 1 ถึง 120 นาที" value="'+(c.minutes||10)+'"></div><small>ตั้งได้ 1–120 นาทีต่อระดับ</small>';
+    if(c.minutes||custom) h+='<small>เริ่มมือใหม่จึงขึ้นระดับ · '+[1,2,3].map(function(n){return n*c.sb+'/'+(2*n*c.sb)}).join(' → ')+' …</small>';
     h+='<div class="box"><small>แจกชิปจริงคนละ '+c.start.toLocaleString()+'</small>'+esc(pkChipText(pkStartMix(c.start,c.denoms)))+'</div>';
     h+='<button class="btn" style="background:var(--never)" type="button" data-pkstart="1"'+(order.length<2?' disabled':'')+'>เริ่มโป๊กเกอร์'+(order.length<2?' (ต้องมี 2 คนขึ้นไป)':'')+'</button></div>';
     return h;
@@ -1872,10 +2107,12 @@ h2.title{font-family:var(--display);font-weight:800;font-size:38px;line-height:1
     return '<div class="pcard '+(red?"red ":"")+(cls||"")+'"><span class="r1">'+r+su+'</span><span class="r2">'+su+'</span><span class="r3">'+r+su+'</span></div>';
   }
   function mpPkHtml(p,nm){
+    if(!mp.pkSeen||mp.pkSeen.h!==p.h){mp.pkPeek=false;mp.pkRaise=false;}
     if(!p.stacks) return '<div class="box">เกมนี้เริ่มจากเวอร์ชันเก่า ให้เจ้าของห้องกด เปลี่ยนเกม แล้วเริ่มใหม่</div>'+(mp.host?'<button class="btn ghost" type="button" data-mplobby="1">เปลี่ยนเกม</button>':'');
     var h='', me=mp.me, mine=p.hands[me], inHand=p.seat.indexOf(me)>-1, folded=p.folded.indexOf(me)>-1, pot=pkPot(p), money=function(v){return (+v||0).toLocaleString()};
     var STREET=["ก่อน Flop","Flop","Turn","River","จบตา"];
     h+='<div class="pkhead"><span>ตาที่ '+p.h+' · '+STREET[p.street]+'</span><span>Blind '+p.sbAmt+' / '+p.bbAmt+'</span></div>';
+    if(p.clock&&p.clock.min) h+=mpClockHtml(p.clock);
     if(p.ev) h+='<div class="box" style="border-color:var(--special)"><small>การ์ดเหตุการณ์ตานี้</small>'+esc(p.ev)+'</div>';
     var seenB=(mp.pkSeen&&mp.pkSeen.h===p.h)?mp.pkSeen.b:0;
     h+='<div class="pkboard">'; for(var i=0;i<5;i++) h+=pkCardHtml(p.board[i],"mini"+(i<p.board.length&&i>=seenB?" flip":"")); h+='<div class="pkpot">กองกลาง <b>'+money(pot)+'</b></div></div>';
@@ -1891,7 +2128,8 @@ h2.title{font-family:var(--display);font-weight:800;font-size:38px;line-height:1
       h+=tbl;
       if(p.res.cancel) h+='<div class="box">ยกเลิกตานี้แล้ว คืนชิปให้ทุกคน</div>';
       else {
-        h+='<div class="passcard" style="flex:none;padding:14px"><small>'+(p.res.win.length>1?'แบ่งกองกลาง':'ผู้ชนะ')+'</small><strong style="color:var(--never);font-size:clamp(28px,8vw,40px)">'+esc(p.res.win.map(nm).join(", "))+'</strong>'+(p.res.show?'<p>'+esc(p.res.names[p.res.win[0]]||"")+'</p>':'<p>คนอื่นหมอบหมด</p>')+'</div>';
+        var result=pkResultInfo(p), winners=result?result.ids:p.res.win;
+        h+='<div class="passcard" style="flex:none;padding:14px"><small>'+(winners.length>1?'แบ่งกองกลาง':result&&result.side?'ผู้ชนะกองหลัก':'ผู้ชนะ')+'</small><strong style="color:var(--never);font-size:clamp(28px,8vw,40px)">'+esc(winners.map(nm).join(", "))+'</strong>'+(p.res.show?'<p>'+esc(p.res.names[winners[0]]||"")+'</p>':'<p>คนอื่นหมอบหมด</p>')+'</div>';
         h+='<div class="pkpay">'+Object.keys(p.res.pay).map(function(id){return '<div><b>'+esc(nm(id))+'</b> รับ '+money(p.res.pay[id])+' = '+esc(pkChipText(pkChips(p.res.pay[id],p.denoms)))+'</div>'}).join("")+'</div>';
         if(p.res.show) h+='<div class="pkshow">'+pkLive(p).map(function(id){ var won=(p.res.pay[id]||0)>0;
           return '<div class="pkrow'+(won?' win':'')+'"><span class="bn">'+esc(nm(id))+'</span>'+pkCardHtml(p.hands[id][0],"tiny")+pkCardHtml(p.hands[id][1],"tiny")+'<span class="hn">'+esc(p.res.names[id]||"")+(won?'':' · '+esc(wlS("ดื่ม",p.sb_)))+'</span></div>'; }).join("")+'</div>';
@@ -1944,15 +2182,99 @@ h2.title{font-family:var(--display);font-weight:800;font-size:38px;line-height:1
     }
     return h;
   }
-  // sounds follow what changed on the table
-  function mpPkSounds(st){
-    if(!st||st.g!=="poker"||!st.poker) return; var p=st.poker, k=mp.pkSeen||{};
-    if(k.h!==p.h){ mp.pkPeek=false; sfx("shuffle"); setTimeout(function(){sfx("deal")},900); setTimeout(function(){sfx("deal")},1150); }
-    else if((k.b||0)<p.board.length){ for(var i=0;i<p.board.length-(k.b||0);i++) (function(d){setTimeout(function(){sfx("flip")},d)})(i*160); }
-    if(p.last&&(!k.last||k.last!==JSON.stringify(p.last))&&k.h===p.h){ sfx(p.last.a==="fold"?"fold":p.last.a==="check"?"flip":"chips"); }
-    if(p.res&&!k.res){ setTimeout(function(){ sfx(p.res.win.indexOf(mp.me)>-1?"win":"chips"); },300); }
-    if(p.toAct===mp.me&&k.turn!==p.h+"|"+p.street+"|"+(p.acted||[]).length){ beep(880,.12); try{navigator.vibrate&&navigator.vibrate(150)}catch(e){} }
-    mp.pkSeen={h:p.h,b:p.board.length,last:p.last?JSON.stringify(p.last):null,res:!!p.res,turn:p.toAct===mp.me?p.h+"|"+p.street+"|"+(p.acted||[]).length:k.turn};
+  // Narrate changes accepted by the host. Do not use render counts, typed
+  // answers, player names or face-down cards as audio cues.
+  function mpTableAudio(st){
+    if(!st||typeof PK_CUES==="undefined")return;
+    var enter=mp.audioGame!==st.g, late=enter&&!mp.audioGame&&!mp.host;
+    if(enter){
+      clearSound();mp.audioGame=st.g;mp.audioKey="";mp.pkSeen=null;mp.clockV=null;
+      if(st.g==="poker") loadVoice(["table","chips","cards","wins"]);
+      if(st.g==="wheel") loadVoice(["arcade"]);
+      if(st.g==="story") loadVoice(["story","partysober"]);
+    }
+    if(st.g==="poker"&&st.poker&&st.poker.stacks&&mpPokerReady()){
+      mpPkSounds(st.poker,late);mpClockTick();return;
+    }
+    var v=st[st.g],key="",words=[];
+    if(st.g==="story"){
+      key=[st.n,st.ph,st.turn].join("|");
+      if(st.ph==="card"&&st.card) words=[st.card.t];
+      if(st.ph==="draw"&&st.turn===mp.me) words=["ถึงตาคุณแล้ว"];
+    }else if(st.g==="spy"&&v){
+      key=v.r+"|"+v.rev;
+      words=[v.rev?wlSpyReveal(v.word,v.lw):"ดูคำของตัวเอง แล้วเก็บไว้เป็นความลับ"];
+    }else if(st.g==="vote"&&v){
+      key=v.r+"|"+v.ph;
+      words=v.ph==="vote"?[v.q,"เริ่มโหวตกันเลย"]:["ปิดโหวตแล้ว มาดูผลกัน"];
+      if(v.res&&v.res.length>1&&v.res[0][1]===v.res[1][1])words.push("เสมอกันเลย");
+    }else if(st.g==="who"&&v){
+      key=[v.r,v.ph,v.k,!!v.author].join("|");
+      words=[v.ph==="write"?v.q:v.ph==="done"?"หมดคำตอบแล้ว":v.author?"ถึงเวลาเฉลยแล้ว":"ใครเป็นคนพิมพ์กันนะ"];
+    }else if(st.g==="fast"&&v){
+      key=v.r+"|"+v.ph;
+      words=[v.ph==="go"?"เตรียมตัวให้พร้อม":"มาดูว่าใครไวที่สุด"];
+    }else if(st.g==="wheel"&&v){
+      key=[v.mode,v.spin,v.pick,v.round||0].join("|");
+      if(v.spin) words=["เริ่มหมุนวงล้อ"];
+      else if(v.pick>=0) words=[v.mode==="dares"?whFull(whDares(v.sb)[v.pick],v.sb):"ได้ผู้โชคดีแล้ว"];
+    }
+    if(key&&key!==mp.audioKey){
+      mp.audioKey=key;
+      if(words.length) tableSay(words); else stopSpeak();
+    }
+  }
+  function mpPkSounds(p,late){
+    var k=mp.pkSeen||{}, fresh=k.h!==p.h, words=[],opts={}, c=p.clock;
+    var seq=p.seq||0,last=p.last&&JSON.stringify(p.last), act=p.last&&p.last.a;
+    var moved=!fresh&&act&&(k.seq!==seq||k.last!==last);
+    var paid=Object.values(p.buy).reduce(function(a,b){return a+b},0);
+    function cue(id){words.push(rnd(PK_CUES[id]))}
+    if(fresh){
+      if(p.h===1)mp.clockWarn=null;
+      if(!late){
+        clearSound();sfx("shuffle");afterFx(770,function(){sfx("deal")});afterFx(970,function(){sfx("deal")});
+        if(c&&c.up){
+          cue("level");words=words.concat(wlChipWords(p.sbAmt),PK_CUES.vs,wlChipWords(p.bbAmt));
+        }else cue("start");
+        if(p.ev)words.push(wlEventSpeech(p.ev));
+      }
+    }else if(c&&k.paused!==c.paused){
+      cue(c.paused?"pause":"resume");
+    }else if(c&&k.left>0&&c.left===0) cue("next");
+    if(!fresh&&p.board.length>k.b){
+      if(!p.res)cue(["","flop","fourth","river"][p.street]);
+      p.board.slice(k.b).forEach(function(card,i){
+        afterFx(i*145,function(){sfx("flip")}); words.push(wlCardName(card));
+      });
+      if(p.street===3)sfx("reveal");
+    }
+    if(moved&&PK_CUES[act]){
+      sfx(act==="fold"||act==="check"||act==="allin"?act:"chips");
+      cue(act);
+      if(act==="raise"||act==="allin")words=words.concat(wlChipWords(p.bets[p.last.p]),"ชิป");
+    }
+    if(!late&&p.res&&(fresh||!k.res)){
+      var info=pkResultInfo(p);
+      if(p.res.cancel) cue("cancel");
+      else if(!info) cue("uncontested");
+      else {
+        sfx("reveal");cue("show");
+        if(info.ids.length>1)cue("split");
+        else words=words.concat(wlWinLine(info.score,Math.random()<.5?0:1));
+        if(info.side)cue("side");
+        opts.speed=1+(info.tier-1)*.025;
+      }
+      if(!p.res.cancel)afterFx(info?850:280,function(){sfx("win",info?info.tier:1,info&&info.royal)});
+    }else if(!fresh&&paid>k.paid){sfx("chips");cue("free");}
+    var turn=p.toAct===mp.me?[p.h,p.street,seq].join("|"):"";
+    if(turn&&turn!==k.turn){
+      beep(880,.12);try{navigator.vibrate&&navigator.vibrate(150)}catch(e){}
+      cue("turn");
+    }
+    mp.pkSeen={h:p.h,b:p.board.length,last:last,seq:seq,res:!!p.res,turn:turn,paid:paid,
+      paused:c&&c.paused,left:c&&c.left,level:c&&c.i};
+    if(words.length)tableSay(words,opts);
   }
   function mpLiveText(st,order){ var el=$("mpLive"); if(!el||!st) return;
     var n=st.g==="vote"&&st.vote?st.vote.n:st.g==="who"&&st.who?st.who.n:0; el.textContent=n+"/"+order.length+" คน"; }
@@ -2059,11 +2381,12 @@ h2.title{font-family:var(--display);font-weight:800;font-size:38px;line-height:1
     }
     else if(st.g==="poker"&&st.poker){ h+=mpPkHtml(st.poker,nm); }
     var conn=mp.room&&mp.room.connected?mp.room.connected():false;
-    if(h===mp.lastH&&!mp.err&&conn===mp.lastConnected){ mpLiveText(st,order); mpPkSounds(st); return; }   // nothing changed: keep focus and typing
+    if(h===mp.lastH&&!mp.err&&conn===mp.lastConnected){ mpLiveText(st,order); mpTableAudio(st); return; }   // nothing changed: keep focus and typing
     mp.lastConnected=conn;
     mp.lastH=h;
     body.innerHTML=h;
-    mpLiveText(st,order); mpPkSounds(st);
+    if(st&&(st.g!==mp.audioGame||st.g==="poker"&&st.poker&&(!mp.pkSeen||st.poker.h!==mp.pkSeen.h||st.poker.res&&!mp.pkSeen.res)))body.scrollTop=0;
+    mpLiveText(st,order); mpTableAudio(st);
     if(mp.room&&mp.room.isPeer&&!conn) body.insertAdjacentHTML("afterbegin",'<div class="box">การเชื่อมต่อหลุด กำลังเชื่อมต่อใหม่…</div>');
     $("mpDiag").textContent="สถานะ: "+(conn?"เชื่อมต่อแล้ว":"ยังไม่เชื่อมต่อ")+" · เห็นคนในห้อง "+ps.length+" คน · "+(mp.host?"คุณเป็นเจ้าของห้อง":(mp.hostPeer?"เจอเจ้าของห้องแล้ว":"ยังไม่เจอเจ้าของห้อง"))+" · "+(mp.lobby?"ห้องรวม ("+mp.joinErr+")":"ห้องแยก");
     body.querySelectorAll("[data-mpretry]").forEach(function(b){b.onclick=mpRetryData});
@@ -2091,12 +2414,25 @@ h2.title{font-family:var(--display);font-weight:800;font-size:38px;line-height:1
     body.querySelectorAll("[data-mpwhonext]").forEach(function(b){b.onclick=mpWhoNext});
     body.querySelectorAll("[data-mpans]").forEach(function(b){b.onclick=function(){var t=($("mpAns").value||"").trim().slice(0,80); if(!t) return; mp.myAns=t; mpAct("ans:"+t); mpRender(mpPeers());}});
     body.querySelectorAll("[data-mpfast]").forEach(function(b){b.onclick=mpStartFast});
-    body.querySelectorAll("[data-pkstart]").forEach(function(b){b.onclick=function(){mpPkStart(false)}});
-    body.querySelectorAll("[data-pkreset]").forEach(function(b){b.onclick=function(){mpPkStart(true)}});
+    body.querySelectorAll("[data-pkstart]").forEach(function(b){b.onclick=function(){mpPkStart(mp.newTable)}});
+    body.querySelectorAll("[data-pkreset],[data-pkback]").forEach(function(b){b.onclick=function(){mp.newTable=b.hasAttribute("data-pkreset");mpRender(mpPeers())}});
     body.querySelectorAll("[data-pkden]").forEach(function(b){b.onclick=function(){ var d=+b.dataset.pkden, i=pkCfg.denoms.indexOf(d);
       if(i>-1){ if(pkCfg.denoms.length>1) pkCfg.denoms.splice(i,1); } else pkCfg.denoms.push(d); pkCfg.denoms.sort(function(a,b){return a-b}); pkSaveCfg(); mpRender(mpPeers()); }});
     body.querySelectorAll("[data-pkstartamt]").forEach(function(b){b.onclick=function(){ pkCfg.start=+b.dataset.pkstartamt; pkSaveCfg(); mpRender(mpPeers()); }});
     body.querySelectorAll("[data-pksb]").forEach(function(b){b.onclick=function(){ pkCfg.sb=+b.dataset.pksb; pkSaveCfg(); mpRender(mpPeers()); }});
+    body.querySelectorAll("[data-pkmins]").forEach(function(b){b.onclick=function(){
+      var v=+b.dataset.pkmins; mp.customTime=v===-1;
+      pkCfg.minutes=mp.customTime?(pkCfg.minutes||10):v; pkSaveCfg(); mpRender(mpPeers());
+      if(mp.customTime&&$("pkMinutes")){$("pkMinutes").focus();$("pkMinutes").select();}
+    }});
+    if($("pkMinutes")) $("pkMinutes").oninput=function(){
+      var valid=this.value!==""&&this.validity.valid;
+      body.querySelector("[data-pkstart]").disabled=!valid||order.length<2;
+      if(valid){pkCfg.minutes=+this.value; pkSaveCfg();}
+    };
+    body.querySelectorAll("[data-clock]").forEach(function(b){b.onclick=function(){mpHostDo(function(state){
+      pkClockChange(state.poker.clock,b.dataset.clock,Date.now());
+    })}});
     body.querySelectorAll("[data-pkcancel]").forEach(function(b){b.onclick=mpPkCancel});
     body.querySelectorAll("[data-pkrebuy]").forEach(function(b){b.onclick=function(){mpPkRebuy(b.dataset.pkrebuy)}});
     body.querySelectorAll("[data-pksum]").forEach(function(b){b.onclick=function(){mp.pkSum=!mp.pkSum; mpRender(mpPeers());}});
@@ -2111,11 +2447,10 @@ h2.title{font-family:var(--display);font-weight:800;font-size:38px;line-height:1
       L.ms=L.ph==="green"?Math.round(performance.now()-L.t0):-1; L.ph="done"; clearTimeout(mp.fastLocalT); beep(L.ms<0?220:880,.1); mpAct("tap:"+(L.ms<0?"early":L.ms)); mpRender(mpPeers()); });});
     body.querySelectorAll("[data-mpword]").forEach(function(b){b.onclick=function(){mp.showWord=!mp.showWord;mpRender(mpPeers())}});
     body.querySelectorAll("[data-mpspeak]").forEach(function(b){b.onclick=function(){if(mp.st&&mp.st.card) say(mp.st.card.t)}});
-    // notify + read aloud on the phone whose turn it is
+    // The spoken turn cue is handled together with the room audio above.
     if(st&&st.g==="story"&&st.turn===mp.me){
       var tk=st.n+"|"+st.ph;
       if(st.ph==="draw"&&mp.turnSeen!==tk){ mp.turnSeen=tk; beep(880,.15); try{navigator.vibrate&&navigator.vibrate(200)}catch(e){} }
-      if(st.ph==="card"&&st.card&&mp.spoken!==tk){ mp.spoken=tk; autoSay(st.card.t); }
     }
   }
 

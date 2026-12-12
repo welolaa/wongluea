@@ -155,17 +155,97 @@ function wlPhraseGroups(){
     RANKS.forEach(function(r,i){add("kings",wlKingSpeech(i,sb))});
   });
   [1,2,3].forEach(function(lv){STORY[lv].forEach(function(t){add("story",t)})});
+  g.arcade=[]; g.online=[]; g.table=[]; g.cards=[]; g.chips=[]; g.wins=[];
+  BOMB_CATS.forEach(function(c){add("arcade","หมวด "+c)});
+  [false,true].forEach(function(sb){
+    add("arcade",wlS("ตูม! คนที่ถือมือถืออยู่ดื่ม",sb));
+    DARE_WHEEL.forEach(function(d){if(!(sb&&/^ดื่ม/.test(d[0]))) add("arcade",wlS(d[1],sb))});
+    POKER_EVENTS.forEach(function(s){add("table",wlEventSpeech(wlS(s,sb)))});
+    var votes=VOTE.slice();
+    Object.keys(PACKDATA).forEach(function(k){PACKDATA[k].forEach(function(a){if(a[0]==="vote") votes.push(a[1])})});
+    votes.forEach(function(q){add("online",wlS("ใครมีโอกาสมากที่สุด"+q,sb))});
+  });
+  WHO_Q.forEach(function(q){add("online",q)});
+  WL_ARCADE.forEach(function(q){add("arcade",q)});
+  WL_ONLINE.forEach(function(q){add("online",q)});
+  Object.keys(PK_CUES).forEach(function(k){PK_CUES[k].forEach(function(q){add("table",q)})});
+  PK_R.split("").forEach(function(r,i){
+    Object.keys(PK_SUITS_TH).forEach(function(s){add("cards",wlCardName(r+s))});
+    add("wins","คู่"+PK_TH[i]);
+    PK_WINS.forEach(function(phrases,cat){
+      if(cat===9&&i!==12||cat===8&&i===12||(cat===4||cat===8)&&i<3) return;
+      phrases.forEach(function(q){add("wins",q.replace("#",PK_TH[i]))});
+    });
+  });
+  for(var i=0;i<=20;i++) add("chips",wlChipWords(i)[0]);
+  for(var j=1;j<=9;j++) for(var p=10;p<=100000;p*=10) add("chips",wlChipWords(j*p)[0]);
+  ["เอ็ด","ยี่สิบ","ล้าน","ชิป"].forEach(function(w){add("chips",w)});
   return g;
 }
 if(typeof module!=="undefined") module.exports={wlPhraseGroups:wlPhraseGroups};
 
-/* ---- data for the newer games (not voiced yet) ---- */
+/* ---- prompts and speech for table and arcade games ---- */
 var BOMB_CATS=["ยี่ห้อเบียร์","ยี่ห้อรถยนต์","จังหวัดในไทย","ผลไม้","ชื่อเพลงไทย","อาหารอีสาน","สัตว์สี่ขา","ของในเซเว่น","ประเทศในเอเชีย","อาชีพ","สี","กีฬา","แอปในมือถือ","ขนมไทย","เมนูในร้านส้มตำ","การ์ตูนญี่ปุ่น","ยี่ห้อมือถือ","ของในห้องน้ำ","ที่เที่ยวในกรุงเทพ","ร้านฟาสต์ฟู้ด","เครื่องดื่มไม่มีแอลกอฮอล์","คำที่ขึ้นต้นด้วย ก","คำที่ขึ้นต้นด้วย ส","วงดนตรีไทย","ตัวละครในนิทาน","ของที่พกไปทะเล","อวัยวะในร่างกาย","ยี่ห้อเสื้อผ้า","สิ่งที่มีปีก","เกมในมือถือ","ผัก","เมนูก๋วยเตี๋ยว","ของในครัว","ภาษาต่างๆ","ชื่อเพื่อนในวงนี้ ห้ามซ้ำ"];
 var WHO_Q=["นิสัยแย่ที่สุดของตัวเอง","ของที่ซื้อแล้วเสียดายที่สุด","ถ้าได้เงินล้านวันนี้ จะทำอะไรก่อน","เพลงที่แอบฟังแล้วอาย","ความกลัวแปลกๆ ของตัวเอง","ฉายาที่อยากได้","สิ่งแรกที่ทำตอนตื่นนอน","อาหารที่กินได้ทุกวัน","ถ้าเป็นสัตว์ได้ อยากเป็นอะไร","ที่ที่อยากไปที่สุดในชีวิต","ทักษะลับที่ไม่มีใครรู้","สิ่งที่ทำบ่อยตอนอยู่คนเดียว","คำพูดติดปาก","แอปที่เล่นนานที่สุดในแต่ละวัน","ถ้ามีพลังพิเศษได้หนึ่งอย่าง","ความฝันตอนเด็ก","สิ่งที่อยากบอกตัวเองเมื่อห้าปีก่อน","ถ้าต้องเปลี่ยนชื่อเล่น จะเปลี่ยนเป็นอะไร","เรื่องที่ทำให้หัวเราะล่าสุด","สเปกในสามคำ"];
 var DARE_WHEEL=[["ดื่ม 1 อึก","ดื่ม 1 อึก"],["ดื่ม 2 อึก","ดื่ม 2 อึก"],["รอดตัว!","รอดตัวไป ไม่ต้องทำอะไร"],["ร้องเพลง","ร้องท่อนฮุคเพลงที่ทุกคนเลือก"],["เต้น 10 วิ","เต้นให้ทุกคนดู 10 วินาที"],["เล่าความลับ","เล่าความลับเล็กๆ หนึ่งเรื่อง"],["ซิทอัพ 5","ซิทอัพ 5 ครั้ง"],["ชมคนข้างๆ","ชมคนข้างๆ ให้ซึ้งที่สุด"],["เลือกคนดื่ม","เลือกใครก็ได้หนึ่งคนให้ดื่ม"],["ทุกคนดื่ม","ทุกคนในวงดื่มพร้อมกัน"],["เสียงสัตว์","ทำเสียงสัตว์ที่ทุกคนเลือก 5 วินาที"],["แพลงก์ 15 วิ","ทำท่าแพลงก์ 15 วินาที"],["หมุนอีกรอบ","หมุนใหม่อีกรอบ"],["คนซ้ายดื่ม","คนทางซ้ายดื่มแทน"]];
 
 // Texas Hold'em hand evaluator: best 5 of 7. Cards like "As","Td","9h".
 var PK_R="23456789TJQKA";
+var PK_TH=["สอง","สาม","สี่","ห้า","หก","เจ็ด","แปด","เก้า","สิบ","แจ็ค","ควีน","คิง","เอซ"];
+var PK_SUITS_TH={s:"โพดำ",h:"โพแดง",d:"ข้าวหลามตัด",c:"ดอกจิก"};
+function wlCardName(card){return PK_TH[PK_R.indexOf(card[0])]+PK_SUITS_TH[card[1]]}
+function wlEventSpeech(t){return t.replace(/River/g,"ริเวอร์").replace(/blind/g,"บลายด์")}
+var WL_ARCADE=["ผู้โชคดีคือ","หมุนอีกครั้ง","ทายถูกแล้ว ไปต่อเลย","เท่ากัน ส่งต่อให้เพื่อนเลย","ทายผิดแล้ว ส่งต่อให้เพื่อนเลย","ทายว่าสูงหรือต่ำ","หมดเวลาแล้ว มาดูคะแนนกัน"];
+var WL_ONLINE=["เริ่มโหวตกันเลย","ปิดโหวตแล้ว มาดูผลกัน","เสมอกันเลย","ถึงเวลาเฉลยแล้ว","ใครเป็นคนพิมพ์กันนะ","หมดคำตอบแล้ว","เตรียมตัวให้พร้อม","กดเร็วไปนิด","มาดูว่าใครไวที่สุด","ดูคำของตัวเอง แล้วเก็บไว้เป็นความลับ","ได้ผู้โชคดีแล้ว","เริ่มหมุนวงล้อ"];
+var PK_CUES={
+  start:["พร้อมนะคะ แจกไพ่กันเลย","มาแล้ว ไพ่ตาใหม่","สับไพ่แล้ว ลุยกันเลย"],
+  turn:["ถึงตาคุณแล้ว","ตาคุณแล้วนะ"], flop:["เปิดฟล็อปสามใบแรก","มาดูไพ่ฟล็อปกัน"],
+  fourth:["มาลุ้นไพ่เทิร์นกัน","เปิดไพ่เทิร์น"],river:["ใบสุดท้ายแล้ว ริเวอร์","เปิดไพ่ริเวอร์"],
+  check:["เช็ก","เช็ก ผ่านไปก่อน"],call:["ตามแล้ว","ขอตามด้วย"],fold:["หมอบ","หมอบไปอีกหนึ่ง"],
+  raise:["เพิ่มเป็น","เกทับเป็น"],allin:["ออลอิน หมดหน้าตัก","โอ้โห ออลอิน"],
+  show:["เปิดไพ่กันเลย","มาลุ้นกัน ใครจะชนะ"],split:["เสมอกัน แบ่งกองกลาง","กินกันไม่ลง แบ่งชิปกันไป"],
+  side:["มีผู้ชนะกองข้างด้วย"],uncontested:["หมอบกันหมด รับชิปไปเลย","เก็บกองกลางไปคนเดียวเลย"],
+  cancel:["ยกเลิกมือนี้ คืนชิปทุกคน"],warn:["อีกหนึ่งนาที บลายด์จะขึ้นแล้ว"],
+  level:["บลายด์ขึ้นแล้ว จากนี้เป็น"],next:["มือหน้าขึ้นบลายด์"],free:["เติมชิปเรียบร้อย"],
+  pause:["พักเวลาบลายด์"],resume:["เดินเวลาต่อ"],vs:["กับ"]
+};
+// One complete line per hand where possible. Only a second pair needs a suffix.
+var PK_WINS=[
+  ["ชนะด้วยไพ่สูง #","#สูง เอาอยู่"],
+  ["ชนะด้วยคู่#","คู่# ชนะไปเลย"],
+  ["ได้สองคู่ คู่#","สองคู่มาแล้ว คู่#"],
+  ["โอ้โห ชนะด้วยตอง#","นี่ไง ตอง# มาเต็ม"],
+  ["เรียงสวย สเตรทถึง#","มาแล้ว สเตรทถึง#"],
+  ["มาแล้ว ฟลัชสูงสุด#","ดอกเดียวกันทั้งมือ ฟลัช#สูง"],
+  ["สุดจัด ฟูลเฮาส์ ตอง#","เฮกันหน่อย ฟูลเฮาส์ ตอง#"],
+  ["เหลือเชื่อ สี่ใบเหมือนกัน โฟร์การ์ดหน้า#","โอ้โห โฟร์การ์ดหน้า# มาเต็มเลย"],
+  ["จัดไป สเตรทฟลัชถึง#","สุดยอด สเตรทฟลัชถึง#"],
+  ["สุดยอด รอยัลฟลัช ไพ่ใหญ่ที่สุดมาแล้ว","เฮทั้งโต๊ะ รอยัลฟลัช ที่สุดของไพ่"]
+];
+function wlWinLine(sc,variant){
+  var cat=sc[0]===8&&sc[1]===12?9:sc[0];
+  var words=[PK_WINS[cat][variant%2].replace("#",PK_TH[sc[1]])];
+  if(cat===2||cat===6) words.push("คู่"+PK_TH[sc[2]]);
+  return words;
+}
+function wlChipWords(value){
+  var n=Math.max(0,Math.floor(Number(value)||0)), parts=[];
+  var digits=["ศูนย์","หนึ่ง","สอง","สาม","สี่","ห้า","หก","เจ็ด","แปด","เก้า"];
+  if(!Number.isSafeInteger(n))return [];
+  if(n<10) return [digits[n]];
+  if(n>=1000000){parts=wlChipWords(Math.floor(n/1000000)).concat("ล้าน"); n%=1000000;}
+  ["แสน","หมื่น","พัน","ร้อย"].forEach(function(unit,i){
+    var place=Math.pow(10,5-i), d=Math.floor(n/place);
+    if(d) parts.push(digits[d]+unit);
+    n%=place;
+  });
+  if(n>=10&&n<20) parts.push("สิบ"+(n===10?"":n===11?"เอ็ด":digits[n%10]));
+  else {
+    if(n>=20) parts.push((n<30?"ยี่":digits[Math.floor(n/10)])+"สิบ");
+    if(n%10) parts.push(n%10===1&&parts.length?"เอ็ด":digits[n%10]);
+  }
+  return parts;
+}
 function pkScore5(cs){
   var v=cs.map(function(c){return PK_R.indexOf(c[0])}).sort(function(a,b){return b-a}), s=cs.map(function(c){return c[1]});
   var flush=s.every(function(x){return x===s[0]}), uniq=v.filter(function(x,i){return v.indexOf(x)===i}), hi=-1;
@@ -241,6 +321,45 @@ function pkNewHand(prev, order, cfg, deck){
   pkAfter(p, bb);
   return p;
 }
+// Only the host changes the blind clock. The next hand consumes at most one level.
+var PK_LEVELS=[1,2,3,4,6,8,10,15,20,30,40,60,80,100];
+function pkClock(base,min,now){
+  return {base:base,min:min,i:0,end:now+min*60000,left:min*60000,paused:false};
+}
+function pkClockLeft(c,now){
+  if(!c.min||c.i===PK_LEVELS.length-1) return 0;
+  return c.paused?c.left:Math.max(0,c.end-now);
+}
+function pkClockChange(c,cmd,now){
+  c.left=pkClockLeft(c,now);
+  if(cmd==="pause"){c.paused=true; c.end=0;}
+  if(cmd==="resume"){c.paused=false; c.end=now+c.left;}
+  if(cmd==="next"){c.left=0; c.end=0;}
+}
+function pkClockNext(c,now){
+  var next=Object.assign({},c);
+  if(c.min&&c.i<PK_LEVELS.length-1&&pkClockLeft(c,now)===0){
+    next.i++; next.left=c.min*60000; next.end=now+next.left;
+  }
+  return next;
+}
+function pkBlind(c,delta){return c.base*PK_LEVELS[Math.min(PK_LEVELS.length-1,c.i+(delta||0))]}
+// A large side pot can pay more than the main pot. Announce the winning
+// showdown hand, independent of the payout order, and never inspect folded cards.
+function pkResultInfo(p){
+  if(!p.res||!p.res.show) return null;
+  var best=null, winners=[];
+  pkLive(p).forEach(function(id){
+    if(!(p.total[id]>0)) return;
+    var score=pkBest(p.hands[id].concat(p.board)), cmp=best?pkCmp(score,best):1;
+    if(cmp>0){winners=[]; best=score;}
+    if(cmp>=0) winners.push(id);
+  });
+  if(!best) return null;
+  var category=best[0]===8&&best[1]===12?9:best[0];
+  var side=Object.keys(p.res.pay).some(function(id){return p.res.pay[id]>0&&winners.indexOf(id)<0});
+  return {ids:winners,score:best,side:side,tier:[1,1,2,3,3,3,4,4,5,5][category],royal:category===9};
+}
 // Decide who acts next, or whether the betting round is over.
 function pkAfter(p, from){
   var live=pkLive(p);
@@ -267,7 +386,7 @@ function pkAct(p, id, a, to){
       if(to>=maxTo) a="allin";
     }
   } else return false;
-  p.last={p:id,a:a,amt:amt};
+  p.last={p:id,a:a,amt:amt}; p.seq=(p.seq||0)+1;
   pkAfter(p,id);
   return true;
 }
