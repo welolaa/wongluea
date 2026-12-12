@@ -858,7 +858,10 @@ h2.title{font-family:var(--display);font-weight:800;font-size:38px;line-height:1
   try{
     if(window.claude&&window.claude.use) rmP=window.claude.use("room").then(function(r){RM=r;rmState=r?"ok":"no";mpStatus();return r},function(){rmState="no";mpStatus();return null});
     else // stand-alone site: phones connect directly, no accounts
-      rmP=loadJs("https://cdn.jsdelivr.net/npm/peerjs@1.5.4/dist/peerjs.min.js").then(function(){return loadJs("net.js")}).then(function(){RM=window.WLNet;rmState="ok";$("mpClaudeNote").hidden=true;mpStatus();return RM},function(){rmState="no";mpStatus();return null});
+      // own server (Pi) if it answers server.json, otherwise direct phone-to-phone (GitHub Pages)
+      rmP=fetch("server.json",{cache:"no-store"}).then(function(r){if(!r.ok)throw 0;return r.json()}).then(function(){return loadJs("net-ws.js")},function(){
+        return loadJs("https://cdn.jsdelivr.net/npm/peerjs@1.5.4/dist/peerjs.min.js").then(function(){return loadJs("net.js")});
+      }).then(function(){RM=window.WLNet;rmState="ok";$("mpClaudeNote").hidden=true;mpStatus();return RM},function(){rmState="no";mpStatus();return null});
   }catch(e){rmState="no"}
   setInterval(function(){ if(rmState==="wait"&&$("mpJoin").classList.contains("on")) mpStatus(); },1000);
   var mp={room:null,code:"",host:false,me:null,act:0,lastA:"",st:null,seen:{},deck:[],liar:null,showWord:false,spoken:"",turnSeen:"",unsub:null,err:""};
