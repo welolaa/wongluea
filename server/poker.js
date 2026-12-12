@@ -137,6 +137,9 @@ class Table{
   // No remaining decision is possible once at most one live seat has chips
   // and the last outstanding bet has been matched.
   advance(){
+    // The next published snapshot starts a new decision. Later clock, bank
+    // and auto-deal updates change the revision but leave that decision intact.
+    this.decisionRev=this.rev+1;
     const p=this.p;
     if(p.ready==="win")pkSettle(p,this.board);
     if(p.res){
@@ -202,7 +205,9 @@ class Table{
   }
   command(member,d){
     const p=this.p,id=member.id, now=Date.now();
-    if(!this.active||d.rev!==this.rev)return false;
+    if(!this.active)return false;
+    const sameDecision=d.cmd==="move"&&Number.isInteger(d.rev)&&d.rev>=this.decisionRev&&d.rev<this.rev;
+    if(d.rev!==this.rev&&!sameDecision)return false;
     if(d.cmd==="move")return this.move(id,d.action,d.to);
     if(d.cmd==="bank"&&id===p.toAct&&p.seconds&&!p.bank[id]&&this.deadline>now){
       p.bank[id]=true;this.arm(this.deadline-now+15000);return true;

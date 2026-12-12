@@ -65,6 +65,20 @@ test("bank once per hand, timeout checks or folds, disabled clock and reconnect"
   h.connection("p0",true);assert.equal(h.deadline,0);
 });
 
+test("a move may race the clock but may not outlive its betting decision",t=>{
+  const g=table(t),a=g.room.owner,b=g.room.members.get("p1");
+  g.publish();
+  const rev=g.rev;
+  assert.ok(g.command(a,{cmd:"clock",op:"pause",rev}));g.publish();
+  assert.ok(g.command(a,{cmd:"bank",rev:g.rev}));g.publish();
+  assert.ok(g.command(a,{cmd:"move",action:"call",rev}));g.publish();
+  assert.equal(g.command(b,{cmd:"move",action:"raise",to:35,rev}),false);
+  assert.ok(g.command(b,{cmd:"move",action:"raise",to:35,rev:g.rev}));g.publish();
+  assert.equal(g.p.toAct,a.id);
+  assert.equal(g.command(a,{cmd:"move",action:"call",rev}),false);
+  assert.ok(g.command(a,{cmd:"move",action:"call",rev:g.rev}));
+});
+
 test("solo table runs bots until showdown and keeps the same chips when resumed",t=>{
   const g=table(t,{seconds:0,bots:5,style:"mixed"},1);
   assert.deepEqual(new Set(Object.values(g.bots)),new Set(["tight","bold","bluff"]));
