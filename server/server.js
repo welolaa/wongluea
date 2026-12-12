@@ -6,6 +6,7 @@ const http = require("http"), fs = require("fs"), path = require("path");
 const { randomBytes, createHmac, timingSafeEqual } = require("node:crypto");
 const { WebSocketServer } = require("ws");
 const { Table } = require("./poker");
+const { Monitor } = require("./monitor");
 
 const PORT = +process.env.PORT || 8790, HOST = process.env.BIND || "127.0.0.1";
 const SITE = path.resolve(process.env.SITE || path.join(__dirname, ".."));
@@ -58,7 +59,7 @@ function directory() {
     if (!room.owner.ws) continue;
     // Never expose presence, guest names, game data or login material here.
     list.push({code, host:room.owner.pres.nm, count:[...room.members.values()].filter(m=>m.ws).length,
-      locked:!!room.proof, playing:playing(room)});
+      locked:!!room.proof, playing:playing(room),...(room.table?.monitor?{monitor:true}:{})});
   }
   return list;
 }
@@ -89,11 +90,12 @@ function broadcast(room) {
     for(const m of room.members.values())if(m.ws)send(m.ws,{t:"all",pres,table:room.table.view(m.id)});
     return;
   }
-  const msg = JSON.stringify({ t: "all", pres, saved:!!room.table, away:room.table?[...room.table.away]:[] });
+  const msg = JSON.stringify({ t: "all", pres, saved:!!room.table, deskSaved:!!room.desk, away:room.table?[...room.table.away]:[] });
   for (const m of room.members.values()) if (m.ws && m.ws.readyState === 1) m.ws.send(msg);
 }
 function promote(room){
-  const next=[...room.members.values()].find(m=>m.ws&&m.party);
+  const remote=room.table?.monitor&&room.members.get(room.table.remote);
+  const next=remote?.ws?remote:[...room.members.values()].find(m=>m.ws&&m.party);
   if(!next||room.owner.ws)return false;
   room.owner.pres.r="p";delete room.owner.pres.st;
   room.owner=next;next.pres.r="host";
@@ -103,6 +105,32 @@ function promote(room){
 function poker(room,member,d){
   if(!member?.party)return;
   const fail=code=>send(member.ws,{t:"tableError",code});
+  if(d.cmd==="monitor"){
+    if(room.owner!==member||playing(room))return fail("stale");
+    if([...room.members.values()].some(m=>m.ws&&!m.party))return fail("version");
+    let desk;
+    if(d.resume===true){
+      if(!room.desk)return fail("stale");
+      desk=room.desk;desk.reopen();
+    }else{
+      desk=new Monitor(room,()=>broadcast(room));
+      if(!desk.start(d))return fail("setup");
+    }
+    room.parked=room.table;room.table=desk;room.desk=desk;
+    for(const m of room.members.values())delete m.pres.act;
+    room.owner.pres.st={g:"lobby",v:1,order:[...room.members.keys()]};
+    desk.publish();notify();return;
+  }
+  if(room.table?.monitor){
+    const desk=room.table;
+    if(!desk.command(member,d))return fail("stale");
+    if(!desk.active){
+      room.table=room.parked;room.parked=null;
+      room.owner.pres.st={g:"lobby",v:desk.rev+1,order:[...room.members.keys()]};
+      notify();
+    }
+    desk.publish();return;
+  }
   if(d.cmd==="away"&&d.value===false&&room.table&&!room.table.active){
     if(room.table.away.delete(member.id))broadcast(room);
     return;
@@ -147,7 +175,7 @@ function remove(room, member) {
   notify();
 }
 function sound(room,member,index){
-  if(!room.table?.active||!Number.isInteger(index)||index < -1||index>11)return;
+  if(room.table?.monitor||!room.table?.active||!Number.isInteger(index)||index < -1||index>11)return;
   // Stops must always go through, including while a clip is still downloading.
   if(index===-1&&room.speaker!==member.id)return;
   room.speaker=index<0?null:member.id;
@@ -245,7 +273,7 @@ wss.on("connection", ws => {
     }
     if(d.t==="reaction"&&ws.room){
       const room=rooms.get(ws.room),member=room?.members.get(ws.id),now=Date.now();
-      if(!room?.table?.active||member?.ws!==ws||!Number.isInteger(d.index)||d.index<0||d.index>10)return;
+      if(room?.table?.monitor||!room?.table?.active||member?.ws!==ws||!Number.isInteger(d.index)||d.index<0||d.index>10)return;
       const target=d.target;
       if(target!=null&&(!room.table.p.seat.includes(target)||target===member.id))return;
       if(now<member.reactAt)return;

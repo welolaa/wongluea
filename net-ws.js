@@ -128,7 +128,7 @@
           else if(d.t==="reaction"){if(onReaction)onReaction(d);}
           else if (d.t === "all" && d.pres){
             var was=api.table;
-            pres=d.pres;api.table=d.table||null;api.saved=!!d.saved;
+            pres=d.pres;api.table=d.table||null;api.saved=!!d.saved;api.deskSaved=!!d.deskSaved;
             api.resting=!!(d.away&&d.away.includes(me));
             if((was||api.table)&&pres[me]){
               mine=clone(pres[me]);isHost=mine.r==="host";
