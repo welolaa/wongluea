@@ -374,24 +374,41 @@ h2.title{font-family:var(--display);font-weight:800;font-size:38px;line-height:1
   #mpJoin button:disabled{opacity:.55;cursor:default}
   #mpJoin :focus-visible{outline-offset:-2px}
   #mpJoin .pill{min-height:44px}
-  #mpStatus{color:var(--dare);font-size:13px;text-align:right}
+  #mpStatus{color:var(--muted);font-size:14px;text-align:right}
+  #mpStatus.live{color:var(--dare)}
+  #mpStatus.live::before{content:"";display:inline-block;width:8px;height:8px;margin-right:7px;border-radius:50%;background:currentColor;box-shadow:0 0 0 4px #2ec4b61a}
+  #mpProfile{display:flex;align-items:center;gap:12px}
+  #mpProfile b{font:700 21px var(--display);overflow-wrap:anywhere;flex:1}
+  .mpAvatar{display:grid;place-items:center;flex:none;width:44px;height:44px;border-radius:50%;background:#3a2a46;color:var(--story);font:700 21px var(--display)}
+  #mpIdentity{display:grid;gap:6px}
+  #mpSaveName,#mpRenameSave{color:var(--ink);background:var(--dare);padding:10px 14px}
+  #mpRename{display:grid;gap:6px}
+  #mpRenameError{color:var(--never)}
+  #mpPlayers button.me{cursor:pointer;min-height:40px;flex-wrap:wrap;overflow-wrap:anywhere}
+  #mpPlayers .editname{color:var(--story)}
+  #mpPlayers .turn .editname{color:inherit}
   #mpJoinError{color:var(--never);font-size:16px;margin:0}
   .mpstack{display:grid;gap:10px}
-  #mpCreate{background:var(--story);font-size:19px}
-  #mpLockRow{display:flex;align-items:center;justify-content:space-between;gap:10px}
+  #mpCreateArea{border-top:1px solid var(--line);padding-top:14px}
+  #mpCreate{background:var(--story);font-size:18px;flex:1;padding:12px 8px}
+  #mpLockRow{display:flex;align-items:center;padding:0 6px}
   #mpLockRow label{display:flex;align-items:center;gap:7px;white-space:nowrap;cursor:pointer;min-height:44px}
   #mpLock{width:21px;height:21px;accent-color:var(--story)}
   #mpDirectory{border-top:1px solid var(--line);padding-top:12px}
   #mpDirectory h3{font:700 21px var(--display);margin:0}
   #mpRooms{display:grid;gap:8px}
   #mpRooms .hint{padding:12px 0}
-  .roompick{display:flex;align-items:center;justify-content:space-between;gap:8px;background:var(--panel);border:2px solid var(--line);border-radius:16px;padding:12px 14px;text-align:left;cursor:pointer}
+  .roompick{display:flex;align-items:center;gap:12px;background:var(--panel);border:2px solid var(--line);border-radius:16px;padding:12px;text-align:left;cursor:pointer}
+  .roompick .mpAvatar{background:#203a34;color:var(--dare)}
+  .roompick.pin .mpAvatar{background:#45351e;color:var(--never)}
+  .roompick .roominfo{flex:1;min-width:0}
   .roompick:active,.roompick:hover{border-color:var(--story)}
   .roompick b{display:block;overflow-wrap:anywhere;font:700 20px var(--display)}
   .roompick small{color:var(--muted);font-size:14px}
   .roompick .mpcode{font-size:14px;letter-spacing:.07em}
   .roompick .enter{flex:none;font-weight:700;color:var(--dare)}
   .roompick .locked{color:var(--never)}
+  @media(max-width:370px){.roompick{gap:8px;padding:10px}.roompick .mpAvatar{display:none}.roompick .enter{font-size:15px}}
   #mpCodeRow{border-top:1px solid var(--line);padding-top:12px}
   #mpOnlineLink{color:var(--story)}
   .mpbody{flex:1;min-height:0;display:flex;flex-direction:column;gap:10px;overflow-y:auto}
@@ -453,22 +470,26 @@ h2.title{font-family:var(--display);font-weight:800;font-size:38px;line-height:1
   <section id="mpJoin" class="screen scroll" aria-label="เล่นออนไลน์">
     <div class="bar"><button type="button" class="pill" id="mpBackMode">&larr; เปลี่ยนโหมด</button><span id="mpStatus" aria-live="polite"></span></div>
     <h2 class="title" id="mpJoinTitle">ห้องออนไลน์</h2>
-    <div class="field">
-      <label for="mpName">ชื่อเล่นของคุณ</label>
-      <div class="addrow"><input id="mpName" type="text" maxlength="14" placeholder="ใส่ชื่อเล่นเพื่อเข้าเล่น" autocomplete="nickname" enterkeyhint="done"><button class="pill" id="mpChangeName" type="button" hidden>เปลี่ยนชื่อ</button></div>
+    <div id="mpProfile" hidden>
+      <span class="mpAvatar" aria-hidden="true" id="mpInitial"></span>
+      <b id="mpNickname"></b>
+      <button class="pill" id="mpChangeName" type="button">เปลี่ยนชื่อ</button>
+    </div>
+    <div id="mpIdentity">
+      <label for="mpName">ชื่อเล่นของคุณ <span class="hint">· จำไว้ในเครื่องนี้</span></label>
+      <div class="addrow"><input id="mpName" type="text" maxlength="14" placeholder="ใส่ชื่อเล่นเพื่อเข้าเล่น" autocomplete="nickname" enterkeyhint="done"><button class="btn" id="mpSaveName" type="button" hidden>ใช้ชื่อนี้</button></div>
     </div>
     <p id="mpJoinError" role="alert" hidden></p>
-    <div id="mpCreateArea" class="mpstack">
-      <div id="mpLockRow" hidden>
-        <p class="hint">ทุกคนเห็นชื่อโฮสต์ ห้องเปิดเข้าได้ทันที</p>
-        <label><input type="checkbox" id="mpLock">ล็อกห้อง</label>
-      </div>
-      <div class="addrow" id="mpNewPinRow" hidden><input type="password" inputmode="numeric" maxlength="8" autocomplete="new-password" id="mpNewPin" placeholder="ตั้งรหัสผ่าน 4–8 หลัก" aria-label="ตั้งรหัสผ่านห้อง"></div>
-      <button class="btn" id="mpCreate" type="button">สร้างห้องใหม่</button>
-    </div>
     <div id="mpDirectory" class="mpstack" hidden>
       <div class="bar"><h3 id="mpRoomCount">ห้องที่เปิดอยู่</h3><button class="pill" type="button" id="mpRefresh">รีเฟรช</button></div>
-      <div id="mpRooms"></div>
+      <div id="mpRooms" aria-live="polite"></div>
+    </div>
+    <div id="mpCreateArea" class="mpstack">
+      <div class="addrow" id="mpNewPinRow" hidden><input type="password" inputmode="numeric" maxlength="8" autocomplete="new-password" id="mpNewPin" placeholder="ตั้งรหัสผ่าน 4–8 หลัก" aria-label="ตั้งรหัสผ่านห้อง"></div>
+      <div class="addrow">
+        <button class="btn" id="mpCreate" type="button">+ สร้างห้องใหม่</button>
+        <div id="mpLockRow" hidden><label><input type="checkbox" id="mpLock">ล็อกห้อง</label></div>
+      </div>
     </div>
     <div id="mpPinRow" class="mpstack" hidden>
       <label for="mpPin">ห้องนี้ล็อกอยู่ ใส่รหัสผ่านจากเจ้าของห้อง</label>
@@ -488,6 +509,10 @@ h2.title{font-family:var(--display);font-weight:800;font-size:38px;line-height:1
       <div class="mphead">ห้อง <span class="mpcode" id="mpCodeTxt"></span></div>
     </div>
     <div class="chips" id="mpPlayers" style="margin-top:0"></div>
+    <div id="mpRename" hidden>
+      <div class="addrow"><input id="mpRenameInput" type="text" maxlength="14" aria-label="ชื่อเล่นใหม่" autocomplete="nickname" enterkeyhint="done"><button id="mpRenameSave" class="btn" type="button">บันทึก</button><button type="button" class="pill" id="mpRenameCancel">ยกเลิก</button></div>
+      <p class="hint" id="mpRenameError" role="alert"></p>
+    </div>
     <div class="mpbody" id="mpBody" aria-live="polite"></div>
     <p class="hint" id="mpDiag" style="font-size:12px"></p>
   </section>
@@ -1330,19 +1355,25 @@ h2.title{font-family:var(--display);font-weight:800;font-size:38px;line-height:1
       rmP=(location.hostname==="wongluea.rikaworks.com"?Promise.resolve({directory:true}):
         fetch("server.json",{cache:"no-store"}).then(function(r){if(!r.ok)throw 0;return r.json()})).then(function(info){
         rmDirectory=info.directory===true;
-        return loadJs("net-ws.js?v=b2f894c5ffd1");
+        return loadJs("net-ws.js?v=fb7880eade16");
       },function(){
         return loadJs("https://cdn.jsdelivr.net/npm/peerjs@1.5.4/dist/peerjs.min.js").then(function(){return loadJs("net.js")});
       }).then(function(){
-        RM=window.WLNet; rmDirectory=rmDirectory&&!!RM&&typeof RM.rooms==="function";
+        RM=window.WLNet; rmDirectory=rmDirectory&&!!RM&&typeof RM.watch==="function";
         rmState="ok"; mpStatus(); mpRefresh(); return RM;
       },function(){rmState="no";mpStatus();return null});
   }catch(e){rmState="no"}
   var mp={room:null,code:"",host:false,me:null,act:0,lastA:"",st:null,seen:{},deck:[],liar:null,showWord:false,spoken:"",turnSeen:"",unsub:null,err:""};
-  var mpRooms=[], mpListBusy=false, mpListKey="";
+  var mpRooms=[], mpListKey="", mpWatch=null, mpRetry=null, mpNick="", mpEditing=false;
+  var mpTaken="ชื่อนี้มีคนใช้ออนไลน์อยู่ ลองใช้ชื่ออื่น";
   function mpStatus(){
     var pc=mp.pending||"", busy=!!mp.busy;
-    $("mpStatus").textContent=busy?"กำลังเข้าห้อง…":rmState==="wait"?"กำลังเชื่อมต่อ…":rmState==="no"?"เชื่อมต่อไม่ได้":rmClaude?"Claude":"ใช้แค่ชื่อเล่น";
+    var live=!!mpListKey&&rmDirectory&&!busy;
+    $("mpStatus").classList.toggle("live",live);
+    $("mpStatus").textContent=busy?"กำลังเข้าห้อง…":rmState==="no"?"เชื่อมต่อไม่ได้":live?"ออนไลน์":rmDirectory||rmState==="wait"?"กำลังเชื่อมต่อ…":rmClaude?"Claude":"ใช้แค่ชื่อเล่น";
+    $("mpSaveName").hidden=!rmDirectory;
+    $("mpIdentity").hidden=!!mpNick&&!mpEditing;
+    $("mpProfile").hidden=!$("mpIdentity").hidden;
     var err=mp.err||(rmState==="no"?"เชื่อมต่อระบบห้องไม่ได้ ลองโหลดหน้าใหม่":"");
     $("mpJoinError").textContent=err; $("mpJoinError").hidden=!err;
     $("mpClaudeNote").hidden=!rmClaude;
@@ -1358,39 +1389,66 @@ h2.title{font-family:var(--display);font-weight:800;font-size:38px;line-height:1
     $("mpJoin").querySelectorAll("button,input").forEach(function(b){ b.disabled=busy; });
     $("mpCreate").disabled=$("mpJoinBtn").disabled=busy||rmState==="no";
   }
+  function mpInitial(name){ return Array.from(name)[0]||""; }
+  function mpNamed(d){
+    if(!d.name){
+      mpNick=""; mpEditing=true;
+      return mpInvalid(d.code==="name_taken"?mpTaken:"ใส่ชื่อเล่นก่อนเข้าเล่น","mpName");
+    }
+    mpNick=d.name;
+    save("wongluea-myname",mpNick);
+    $("mpInitial").textContent=mpInitial(mpNick);
+    $("mpNickname").textContent=mpNick;
+    if(!mpEditing) $("mpName").value=mpNick;
+    mpStatus();
+  }
+  function mpList(list){
+    if(!list){
+      mpStopWatch();
+      mpRooms=[]; mpListKey="";
+      $("mpRoomCount").textContent="ห้องที่เปิดอยู่";
+      $("mpRooms").innerHTML='<p class="hint">ขาดการเชื่อมต่อ กำลังค้นหาห้องอีกครั้ง…</p>';
+      mpStatus(); mpRetry=setTimeout(mpRefresh,2000);
+      return;
+    }
+    if(mp.pending&&list.some(function(r){return r.code===mp.pending&&r.locked})) $("mpPinRow").hidden=false;
+    var key=JSON.stringify(list);
+    if(key===mpListKey) return;
+    mpRooms=list; mpListKey=key;
+    $("mpRoomCount").textContent="ห้องที่เปิดอยู่ ("+list.length+")";
+    $("mpRooms").innerHTML=list.map(function(r){
+      return '<button type="button" class="roompick'+(r.locked?' pin':'')+'" data-room="'+esc(r.code)+'">'+
+        '<span class="mpAvatar" aria-hidden="true">'+esc(mpInitial(r.host))+'</span><span class="roominfo"><b>'+esc(r.host)+'</b>'+
+        '<small><span class="mpcode">'+esc(r.code)+'</span> · '+esc(r.count)+' คน · '+(r.playing?'กำลังเล่น':'รอเพื่อน')+'</small></span>'+
+        '<span class="enter'+(r.locked?' locked':'')+'">'+(r.locked?'🔒 ใส่รหัส':'เข้าห้อง →')+'</span></button>';
+    }).join("")||'<p class="hint">ยังไม่มีห้อง เปิดห้องชวนเพื่อนได้เลย</p>';
+    mpStatus();
+  }
+  function mpStopWatch(){
+    clearTimeout(mpRetry);
+    if(mpWatch) mpWatch.close();
+    mpWatch=null;
+  }
   function mpRefresh(){
-    if(!RM||!rmDirectory||mpListBusy||mp.busy||mp.room||!$("mpJoin").classList.contains("on")) return;
-    mpListBusy=true; $("mpRefresh").disabled=true;
-    RM.rooms().then(function(list){
-      mpRooms=list;
-      if(mp.pending&&list.some(function(r){return r.code===mp.pending&&r.locked})) $("mpPinRow").hidden=false;
-      var key=JSON.stringify(list);
-      if(key===mpListKey) return;
-      mpListKey=key;
-      $("mpRoomCount").textContent="ห้องที่เปิดอยู่ ("+list.length+")";
-      $("mpRooms").innerHTML=list.map(function(r){
-        return '<button type="button" class="roompick" data-room="'+esc(r.code)+'"><span><b>'+esc(r.host)+'</b>'+
-          '<small><span class="mpcode">'+esc(r.code)+'</span> · '+esc(r.count)+' คน · '+(r.playing?'กำลังเล่น':'รอเพื่อน')+'</small></span>'+
-          '<span class="enter'+(r.locked?' locked':'')+'">'+(r.locked?'🔒 ใส่รหัส':'เข้าห้อง →')+'</span></button>';
-      }).join("")||'<p class="hint">ยังไม่มีห้อง เปิดห้องชวนเพื่อนได้เลย</p>';
-    },function(){
-      mpListKey=""; mpRooms=[]; $("mpRoomCount").textContent="ห้องที่เปิดอยู่";
-      $("mpRooms").innerHTML='<p class="hint">โหลดรายการไม่ได้ กดรีเฟรชหรือใส่เลขห้องด้านล่าง</p>';
-    }).finally(function(){mpListBusy=false; $("mpRefresh").disabled=!!mp.busy;});
+    if(!RM||!rmDirectory||mp.busy||mp.room||!$("mpJoin").classList.contains("on")) return;
+    clearTimeout(mpRetry);
+    if(mpWatch){mpWatch.refresh();return;}
+    mpWatch=RM.watch(mpNick||(mpEditing?"":load("wongluea-myname","")),mpList,mpNamed);
   }
   $("mpRefresh").onclick=mpRefresh;
-  setInterval(function(){if(!document.hidden&&!mp.pending) mpRefresh()},5000);
+  window.addEventListener("pagehide",mpStopWatch);
+  window.addEventListener("pageshow",mpRefresh);
   document.addEventListener("visibilitychange",function(){if(!document.hidden) mpRefresh()});
   function mpClearPins(){
     $("mpLock").checked=false; $("mpNewPin").value=$("mpPin").value=""; $("mpPinRow").hidden=true;
-    $("mpCreate").textContent="สร้างห้องใหม่";
+    $("mpCreate").textContent="+ สร้างห้องใหม่";
   }
   SHOW.mpJoin=function(){
     $("mpName").value=load("wongluea-myname","")||names[0]||"";
-    $("mpChangeName").hidden=!$("mpName").value;
+    mpNick=""; mpEditing=false;
     mp.err=""; mp.busy=false; mpClearPins();
     $("mpCodeIn").value=mp.pending||""; $("mpJoin").scrollTop=0;
-    mpRooms=[]; mpListKey=""; $("mpRooms").innerHTML='<p class="hint">กำลังค้นหาห้อง…</p>';
+    mpRooms=[]; mpListKey=""; $("mpRoomCount").textContent="ห้องที่เปิดอยู่"; $("mpRooms").innerHTML='<p class="hint">กำลังค้นหาห้อง…</p>';
     mpStatus(); mpRefresh();
   };
   function mpInvalid(message,field){
@@ -1398,10 +1456,16 @@ h2.title{font-family:var(--display);font-weight:800;font-size:38px;line-height:1
     if(field){$(field).focus(); $(field).select();}
   }
   $("mpChangeName").onclick=function(){
-    save("wongluea-myname",""); $("mpName").value=""; this.hidden=true; mp.err=""; mpStatus(); $("mpName").focus();
+    mpEditing=true; mp.err=""; mpStatus(); $("mpName").focus(); $("mpName").select();
+  };
+  $("mpName").oninput=function(){mpEditing=true;};
+  $("mpSaveName").onclick=function(){
+    var n=mpName(); if(!n) return;
+    if(!mpWatch||!mpWatch.rename(n)) return mpInvalid("กำลังเชื่อมต่อ ลองอีกครั้ง","mpName");
+    mpNick=""; mpEditing=false; mp.err=""; mpStatus();
   };
   $("mpLock").onchange=function(){
-    $("mpNewPin").value=""; $("mpCreate").textContent=this.checked?"สร้างห้องล็อก":"สร้างห้องใหม่";
+    $("mpNewPin").value=""; $("mpCreate").textContent=this.checked?"สร้างห้องล็อก":"+ สร้างห้องใหม่";
     mp.err=""; mpStatus(); if(this.checked) $("mpNewPin").focus();
   };
   function mpName(){
@@ -1442,7 +1506,7 @@ h2.title{font-family:var(--display);font-weight:800;font-size:38px;line-height:1
     $(id).addEventListener("keydown",function(e){
       if(e.key!=="Enter"||e.isComposing) return;
       e.preventDefault();
-      if(id==="mpName"&&!mp.pending){this.blur();return;}
+      if(id==="mpName"&&!mp.pending){if(rmDirectory) $("mpSaveName").click(); else this.blur(); return;}
       $(id==="mpNewPin"?"mpCreate":"mpJoinBtn").click();
     });
   });
@@ -1450,27 +1514,31 @@ h2.title{font-family:var(--display);font-weight:800;font-size:38px;line-height:1
   function mpEnter(code,host,name,pin,tries){
     if(mp.busy||mp.room) return;
     if(!RM){ if(rmState==="wait"&&rmP){ mp.busy=true; mpStatus(); rmP.then(function(r){ mp.busy=false; mpStatus(); if(r) mpEnter(code,host,name,pin,tries); }); } return; }
-    mp.lastH=""; mp.votes={}; mp.answers={}; mp.taps={};
+    mp.lastH=""; mp.votes={}; mp.answers={}; mp.taps={}; mp.playerNames={};
     mp.code=code; mp.host=host; mp.name=name; mp.act=0; mp.lastA=""; mp.seen={}; mp.deck=[]; mp.showWord=false; mp.spoken=""; mp.turnSeen=""; mp.err="";
     mp.st=host?{v:1,g:"lobby",order:[],lv:0,turn:null,ph:"draw",card:null,last:null,sb:sober,n:0,spy:null}:null;
     mp.busy=true; mpStatus();
     mp.joinErr=""; mp.t0=Date.now();
     var opts={host:host,name:name};
-    if(rmDirectory){opts.pin=pin; opts.listed=true;}
+    if(rmDirectory){
+      opts.pin=pin; opts.listed=true; opts.watch=mpWatch; mpWatch=null; clearTimeout(mpRetry);
+      opts.onName=mpRoomNamed;
+    }
     RM.join("wl-"+code,opts).then(function(r){mp.lobby=false;return r},function(e){
       mp.busy=false;
       var c=(e&&e.code)||"error";
       if(!RM.isPeer){ mp.lobby=true; mp.joinErr=c; return RM; }
       if(c==="room_taken"&&host&&(tries||0)<5){mpEnter(mpNewCode(),true,name,pin,(tries||0)+1);return null;}
+      if(c==="name_taken"){mpNick=""; mpEditing=true;}
+      mpRefresh();
       if(c==="pin_required"||c==="wrong_pin"||c==="pin_wait") mpSelectRoom(code,true);
       if(c==="pin_required"){ $("mpPin").focus(); return null; }
-      var message={name_taken:"มีคนใช้ชื่อนี้ในห้องแล้ว ลองเปลี่ยนชื่อเล่น",no_room:"ไม่พบห้องนี้ อาจปิดไปแล้ว ลองเลือกห้องอื่น",timeout:"เชื่อมต่อไม่ทัน ลองใหม่อีกครั้ง",wrong_pin:"รหัสผ่านไม่ถูกต้อง ลองอีกครั้ง",pin_wait:"ใส่รหัสผิดหลายครั้ง รอ 30 วินาทีแล้วลองใหม่",invalid_pin:"รหัสผ่านต้องเป็นตัวเลข 4–8 หลัก",version:"ระบบห้องเพิ่งอัปเดต กรุณาโหลดหน้าใหม่"}[c];
+      var message={name_taken:rmDirectory?mpTaken:"มีคนใช้ชื่อนี้ในห้องแล้ว ลองเปลี่ยนชื่อเล่น",no_room:"ไม่พบห้องนี้ อาจปิดไปแล้ว ลองเลือกห้องอื่น",timeout:"เชื่อมต่อไม่ทัน ลองใหม่อีกครั้ง",wrong_pin:"รหัสผ่านไม่ถูกต้อง ลองอีกครั้ง",pin_wait:"ใส่รหัสผิดหลายครั้ง รอ 30 วินาทีแล้วลองใหม่",invalid_pin:"รหัสผ่านต้องเป็นตัวเลข 4–8 หลัก",version:"ระบบห้องเพิ่งอัปเดต กรุณาโหลดหน้าใหม่"}[c];
       mpInvalid(message||"เชื่อมต่อไม่ได้ ลองใหม่อีกครั้ง",c==="name_taken"?"mpName":c==="wrong_pin"?"mpPin":null);
-      if(c==="no_room") mpRefresh();
       return null;
     }).then(function(r){
       if(!r) return;
-      mp.busy=false; mpClearPins(); save("wongluea-myname",name);
+      mp.busy=false; mpClearPins(); mp.name=rmDirectory?r.nickname():name; save("wongluea-myname",mp.name);
       mp.room=r;
       mp.unsub=r.onPeers(mpTick,function(e){
         if(mp.room!==r) return;
@@ -1498,6 +1566,19 @@ h2.title{font-family:var(--display);font-weight:800;font-size:38px;line-height:1
   }
   function mpHostSync(ps){
     var st=mp.st, changed=false, ids=ps.map(function(p){return p.peer});
+    // The wheel stores labels. Keep a renamed player in the same draw.
+    var renamed=new Map();
+    ps.forEach(function(p){
+      var old=mp.playerNames[p.peer], name=p.presence.nm;
+      if(old&&old!==name) renamed.set(old,name);
+      mp.playerNames[p.peer]=name;
+    });
+    if(st.g==="wheel"&&st.wheel&&renamed.size){
+      ["drawn","pool"].forEach(function(k){
+        st.wheel[k]=st.wheel[k].map(function(n){return renamed.get(n)||n;});
+      });
+      changed=true;
+    }
     ps.forEach(function(p){
       if(p.sameTab) return; var a=p.presence.act; if(!a||typeof a.n!=="number") return;
       if(mp.seen[p.peer]===undefined){ mp.seen[p.peer]=a.n; return; }   // don't replay what was sent before we saw them
@@ -1721,12 +1802,37 @@ h2.title{font-family:var(--display);font-weight:800;font-size:38px;line-height:1
   }
   function mpLobby(){ mpHostDo(function(st){ clearTimeout(mp.wheelTimer); delete st.wheel; st.g="lobby"; st.card=null; }); }
   function mpExitRoom(){
+    $("mpRename").hidden=true;
     clearTimeout(mp.wheelTimer);
     clearTimeout(mp.fastT); clearTimeout(mp.fastLocalT);
     if(mp.room){ try{mp.unsub&&mp.unsub()}catch(e){} mp.room.presence({c:null,st:null,act:null,r:null,nm:null}).catch(function(){}); if(!mp.lobby) mp.room.leave().catch(function(){}); }
     mp.room=null; mp.st=null; mp.pending=""; show("mpJoin");
   }
   $("mpLeave").onclick=mpExitRoom;
+  $("mpPlayers").onclick=function(e){
+    if(!e.target.closest("button.me")||!mp.room) return;
+    $("mpRename").hidden=false; $("mpRenameError").textContent="";
+    $("mpRenameInput").value=mp.name; $("mpRenameInput").focus(); $("mpRenameInput").select();
+  };
+  $("mpRenameCancel").onclick=function(){ $("mpRename").hidden=true; };
+  $("mpRenameSave").onclick=function(){
+    var n=$("mpRenameInput").value.trim();
+    if(!n) return mpRoomNamed({code:"invalid"});
+    if(!mp.room||!mp.room.rename(n)) $("mpRenameError").textContent="กำลังเชื่อมต่อ ลองอีกครั้ง";
+  };
+  $("mpRenameInput").onkeydown=function(e){
+    if(e.key==="Enter"&&!e.isComposing) $("mpRenameSave").click();
+    if(e.key==="Escape") $("mpRenameCancel").click();
+  };
+  function mpRoomNamed(d){
+    if(!mp.room) return;
+    if(!d.name){
+      $("mpRenameError").textContent=d.code==="name_taken"?mpTaken:"ใส่ชื่อเล่นก่อนเข้าเล่น";
+      $("mpRenameInput").focus(); $("mpRenameInput").select(); return;
+    }
+    mp.name=d.name; save("wongluea-myname",mp.name);
+    $("mpRename").hidden=true;
+  }
 
   // An older cached data.js may still have the card evaluator but no chip helpers.
   function mpPokerReady(){
@@ -1859,7 +1965,8 @@ h2.title{font-family:var(--display);font-weight:800;font-size:38px;line-height:1
     var order=st?st.order.filter(function(id){return names_[id]}):ps.map(function(p){return p.peer});
     $("mpPlayers").innerHTML=order.map(function(id){
       var p=ps.filter(function(x){return x.peer===id})[0], cls="chip"+(id===mp.me?" me":"")+(st&&((st.g==="story"&&st.turn===id)||(st.g==="poker"&&st.poker&&st.poker.toAct===id))?" turn":"")+(st&&st.g==="poker"&&st.poker&&st.poker.folded.indexOf(id)>-1&&!st.poker.res?" out":"");
-      return '<span class="'+cls+'" style="padding:4px 14px">'+esc(nm(id))+(id===mp.me?'<small>คุณ</small>':'')+(p&&p.presence.r==="host"?'<small>เจ้าของห้อง</small>':'')+'</span>';
+      var edit=id===mp.me&&rmDirectory;
+      return (edit?'<button type="button"':'<span')+' class="'+cls+'" style="padding:4px 14px">'+esc(nm(id))+(id===mp.me?'<small>คุณ</small>':'')+(p&&p.presence.r==="host"?'<small>เจ้าของห้อง</small>':'')+(edit?'<small class="editname">เปลี่ยนชื่อ</small></button>':'</span>');
     }).join("");
     var h="";
     if(mp.err) h+='<div class="box">'+esc(mp.err)+'</div>';
@@ -2026,7 +2133,7 @@ h2.title{font-family:var(--display);font-weight:800;font-size:38px;line-height:1
       try{history.replaceState(null,"",location.pathname)}catch(e){}
       mpStatus(); mpRefresh(); return;
     }
-    mpClearPins(); show("mode");
+    mpStopWatch(); mpClearPins(); show("mode");
   };
   renderChips(); renderTts(); renderSober(); loadVoice(["base"]);
   (function(){

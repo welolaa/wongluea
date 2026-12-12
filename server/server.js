@@ -32,18 +32,53 @@ const server = http.createServer((req, res) => {
 const rooms = new Map();
 const pinKey = randomBytes(32);
 const proof = (code, pin) => createHmac("sha256", pinKey).update(code + ":" + pin).digest();
-const norm = s => s.trim().normalize("NFC").toLowerCase();
+const nickname = s => typeof s === "string" ? s.replace(/[\u0000-\u001f\u007f\u200b-\u200f\u202a-\u202e\u2060-\u206f\ufeff]/g,"").trim().replace(/\s+/g," ").normalize("NFC").slice(0,14).trim() : "";
+function taken(ws, name) {
+  const key = name.toLowerCase();
+  for (const other of wss.clients) {
+    if (other !== ws && other.readyState === 1 && other.nick && other.nick.toLowerCase() === key) return true;
+  }
+  // A disconnected seat keeps its name until the reconnect grace period ends.
+  for (const room of rooms.values()) for (const m of room.members.values()) {
+    if (m.ws !== ws && m.pres.nm.toLowerCase() === key) return true;
+  }
+  return false;
+}
+function playing(room) {
+  const state = room.owner.pres.st;
+  return !!(state && state.g && state.g !== "lobby");
+}
 function send(ws, m) { if (ws && ws.readyState === 1) ws.send(JSON.stringify(m)); }
 function directory() {
   const list = [];
   for (const [code, room] of rooms) {
-    if (!room.listed || !room.owner.ws) continue;
+    // Older hosts do not send a directory flag. Every connected room is visible.
+    if (!room.owner.ws) continue;
     // Never expose presence, guest names, game data or login material here.
-    const state = room.owner.pres.st;
     list.push({code, host:room.owner.pres.nm, count:[...room.members.values()].filter(m=>m.ws).length,
-      locked:!!room.proof, playing:!!(state && state.g && state.g !== "lobby")});
+      locked:!!room.proof, playing:playing(room)});
   }
   return list;
+}
+function notify() {
+  let message;
+  for (const ws of wss.clients) if (ws.watching && ws.readyState === 1) {
+    if (!message) message = JSON.stringify({t:"rooms",rooms:directory()});
+    ws.send(message);
+  }
+}
+function rename(ws, input) {
+  const name = nickname(input);
+  if (!name || taken(ws,name)) return send(ws, {t:"named",code:name ? "name_taken" : "invalid"});
+  const room = rooms.get(ws.room), member = room && room.members.get(ws.id);
+  if (member && member.ws === ws) member.pres.nm = name;
+  else if (ws.watching) ws.nick = name;
+  else return;
+  send(ws, {t:"named",name});
+  if (member) {
+    broadcast(room);
+    if (member === room.owner) notify();
+  }
 }
 function broadcast(room) {
   const pres = {};
@@ -65,8 +100,10 @@ function remove(room, member) {
     room.members.delete(member.id);
     broadcast(room);
   }
+  notify();
 }
 function leave(ws, explicit) {
+  ws.watching = false; ws.nick = null;
   const code = ws.room; if (!code) return; ws.room = null;
   const room = rooms.get(code), member = room && room.members.get(ws.id);
   if (!member || member.ws !== ws) return;
@@ -74,15 +111,16 @@ function leave(ws, explicit) {
   if (explicit || !member.resume) return remove(room, member);
   // A brief network drop should not change a player's seat or make the host role available.
   member.expire = setTimeout(() => remove(room, member), 15000);
+  notify();
 }
 function join(ws, d) {
   const code = d.code, host = d.host === true;
-  const name = typeof d.name === "string" ? d.name.trim().slice(0,14) : "";
+  const name = nickname(d.name);
   const fail = code => send(ws, {t:"err", code});
   if (typeof code !== "string" || !/^\d{4}$/.test(code) || !name) return fail("invalid");
   let room = rooms.get(code), member;
   if (d.resume) {
-    member = room && [...room.members.values()].find(m => m.resume === d.resume && m.pres.nm === name && (room.owner===m) === host);
+    member = room && [...room.members.values()].find(m => m.resume === d.resume && (room.owner===m) === host);
     if (!member) return fail("room_closed");
     clearTimeout(member.expire);
     if (member.ws) { member.ws.room = null; member.ws.close(); }
@@ -91,8 +129,6 @@ function join(ws, d) {
     if (typeof pin !== "string" || (pin && !/^\d{4,8}$/.test(pin))) return fail("invalid_pin");
     if (host) {
       if (room) return fail("room_taken");
-      room = {code, members:new Map(), listed:d.listed === true, proof:pin ? proof(code,pin) : null, misses:0, until:0};
-      rooms.set(code, room);
     } else {
       if (!room || !room.owner.ws) return fail("no_room");
       if (room.proof) {
@@ -102,16 +138,22 @@ function join(ws, d) {
         if (room.misses >= 8) return fail("pin_wait");
         if (!timingSafeEqual(room.proof, proof(code,pin))) { room.misses++; return fail("wrong_pin"); }
       }
-      if ([...room.members.values()].some(m => norm(m.pres.nm) === norm(name))) return fail("name_taken");
+    }
+    if (taken(ws,name)) return fail("name_taken");
+    if (host) {
+      room = {code, members:new Map(), proof:pin ? proof(code,pin) : null, misses:0, until:0};
+      rooms.set(code, room);
     }
     const id = "p" + randomBytes(6).toString("hex");
     member = {id, pres:{nm:name,c:code,r:host?"host":"p"}, resume:d.reconnect===true ? randomBytes(24).toString("hex") : null};
     if (host) room.owner = member;
     room.members.set(id, member);
   }
+  ws.watching = false; ws.nick = null;
   member.ws = ws; ws.room = code; ws.id = member.id;
-  send(ws, {t:"joined", id:ws.id, resume:member.resume, locked:!!room.proof});
+  send(ws, {t:"joined", id:ws.id, name:member.pres.nm, resume:member.resume, locked:!!room.proof});
   broadcast(room);
+  notify();
 }
 
 const wss = new WebSocketServer({ server, path: "/ws", maxPayload: 8 * 1024 });
@@ -120,13 +162,22 @@ wss.on("connection", ws => {
   ws.on("message", raw => {
     let d; try { d = JSON.parse(raw); } catch { return; }
     if (!d || typeof d !== "object") return;
+    if (d.t === "watch" && !ws.room) {
+      ws.watching = true;
+      return send(ws, {t:"rooms",rooms:directory()});
+    }
+    if (d.t === "rename") return rename(ws,d.name);
     if (d.t === "join" && !ws.room) return join(ws, d);
     if (d.t === "pres" && ws.room && d.p && typeof d.p === "object") {
       if (JSON.stringify(d.p).length > 4096) return;
       const room = rooms.get(ws.room), m = room && room.members.get(ws.id); if (!m || m.ws !== ws) return;
       const act = d.p.act;
       if (act && Number.isSafeInteger(act.n) && typeof act.a === "string") m.pres.act = {n:act.n,a:act.a};
-      if (m === room.owner && d.p.st) m.pres.st = d.p.st;
+      if (m === room.owner && d.p.st) {
+        const before = playing(room);
+        m.pres.st = d.p.st;
+        if (before !== playing(room)) notify();
+      }
       broadcast(room);
     } else if (d.t === "leave") leave(ws, true);
   });

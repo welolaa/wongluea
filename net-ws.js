@@ -4,10 +4,38 @@
   function clone(o){ return JSON.parse(JSON.stringify(o || {})); }
   function wsUrl(){ return (location.protocol === "https:" ? "wss://" : "ws://") + location.host + location.pathname.replace(/[^\/]*$/, "") + "ws"; }
 
+  // Keep a nickname on the same connection from the room list through joining.
+  function watch(name, onList, onName){
+    var socket = new WebSocket(wsUrl()), timer;
+    function request(msg){
+      if(socket.readyState !== 1) return false;
+      socket.send(JSON.stringify(msg));
+      if(!timer) timer = setTimeout(function(){ socket.close(); }, 10000);
+      return true;
+    }
+    function refresh(){ return request({t:"watch"}); }
+    function rename(n){ return request({t:"rename",name:n}); }
+    function take(){
+      clearTimeout(timer);
+      socket.onopen = socket.onmessage = socket.onclose = null;
+      return socket.readyState < 2 ? socket : null;
+    }
+    socket.onopen = function(){ refresh(); if(name) rename(name); };
+    socket.onmessage = function(ev){
+      var d; try{ d = JSON.parse(ev.data); }catch(e){ return; }
+      clearTimeout(timer); timer = null;
+      if(d.t === "rooms" && Array.isArray(d.rooms)) onList(d.rooms);
+      if(d.t === "named") onName(d);
+    };
+    socket.onclose = function(){ clearTimeout(timer); onList(null); };
+    return {refresh:refresh, rename:rename, take:take, close:function(){ take(); socket.close(); }};
+  }
+
   function join(roomName, opts){
     opts = opts || {};
     var code = String(roomName).replace(/^wl-/, ""), isHost = !!opts.host, myName = String(opts.name || "");
     var pin = opts.pin || "", resume = null, listed = opts.listed === true;
+    var lobby = opts.watch, onName = opts.onName;
     opts = null;
     var me = null, ws = null, pres = {}, mine = { nm: myName, c: code }, handlers = [], errHandlers = [];
     var closed = false, isConnected = false, snap = Object.freeze([]), settled = false, retry = null;
@@ -27,6 +55,11 @@
 
     var api = {
       name: roomName, isPeer: true, locked: false,
+      nickname: function(){ return myName; },
+      rename: function(name){
+        if (!isConnected || ws.readyState !== 1) return false;
+        send({t:"rename",name:name}); return true;
+      },
       peers: function(){ return snap; },
       connected: function(){ return isConnected; },
       onPeers: function(h, onErr){
@@ -48,7 +81,8 @@
       var first = true;
       function connect(){
         if (closed) return;
-        ws = new WebSocket(wsUrl());
+        ws = (lobby && lobby.take()) || new WebSocket(wsUrl());
+        lobby = null;
         ws.onopen = function(){
           if (closed) return ws.close();
           send({ t:"join", code:code, name:myName, host:isHost, pin:pin, listed:listed, reconnect:true, resume:resume });
@@ -59,7 +93,15 @@
           if (closed) return;
           if (d.t === "joined"){
             if (listed && !d.resume) { api.leave(); done(false,{code:"version"}); return; }
+            if (d.name && d.name !== myName) {
+              mine.nm = myName = d.name;
+              if (!first && onName) onName(d);
+            }
             me = d.id; resume = d.resume; api.locked = !!d.locked; isConnected = true; first = false; send({ t:"pres", p:mine });
+          }
+          else if (d.t === "named"){
+            if(d.name) mine.nm = myName = d.name;
+            if(onName) onName(d);
           }
           else if (d.t === "all" && d.pres){ pres = d.pres; if (me) pres[me] = clone(mine); changed(); done(true, api); }
           else if (d.t === "err"){
@@ -75,16 +117,11 @@
           if (was) changed(); // keep seats and host state while reconnecting
           retry = setTimeout(connect, 2000);
         };
+        if(ws.readyState === 1) ws.onopen();
       }
       setTimeout(function(){ if (!settled){ closed = true; try{ ws && ws.close(); }catch(e){} done(false, { code: "timeout" }); } }, 12000);
       connect();
     });
   }
-  function rooms(){
-    return fetch("rooms.json",{cache:"no-store"}).then(function(r){
-      if(!r.ok) throw Error("rooms");
-      return r.json();
-    }).then(function(d){ if(!Array.isArray(d.rooms)) throw Error("rooms"); return d.rooms; });
-  }
-  window.WLNet = { isPeer: true, join: join, rooms: rooms };
+  window.WLNet = { isPeer: true, join: join, watch: watch };
 })();

@@ -29,7 +29,7 @@ test("public directory, optional locks and session lifecycle", {timeout:10000}, 
     assert.equal(res.headers.get("cache-control"),"no-store");
     return (await res.json()).rooms;
   };
-  async function enter(options={}){
+  async function connect(){
     const ws=new WS(origin.replace("http:","ws:")+"/ws");
     sockets.push(ws);
     const queue=[], waiters=[];
@@ -45,9 +45,12 @@ test("public directory, optional locks and session lifecycle", {timeout:10000}, 
     }
     const send=msg=>ws.send(JSON.stringify(msg));
     await once(ws,"open");
-    send({t:"join",code:"0123",name:"เพื่อน",listed:true,reconnect:true,...options});
-    const reply=await next();
-    return {ws,reply,send,next};
+    return {ws,send,next};
+  }
+  async function enter(options={}){
+    const s=await connect();
+    s.send({t:"join",code:"0123",name:"เพื่อน",listed:true,reconnect:true,...options});
+    return {...s,reply:await s.next()};
   }
   async function rejected(options,code){
     const {reply,ws}=await enter(options);
@@ -97,7 +100,44 @@ test("public directory, optional locks and session lifecycle", {timeout:10000}, 
   player.send({t:"leave"}); player.ws.close();
   await rejected({name:"a"},"name_taken");
   open.send({t:"leave"}); open.ws.close();
-  const legacy=await enter({host:true,name:"legacy",code:"8888",listed:false,reconnect:false});
+  const legacy=await enter({host:true,name:"legacy",code:"8888",listed:undefined,reconnect:undefined});
   assert.equal(legacy.reply.t,"joined");
+  const row={code:"8888",host:"legacy",count:1,locked:false,playing:false};
+  assert.deepEqual(await list(),[row]);
+
+  const phone=await connect(), viewer=await connect();
+  for(const s of [phone,viewer]){
+    s.send({t:"watch"});
+    assert.deepEqual(await s.next(),{t:"rooms",rooms:[row]});
+  }
+  async function rename(client,name,reply){
+    client.send({t:"rename",name});
+    assert.deepEqual(await client.next("named"),{t:"named",...reply});
+  }
+  await rename(phone," June ",{name:"June"});
+  await rename(viewer,"june",{code:"name_taken"});
+  await rename(viewer,"LEGACY",{code:"name_taken"});
+  await rejected({host:true,name:"June"},"name_taken");
+  await rejected({host:true,name:"legacy"},"name_taken");
+  await rejected({code:"8888",name:"Ju\u200bne"},"name_taken");
+  phone.send({t:"join",code:"8888",name:"June",reconnect:true});
+  const joined=await phone.next("joined");
+  assert.deepEqual(await viewer.next(),{t:"rooms",rooms:[{...row,count:2}]});
+  await rename(phone,"legacy",{code:"name_taken"});
+  await rename(phone,"จูน",{name:"จูน"});
+  assert.equal((await phone.next("all")).pres[joined.id].nm,"จูน");
+  await rename(viewer,"June",{name:"June"});
+  await rename(legacy,"June",{code:"name_taken"});
+  await rename(legacy,"นาย",{name:"นาย"});
+  assert.deepEqual((await viewer.next()).rooms,[{...row,count:2,host:"นาย"}]);
+  legacy.send({t:"pres",p:{st:{g:"wheel"},nm:"legacy"}});
+  assert.deepEqual((await viewer.next()).rooms,[{...row,count:2,host:"นาย",playing:true}]);
+  legacy.send({t:"leave"});
+  assert.deepEqual((await viewer.next()).rooms,[]);
+  const newRoom=await enter({host:true,name:"จูน",pin});
+  assert.deepEqual(await viewer.next(),{t:"rooms",rooms:[{...row,code:"0123",host:"จูน",locked:true}]});
+  viewer.ws.close(); await once(viewer.ws,"close");
+  await rename(newRoom,"June",{name:"June"});
+  newRoom.send({t:"leave"}); newRoom.ws.close(); await once(newRoom.ws,"close");
   assert.deepEqual(await list(),[]);
 });
