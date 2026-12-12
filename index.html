@@ -61,63 +61,96 @@ h2.title{font-family:var(--display);font-weight:800;font-size:38px;line-height:1
 <div id="app">
 
   <style>
-  .brand h1{font-family:var(--display);font-weight:800;font-size:clamp(52px,18vw,84px);line-height:1.05;margin:0}
+  .brand h1{font-family:var(--display);font-weight:800;font-size:clamp(48px,16vw,76px);line-height:1;margin:0}
   .brand h1 span{color:var(--vote)}
-  .brand p{margin:4px 0 0;color:var(--muted);font-size:16px}
+  .brand p{margin:6px 0 0;color:var(--muted);font-size:15px}
   .field label{display:block;font-weight:600;margin-bottom:8px}
+  .crew{background:var(--panel);border:2px solid var(--line);border-radius:20px;padding:12px}
+  .crew h3{margin:0 0 8px;font-family:var(--display);font-size:17px;display:flex;justify-content:space-between;align-items:baseline}
+  .crew h3 em{font-style:normal;color:var(--muted);font-weight:500;font-size:13px}
   .addrow{display:flex;gap:8px}
-  .addrow input,.addrow select{flex:1;min-width:0;font-size:17px;padding:12px 14px;border-radius:12px;border:2px solid var(--line);background:var(--panel);color:var(--text)}
+  .addrow input,.addrow select{flex:1;min-width:0;font-size:17px;padding:11px 14px;border-radius:12px;border:2px solid var(--line);background:var(--bg);color:var(--text)}
   .addrow select{flex:0 0 auto}
   .addrow input::placeholder{color:#7c7164}
-  .chips{display:flex;flex-wrap:wrap;gap:8px;margin-top:10px}
-  .chip{display:inline-flex;align-items:center;gap:8px;background:var(--panel);border:2px solid var(--line);border-radius:999px;padding:4px 6px 4px 14px;font-size:17px}
-  .chip button{width:30px;height:30px;border-radius:50%;border:0;background:var(--line);cursor:pointer;font-size:18px;line-height:1}
-  .settings{display:grid;gap:8px}
-  .games{display:grid;gap:10px}
-  .game{border:0;border-radius:20px;padding:14px 18px;text-align:left;cursor:pointer;color:var(--ink);display:grid;gap:0}
-  .game:active{transform:scale(.98)}
-  .game b{font-family:var(--display);font-weight:800;font-size:26px;line-height:1.25}
-  .game span{font-size:14px;font-weight:600}
+  .chips{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px}
+  .chip{display:inline-flex;align-items:center;gap:6px;background:var(--bg);border:2px solid var(--line);border-radius:999px;padding:3px 5px 3px 12px;font-size:16px}
+  .chip button{width:28px;height:28px;border-radius:50%;border:0;background:var(--line);cursor:pointer;font-size:17px;line-height:1}
+  .sec{margin:8px 0 0;font-family:var(--display);font-weight:800;font-size:22px;display:flex;flex-direction:column;gap:0}
+  .sec span{font-family:var(--body);font-weight:400;font-size:13px;color:var(--muted)}
+  .tiles{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+  .tile{position:relative;display:flex;flex-direction:column;align-items:flex-start;gap:4px;text-align:left;background:var(--panel);border:2px solid var(--line);border-radius:20px;padding:12px 12px 10px;cursor:pointer;min-width:0;overflow:hidden;animation:tin .45s cubic-bezier(.2,.9,.3,1.2) backwards;transition:border-color .15s,transform .15s}
+  .tile::after{content:"";position:absolute;right:-26px;top:-26px;width:74px;height:74px;border-radius:50%;background:var(--c);opacity:.14}
+  .tile:active{transform:scale(.96)}
+  .tile:hover,.tile:focus-visible{border-color:var(--c)}
+  .tile .ti{width:42px;height:42px;border-radius:13px;background:var(--c);display:grid;place-items:center;margin-bottom:4px}
+  .tile svg{width:24px;height:24px;fill:none;stroke:var(--ink);stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+  .tile b{font-family:var(--display);font-weight:800;font-size:19px;line-height:1.2}
+  .tile .tt{font-size:13px;line-height:1.35;color:var(--muted)}
+  .tile .tm{margin-top:auto;padding-top:4px;font-size:12px;font-weight:600;color:var(--c)}
+  .tiles .tile:first-child{grid-column:1/-1;flex-direction:row;flex-wrap:wrap;align-items:center;column-gap:12px;background:var(--c);border-color:var(--c);color:var(--ink)}
+  .tiles .tile:first-child .ti{background:var(--ink)} .tiles .tile:first-child svg{stroke:var(--c)}
+  .tiles .tile:first-child b{font-size:26px} .tiles .tile:first-child .tt{color:var(--ink);opacity:.8;flex-basis:100%}
+  .tiles .tile:first-child .tm{color:var(--ink);position:absolute;right:14px;top:16px;margin:0;padding:0}
+  .tiles .tile:first-child::after{display:none}
+  @keyframes tin{from{opacity:0;transform:translateY(14px) scale(.97)}}
+  .multi .tile:first-child{background:var(--panel);border-color:var(--c);color:var(--text)}
+  .multi .tile:first-child .tt{color:var(--muted)} .multi .tile:first-child .tm{color:var(--c)}
+  details.set{background:var(--panel);border:2px solid var(--line);border-radius:20px;padding:4px 12px}
+  details.set summary{cursor:pointer;padding:10px 0;font-family:var(--display);font-weight:700;font-size:17px;list-style:none;display:flex;justify-content:space-between}
+  details.set summary::after{content:"+";color:var(--muted)} details.set[open] summary::after{content:"–"}
+  details.set .settings{display:grid;gap:8px;padding-bottom:12px}
   .libbtn{background:transparent;border:2px dashed var(--muted);color:var(--text);width:100%}
   .safe{color:var(--muted);font-size:13px;text-align:center;margin:0}
   </style>
   <section id="menu" class="screen scroll on" aria-label="เมนูเกม">
     <div class="brand">
       <h1>วง<span>เหล้า</span></h1>
-      <p>ใส่ชื่อคนในวงครั้งเดียว ใช้ได้ทุกเกม</p>
+      <p>เลือกเกม แล้ววางมือถือกลางวงได้เลย</p>
     </div>
-    <div class="field">
-      <label for="nameInput">ใครอยู่ในวงบ้าง (เรียงตามที่นั่ง)</label>
+    <div class="crew">
+      <h3><label for="nameInput">คนในวง</label><em id="nameHint"></em></h3>
       <div class="addrow">
-        <input id="nameInput" type="text" placeholder="พิมพ์ชื่อเล่น" maxlength="14" autocomplete="off" enterkeyhint="done">
+        <input id="nameInput" type="text" placeholder="พิมพ์ชื่อเล่น เรียงตามที่นั่ง" maxlength="14" autocomplete="off" enterkeyhint="done">
         <button class="btn" id="addBtn" type="button">เพิ่ม</button>
       </div>
       <div class="chips" id="chips" aria-live="polite"></div>
-      <p class="hint" id="nameHint" style="margin-top:8px"></p>
     </div>
-    <div class="settings">
-      <button class="toggle" id="ttsToggle" type="button" role="switch" aria-checked="false">
-        <span>อ่านการ์ดออกเสียง<small id="ttsNote"></small></span><span class="sw" aria-hidden="true"></span>
-      </button>
-      <div class="seg" id="voiceSeg" aria-label="เสียงที่ใช้อ่าน">
-        <button type="button" data-voice="model">เสียงไทยชัด</button><button type="button" data-voice="claude">เสียง Claude อ่านชื่อด้วย</button>
+    <h2 class="sec">เล่นด้วยเครื่องเดียว<span>วางกลางวง หรือส่งมือถือต่อกัน</span></h2>
+    <div class="tiles">
+<button class="tile"  style="--c:var(--vote);animation-delay:0ms" data-go="partySetup" type="button"><span class="ti"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="6" width="11" height="15" rx="2"/><path d="M9 3.5 18.8 5.6a2 2 0 0 1 1.5 2.4l-2.6 12"/></svg></span><b>การ์ดกลางวง</b><span class="tt">แตะเปิดทีละใบ ทุกคนเล่นพร้อมกัน</span><span class="tm">วางกลางโต๊ะ</span></button>
+<button class="tile"  style="--c:var(--story);animation-delay:35ms" data-go="storySetup" type="button"><span class="ti"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 5h16v11H9l-5 4z"/><path d="M8 9.5h8M8 12.5h5"/></svg></span><b>เล่าหรือดื่ม</b><span class="tt">เจอหัวข้อต้องเล่า ไม่เล่าก็ดื่ม</span><span class="tm">ส่งต่อกัน</span></button>
+<button class="tile"  style="--c:var(--vote);animation-delay:70ms" data-go="bomb" type="button"><span class="ti"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="14" r="7"/><path d="M15.5 8.5 18 6M18 6l1.5-1.5M20 3l.5-.5M17 2.5l.3.8M21.5 7l-.8-.3"/></svg></span><b>ระเบิดเวลา</b><span class="tt">พูดคำในหมวดแล้วส่งต่อ ก่อนตูม!</span><span class="tm">ส่งต่อกัน</span></button>
+<button class="tile"  style="--c:var(--special);animation-delay:105ms" data-go="wheel" type="button"><span class="ti"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 3v18M3 12h18M5.6 5.6l12.8 12.8M18.4 5.6 5.6 18.4"/></svg></span><b>วงล้อ</b><span class="tt">สุ่มชื่อคน หรือสุ่มคำท้า</span><span class="tm">วางกลางโต๊ะ</span></button>
+<button class="tile"  style="--c:var(--rule);animation-delay:140ms" data-go="kings" type="button"><span class="ti"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3c3 4 7 6 7 10a4 4 0 0 1-6.5 3.1L13.5 21h-3l1-4.9A4 4 0 0 1 5 13c0-4 4-6 7-10z"/></svg></span><b>ไพ่กฎ</b><span class="tt">ใช้ไพ่จริง แตะเลขดูกฎ</span><span class="tm">วางกลางโต๊ะ</span></button>
+<button class="tile"  style="--c:var(--never);animation-delay:175ms" data-go="hilo" type="button"><span class="ti"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 20V5M4 9l4-4 4 4M16 4v15M12 15l4 4 4-4"/></svg></span><b>สูงหรือต่ำ</b><span class="tt">ทายไพ่ใบต่อไป ยิ่งรอดยิ่งเสี่ยง</span><span class="tm">ส่งต่อกัน</span></button>
+<button class="tile"  style="--c:var(--never);animation-delay:210ms" data-go="guessSetup" type="button"><span class="ti"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M9.5 9.5a2.5 2.5 0 1 1 3.6 2.2c-.7.4-1.1 1-1.1 1.8M12 16.5v.5"/></svg></span><b>ทายคำใบ้</b><span class="tt">แนบหน้าผาก เพื่อนใบ้ให้ทาย</span><span class="tm">คนละตา</span></button>
+<button class="tile"  style="--c:var(--dare);animation-delay:245ms" data-go="spySetup" type="button"><span class="ti"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M2 12s3.6-6.5 10-6.5S22 12 22 12s-3.6 6.5-10 6.5S2 12 2 12z"/><circle cx="12" cy="12" r="3"/></svg></span><b>คนโกหก</b><span class="tt">จับให้ได้ว่าใครได้คำต่าง</span><span class="tm">ส่งต่อกัน</span></button>
+    </div>
+    <h2 class="sec">ทุกคนใช้มือถือตัวเอง<span>สร้างห้อง ใส่รหัส แล้วเลือกเกมในห้อง ไม่ต้องส่งมือถือ</span></h2>
+    <div class="tiles multi">
+<button class="tile"  style="--c:var(--story);animation-delay:280ms" data-go="mpJoin" type="button"><span class="ti"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 20V10M10 20V4M16 20v-7M21 20H3"/></svg></span><b>โหวตลับ</b><span class="tt">โหวตในมือถือตัวเอง เฉลยพร้อมกัน</span><span class="tm">3 คนขึ้นไป</span></button>
+<button class="tile"  style="--c:var(--dare);animation-delay:315ms" data-go="mpJoin" type="button"><span class="ti"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 20l1-5L16 4l4 4L9 19z"/><path d="M14 6l4 4"/></svg></span><b>ใครพิมพ์</b><span class="tt">ทายว่าคำตอบนี้ใครเขียน</span><span class="tm">3 คนขึ้นไป</span></button>
+<button class="tile"  style="--c:var(--never);animation-delay:350ms" data-go="mpJoin" type="button"><span class="ti"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M13 2 4 14h7l-1 8 9-12h-7z"/></svg></span><b>กดเร็วชนะ</b><span class="tt">จอเขียวแล้วกด ช้าสุดดื่ม</span><span class="tm">2 คนขึ้นไป</span></button>
+<button class="tile"  style="--c:var(--story);animation-delay:385ms" data-go="mpJoin" type="button"><span class="ti"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 5h16v11H9l-5 4z"/><path d="M8 9.5h8M8 12.5h5"/></svg></span><b>เล่าหรือดื่ม</b><span class="tt">ถึงตาใคร ขึ้นบนเครื่องคนนั้น</span><span class="tm">2 คนขึ้นไป</span></button>
+<button class="tile"  style="--c:var(--dare);animation-delay:420ms" data-go="mpJoin" type="button"><span class="ti"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M2 12s3.6-6.5 10-6.5S22 12 22 12s-3.6 6.5-10 6.5S2 12 2 12z"/><circle cx="12" cy="12" r="3"/></svg></span><b>คนโกหก</b><span class="tt">คำลับขึ้นบนจอตัวเอง</span><span class="tm">3 คนขึ้นไป</span></button>
+    </div>
+    <details class="set">
+      <summary>เสียงอ่านและโหมด</summary>
+      <div class="settings">
+        <button class="toggle" id="ttsToggle" type="button" role="switch" aria-checked="false">
+          <span>อ่านการ์ดออกเสียง<small id="ttsNote"></small></span><span class="sw" aria-hidden="true"></span>
+        </button>
+        <div class="seg" id="voiceSeg" aria-label="เสียงที่ใช้อ่าน">
+          <button type="button" data-voice="model">เสียงไทยชัด</button><button type="button" data-voice="claude">เสียง Claude อ่านชื่อด้วย</button>
+        </div>
+        <div class="seg" id="rateSeg" aria-label="ความเร็วเสียงอ่าน">
+          <button type="button" data-rate="0.85">อ่านช้า</button><button type="button" data-rate="1">ปกติ</button><button type="button" data-rate="1.2">อ่านเร็ว</button>
+        </div>
+        <button class="toggle" id="soberToggle" type="button" role="switch" aria-checked="false">
+          <span>โหมดไม่ดื่มแอลกอฮอล์<small>เปลี่ยนการดื่มเป็นบทลงโทษ และซ่อนการ์ดที่เกี่ยวกับเหล้า</small></span><span class="sw" aria-hidden="true"></span>
+        </button>
       </div>
-      <div class="seg" id="rateSeg" aria-label="ความเร็วเสียงอ่าน">
-        <button type="button" data-rate="0.85">อ่านช้า</button><button type="button" data-rate="1">ปกติ</button><button type="button" data-rate="1.2">อ่านเร็ว</button>
-      </div>
-      <button class="toggle" id="soberToggle" type="button" role="switch" aria-checked="false">
-        <span>โหมดไม่ดื่มแอลกอฮอล์<small>เปลี่ยนการดื่มเป็นบทลงโทษ และซ่อนการ์ดที่เกี่ยวกับเหล้า</small></span><span class="sw" aria-hidden="true"></span>
-      </button>
-    </div>
-    <div class="games">
-      <button class="game" style="background:var(--vote)" data-go="partySetup" type="button"><b>การ์ดกลางวง</b><span>วางมือถือกลางโต๊ะ แตะเปิดทีละใบ ทุกคนเล่นพร้อมกัน</span></button>
-      <button class="game" style="background:var(--story)" data-go="storySetup" type="button"><b>เล่าหรือดื่ม</b><span>ส่งมือถือวนรอบวง เจอหัวข้อต้องเล่า ไม่เล่าก็ดื่ม</span></button>
-      <button class="game" style="background:var(--rule)" data-go="kings" type="button"><b>ไพ่กฎ</b><span>ใช้กับไพ่จริง เปิดไพ่แล้วแตะเลขเพื่อดูกฎ</span></button>
-      <button class="game" style="background:var(--never)" data-go="guessSetup" type="button"><b>ทายคำใบ้</b><span>แนบมือถือที่หน้าผาก เพื่อนใบ้ให้ทายทันเวลา</span></button>
-      <button class="game" style="background:var(--dare)" data-go="spySetup" type="button"><b>คนโกหก</b><span>ทุกคนได้คำเดียวกัน ยกเว้นหนึ่งคน จับให้ได้ว่าใคร</span></button>
-      <button class="game" style="background:var(--special)" data-go="wheel" type="button"><b>วงล้อจับฉลาก</b><span>หมุนสุ่มชื่อคนในวง ใครโดนแล้วออกจากวงล้อไปเรื่อยๆ</span></button>
-    </div>
-    <button class="game" style="background:var(--panel);color:var(--text);border:2px solid var(--story)" data-go="mpJoin" type="button"><b>เล่นหลายเครื่อง</b><span>ทุกคนใช้มือถือตัวเอง ถึงตาใครก็ขึ้นบนเครื่องคนนั้น ไม่ต้องส่งมือถือ</span></button>
+    </details>
     <button class="btn libbtn" data-go="lib" type="button">คลังการ์ด: ดู ปิด หรือเพิ่มการ์ดของวงเอง</button>
     <p class="safe">ดื่มแต่พอดี ใครไม่ไหวขอท้าทายแทนได้เสมอ และไม่ขับรถหลังดื่ม</p>
   </section>
@@ -339,6 +372,19 @@ h2.title{font-family:var(--display);font-weight:800;font-size:38px;line-height:1
   .chip.me{border-color:var(--story)}
   .chip.turn{background:var(--story);color:var(--ink);border-color:var(--story)}
   .chip small{color:inherit;opacity:.7;font-size:13px;margin-left:4px}
+  .level.picked{border-color:var(--story);background:var(--story);color:var(--ink)}
+  .bars{display:grid;gap:8px}
+  .barrow{display:flex;align-items:center;gap:10px;background:var(--panel);border:2px solid var(--line);border-radius:12px;padding:8px 12px}
+  .barrow.top{border-color:var(--vote)}
+  .barrow .bn{flex:0 0 32%;font-weight:600;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+  .barrow .bb{flex:1;height:14px;background:var(--bg);border-radius:7px;overflow:hidden}
+  .barrow .bb i{display:block;height:100%;background:var(--story);border-radius:7px;animation:grow .7s ease-out}
+  .barrow.top .bb i{background:var(--vote)}
+  .barrow .bc{font-variant-numeric:tabular-nums;font-weight:700}
+  @keyframes grow{from{width:0!important}}
+  .fastbtn{flex:1;min-height:260px;border:0;border-radius:28px;font-family:var(--display);font-weight:800;font-size:clamp(40px,13vw,72px);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:8px;cursor:pointer;touch-action:manipulation;user-select:none;-webkit-user-select:none}
+  .fastbtn small{font-family:var(--body);font-weight:400;font-size:16px;opacity:.8}
+  .fastbtn.wait{background:var(--vote);color:var(--ink)} .fastbtn.go{background:#3ddc84;color:var(--ink)} .fastbtn.done{background:var(--panel);color:var(--text)}
   .mpword{flex:1;min-height:180px;border-radius:28px;border:0;background:var(--dare);color:var(--ink);font-family:var(--display);font-weight:800;font-size:clamp(40px,13vw,72px);cursor:pointer;padding:20px;overflow-wrap:anywhere}
   .mpword.hid{background:var(--panel);color:var(--muted);font-size:24px;border:2px dashed var(--muted)}
   </style>
@@ -391,22 +437,83 @@ h2.title{font-family:var(--display);font-weight:800;font-size:38px;line-height:1
       <button type="button" class="pill" data-back>&larr; เมนู</button>
       <div class="count" id="wCount"></div>
     </div>
+    <div class="seg" id="wMode"><button type="button" data-wmode="names" aria-pressed="true">สุ่มชื่อคน</button><button type="button" data-wmode="dares" aria-pressed="false">สุ่มคำท้า</button></div>
     <div class="wwrap" id="wWrap">
       <div class="wptr" id="wPtr" aria-hidden="true"></div>
       <canvas id="wCanvas" width="760" height="760" role="img" aria-label="วงล้อรายชื่อ"></canvas>
       <div class="whub" id="wHub"></div>
       <div class="wres" id="wRes" aria-live="assertive"></div>
     </div>
+    <div class="box" id="wFull" hidden></div>
     <button class="btn big" style="background:var(--special)" id="wSpin" type="button">หมุน!</button>
     <button class="toggle" id="wAuto" type="button" role="switch" aria-checked="true">
       <span>เอาชื่อที่ได้ออกจากวงล้อ<small>ปิดไว้ถ้าอยากให้คนเดิมโดนซ้ำได้</small></span><span class="sw" aria-hidden="true"></span>
     </button>
-    <div class="addrow">
+    <div class="addrow" id="wAddRow">
       <input id="wAdd" type="text" maxlength="14" placeholder="เพิ่มชื่อลงวงล้อ" autocomplete="off" enterkeyhint="done" aria-label="เพิ่มชื่อลงวงล้อ">
       <button class="btn" id="wAddBtn" type="button">เพิ่ม</button>
     </div>
     <div id="wDrawnBox" hidden><p class="hint" style="margin-bottom:6px">ลำดับที่ออกแล้ว</p><div class="wdrawn" id="wDrawn"></div></div>
     <button class="btn ghost" id="wReset" type="button">เริ่มใหม่ ใส่ทุกชื่อกลับเข้าวงล้อ</button>
+  </section>
+
+  <style>
+  #bomb{gap:12px}
+  .bombcard{flex:1;min-height:0;border-radius:28px;background:var(--panel);border:2px solid var(--line);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:14px;text-align:center;padding:20px;position:relative;overflow:hidden}
+  .bombcard small{color:var(--muted);font-size:16px}
+  .bombcard strong{font-family:var(--display);font-weight:800;font-size:clamp(34px,11vw,56px);line-height:1.2;text-wrap:balance}
+  .bombsvg{width:min(46%,170px);height:auto;overflow:visible}
+  .bombsvg .body{fill:#251e18;stroke:var(--text);stroke-width:3}
+  .bombsvg .spark{fill:var(--never);transform-origin:78px 14px}
+  .bombcard.live .bombsvg{animation:bpulse var(--beat,.8s) ease-in-out infinite}
+  .bombcard.live .spark{animation:spark .18s linear infinite}
+  @keyframes bpulse{50%{transform:scale(1.07)}}
+  @keyframes spark{50%{transform:scale(1.6) rotate(45deg)}}
+  .bombcard.boom{background:var(--vote);border-color:var(--vote);color:var(--ink);animation:shake .5s}
+  .bombcard.boom small{color:var(--ink)}
+  @keyframes shake{20%{transform:translate(-10px,4px)}40%{transform:translate(9px,-6px)}60%{transform:translate(-6px,6px)}80%{transform:translate(4px,-3px)}}
+  .flash{position:fixed;inset:0;background:#fff;pointer-events:none;z-index:8;animation:flash .45s ease-out forwards}
+  @keyframes flash{to{opacity:0}}
+  </style>
+  <section id="bomb" class="screen" aria-label="ระเบิดเวลา">
+    <div class="bar"><button type="button" class="pill" data-back>&larr; เมนู</button><div class="count" id="bombCount"></div></div>
+    <div class="bombcard" id="bombCard" aria-live="polite">
+      <svg class="bombsvg" viewBox="0 0 100 100" aria-hidden="true"><circle class="body" cx="45" cy="58" r="34"/><path d="M66 32 74 22" stroke="var(--text)" stroke-width="7" stroke-linecap="round"/><path d="M75 20q4-8 3-6" stroke="var(--muted)" stroke-width="3" fill="none"/><path class="spark" d="M78 6l2.5 5.5 6 .5-4.5 4 1.5 6-5.5-3-5.5 3 1.5-6-4.5-4 6-.5z"/><circle cx="33" cy="46" r="6" fill="var(--text)" opacity=".25"/></svg>
+      <small id="bombLead">หมวด</small>
+      <strong id="bombCat">กดเริ่มแล้วส่งมือถือวนไป</strong>
+    </div>
+    <button class="btn big" style="background:var(--vote)" id="bombBtn" type="button">เริ่ม</button>
+    <p class="hint">พูดคำในหมวดหนึ่งคำ แล้วรีบส่งมือถือให้คนถัดไป ห้ามซ้ำ ระเบิดจะตูมเมื่อไหร่ไม่มีใครรู้ ตกอยู่ในมือใครคนนั้นแพ้</p>
+  </section>
+
+  <style>
+  #hilo{gap:12px}
+  .hlrow{display:flex;justify-content:center;align-items:center;gap:14px;flex:1;min-height:0;perspective:900px}
+  .pcard{width:min(42vw,170px);aspect-ratio:5/7;border-radius:16px;background:#fbf7ef;color:#1d1a17;display:flex;flex-direction:column;justify-content:space-between;padding:10px 12px;font-family:var(--display);font-weight:800;box-shadow:0 8px 24px #0008}
+  .pcard.red{color:#c8102e}
+  .pcard .r1{font-size:28px;line-height:1}
+  .pcard .r2{font-size:clamp(54px,17vw,84px);text-align:center;line-height:1}
+  .pcard .r3{font-size:28px;line-height:1;align-self:flex-end;transform:rotate(180deg)}
+  .pcard.back{background:repeating-linear-gradient(45deg,var(--never) 0 10px,#e0a91f 10px 20px);border:6px solid #fbf7ef}
+  .pcard.flip{animation:flip .45s ease-out}
+  @keyframes flip{from{transform:rotateY(90deg) translateY(-10px)}}
+  .pcard.small{width:min(26vw,104px);opacity:.55}
+  .pcard.small .r2{font-size:clamp(34px,10vw,48px)} .pcard.small .r1,.pcard.small .r3{font-size:18px}
+  .hlmsg{text-align:center;font-family:var(--display);font-weight:800;font-size:24px;min-height:36px}
+  .hlmsg.ok{color:var(--dare)} .hlmsg.bad{color:var(--vote)}
+  .hlbtns{display:flex;gap:10px}
+  .hlbtns button{flex:1;padding:18px;font-size:21px}
+  </style>
+  <section id="hilo" class="screen" aria-label="สูงหรือต่ำ">
+    <div class="bar"><button type="button" class="pill" data-back>&larr; เมนู</button><div class="count" id="hlCount"></div></div>
+    <div class="box" style="text-align:center"><small>รอดติดกัน</small><span id="hlStreak" style="font-family:var(--display);font-weight:800;font-size:30px">0</span></div>
+    <div class="hlrow" id="hlRow"></div>
+    <div class="hlmsg" id="hlMsg" aria-live="polite">ใบต่อไปจะสูงหรือต่ำกว่า?</div>
+    <div class="hlbtns" id="hlBtns">
+      <button class="btn" style="background:var(--dare)" id="hlHi" type="button">▲ สูงกว่า</button>
+      <button class="btn" style="background:var(--vote)" id="hlLo" type="button">▼ ต่ำกว่า</button>
+    </div>
+    <p class="hint">A ใหญ่สุด 2 เล็กสุด ไพ่เท่ากันถือว่าแพ้ ทายถูกติดกันกี่ใบ ตอนพลาดต้องดื่มเท่านั้นอึก แล้วส่งมือถือต่อ</p>
   </section>
 
   <style>
@@ -492,8 +599,10 @@ h2.title{font-family:var(--display);font-weight:800;font-size:38px;line-height:1
   function S(t){ return wlS(t,sober); }
 
   /* ================= SCREENS ================= */
+  var LEAVE=[];
   function show(id){
     stopSpeak(); stopTimer(); if(gInt){clearInterval(gInt);gInt=null}
+    LEAVE.forEach(function(f){try{f(id)}catch(e){}});
     document.querySelectorAll(".screen").forEach(function(s){s.classList.toggle("on",s.id===id)});
     if(SHOW[id]) SHOW[id]();
     var need={menu:["base"],partySetup:[sober?"partysober":"party"],play:[sober?"partysober":"party"],storySetup:["story"],story:["story","partysober"],kings:["kings"],guessSetup:["base"],guess:["base"],spySetup:["base"],spy:["base"],mpRoom:["story","partysober"]}[id];
@@ -513,7 +622,7 @@ h2.title{font-family:var(--display);font-weight:800;font-size:38px;line-height:1
       b.onclick=function(){names.splice(i,1);save("wongluea-names",names);renderChips()};
       c.appendChild(t); c.appendChild(b); box.appendChild(c);
     });
-    $("nameHint").textContent=names.length===0?"ไม่ใส่ชื่อก็เล่นได้ แต่เกมจะเรียกชื่อคนไม่ได้":names.length===1?"ใส่เพิ่มอีกอย่างน้อยหนึ่งคน":"พร้อมแล้ว "+names.length+" คน";
+    $("nameHint").textContent=names.length===0?"ไม่ใส่ก็เล่นได้":names.length+" คน";
   }
   function addName(){
     var v=$("nameInput").value.trim(); if(!v) return;
@@ -941,10 +1050,20 @@ h2.title{font-family:var(--display);font-weight:800;font-size:38px;line-height:1
     wh.items=list.map(function(nm,i){return {name:nm,w:1,col:WCOL[i%WCOL.length]}});
     wh.drawn=[]; wh.rot=-Math.PI/2-Math.PI/Math.max(list.length,1); $("wRes").innerHTML=""; whDraw(); whUi();
   }
+  wh.mode="names";
+  function whDares(){ return DARE_WHEEL.filter(function(d){return !(sober&&/^ดื่ม/.test(d[0]))}).map(function(d){return S(d[0])}); }
+  function whFull(label){ var d=DARE_WHEEL.filter(function(x){return S(x[0])===label})[0]; return d?S(d[1]):label; }
   SHOW.wheel=function(){
+    if(wh.mode==="dares"){ whDraw(); whUi(); return; }
     var list=names.slice();
     if(!wh.base.length||wh.base.join("|")!==list.join("|")){ wh.base=list; whFill(list); } else { whDraw(); whUi(); }
   };
+  document.querySelectorAll("[data-wmode]").forEach(function(b){ b.onclick=function(){
+    if(wh.spinning) return; wh.mode=b.dataset.wmode; wh.pendingRemove=null; $("wFull").hidden=true;
+    document.querySelectorAll("[data-wmode]").forEach(function(x){x.setAttribute("aria-pressed",x===b?"true":"false")});
+    $("wAddRow").hidden=wh.mode==="dares";
+    if(wh.mode==="dares"){ wh.auto=false; whFill(whDares()); } else { wh.auto=true; wh.base=names.slice(); whFill(wh.base.slice()); }
+  }; });
   function whConfetti(){
     var box=$("wRes");
     for(var i=0;i<28;i++){
@@ -965,7 +1084,7 @@ h2.title{font-family:var(--display);font-weight:800;font-size:38px;line-height:1
     if(wh.spinning||!wh.items.length) return;
     var pending=wh.pendingRemove; wh.pendingRemove=null;
     if(pending!=null&&wh.items[pending]){ whRemove(pending); setTimeout(whSpin,reduceMotion?50:620); return; }
-    $("wRes").innerHTML=""; wh.spinning=true; whUi();
+    $("wRes").innerHTML=""; $("wFull").hidden=true; wh.spinning=true; whUi();
     try{ac=ac||new(window.AudioContext||window.webkitAudioContext)()}catch(e){}
     var tot=whTotal(), pick=Math.floor(Math.random()*wh.items.length), acc=0;
     for(var i=0;i<pick;i++) acc+=wh.items[i].w;
@@ -986,7 +1105,8 @@ h2.title{font-family:var(--display);font-weight:800;font-size:38px;line-height:1
       $("wRes").innerHTML='<b>'+esc(nm)+'</b>'; whConfetti();
       beep(660,.12); setTimeout(function(){beep(990,.25)},120);
       try{navigator.vibrate&&navigator.vibrate([60,40,120])}catch(e){}
-      autoSay("ได้ "+nm,"ได้ "+nm);
+      if(wh.mode==="dares"){ var full=whFull(nm); $("wFull").hidden=false; $("wFull").innerHTML="<small>ต้องทำ</small>"+esc(full); autoSay(full); }
+      else autoSay("ได้ "+nm,"ได้ "+nm);
       wh.drawn.push(nm);
       if(wh.auto){
         if(wh.items.length===1){ whRemove(win); }
@@ -1005,7 +1125,84 @@ h2.title{font-family:var(--display);font-weight:800;font-size:38px;line-height:1
   }
   $("wAddBtn").onclick=whAddName;
   $("wAdd").addEventListener("keydown",function(e){if(e.key==="Enter"){e.preventDefault();whAddName()}});
-  $("wReset").onclick=function(){ if(wh.spinning) return; cancelAnimationFrame(wh.raf); wh.pendingRemove=null; whFill(wh.base.slice()); };
+  $("wReset").onclick=function(){ if(wh.spinning) return; cancelAnimationFrame(wh.raf); wh.pendingRemove=null; $("wFull").hidden=true; whFill(wh.mode==="dares"?whDares():wh.base.slice()); };
+
+
+  /* ================= BOMB (hot potato) ================= */
+  var bm={on:false,timer:0,end:0,start:0,round:0,passes:0,recent:[]};
+  function bombStop(){ clearTimeout(bm.timer); bm.on=false; $("bombCard").classList.remove("live"); }
+  LEAVE.push(bombStop);
+  SHOW.bomb=function(){ if(!bm.on){ $("bombCount").textContent=bm.round?"รอบที่ "+bm.round:""; } };
+  function boomSound(){
+    try{ ac=ac||new(window.AudioContext||window.webkitAudioContext)();
+      var len=ac.sampleRate*1.2, buf=ac.createBuffer(1,len,ac.sampleRate), d=buf.getChannelData(0);
+      for(var i=0;i<len;i++) d[i]=(Math.random()*2-1)*Math.pow(1-i/len,2.5);
+      var src=ac.createBufferSource(), f=ac.createBiquadFilter(), g=ac.createGain();
+      f.type="lowpass"; f.frequency.value=900; g.gain.value=.9; src.buffer=buf; src.connect(f); f.connect(g); g.connect(ac.destination); src.start();
+      var o=ac.createOscillator(), og=ac.createGain(); o.frequency.setValueAtTime(110,ac.currentTime); o.frequency.exponentialRampToValueAtTime(30,ac.currentTime+.8);
+      og.gain.setValueAtTime(.8,ac.currentTime); og.gain.exponentialRampToValueAtTime(.001,ac.currentTime+.9); o.connect(og); og.connect(ac.destination); o.start(); o.stop(ac.currentTime+.9);
+    }catch(e){}
+  }
+  function bombTick(){
+    if(!bm.on) return;
+    var now=Date.now(), left=bm.end-now;
+    if(left<=0){ bombBoom(); return; }
+    var frac=1-left/(bm.end-bm.start), gap=Math.max(110,900-820*frac);
+    beep(frac>.75?1500:1100,.035);
+    $("bombCard").style.setProperty("--beat",(gap*2/1000)+"s");
+    bm.timer=setTimeout(bombTick,gap);
+  }
+  function bombBoom(){
+    bm.on=false; var card=$("bombCard"); card.classList.remove("live"); card.classList.add("boom");
+    boomSound(); try{navigator.vibrate&&navigator.vibrate([400,80,250])}catch(e){}
+    if(!reduceMotion){ var fl=document.createElement("div"); fl.className="flash"; document.body.appendChild(fl); setTimeout(function(){fl.remove()},500); }
+    $("bombLead").textContent="ส่งต่อไป "+bm.passes+" ครั้ง";
+    $("bombCat").textContent="ตูม! "+S("คนที่ถือมือถืออยู่ดื่ม");
+    $("bombBtn").textContent="รอบใหม่";
+    autoSay(S("ตูม! คนที่ถือมือถืออยู่ดื่ม"));
+  }
+  $("bombBtn").onclick=function(){
+    if(bm.on){ bm.passes++; beep(700,.05); $("bombBtn").textContent="ส่งต่อแล้ว "+bm.passes+" · พูดแล้ว ส่งต่อ!"; return; }
+    try{ac=ac||new(window.AudioContext||window.webkitAudioContext)()}catch(e){}
+    var pool=BOMB_CATS.filter(function(c){return bm.recent.indexOf(c)<0}); var cat=rnd(pool.length?pool:BOMB_CATS);
+    bm.recent.push(cat); if(bm.recent.length>10) bm.recent.shift();
+    bm.round++; bm.passes=0; bm.on=true; bm.start=Date.now(); bm.end=bm.start+(15+Math.random()*30)*1000;
+    var card=$("bombCard"); card.classList.remove("boom"); card.classList.add("live");
+    $("bombLead").textContent="หมวด"; $("bombCat").textContent=cat; $("bombCount").textContent="รอบที่ "+bm.round;
+    $("bombBtn").textContent="พูดแล้ว ส่งต่อ!";
+    autoSay("หมวด "+cat);
+    bm.timer=setTimeout(bombTick,600);
+  };
+
+  /* ================= HIGH / LOW ================= */
+  var HLR=["2","3","4","5","6","7","8","9","10","J","Q","K","A"], HLS=["♠","♥","♦","♣"];
+  var hl={deck:[],cur:null,prev:null,streak:0,busy:false};
+  function hlNewDeck(){ hl.deck=[]; HLS.forEach(function(su){HLR.forEach(function(r,i){hl.deck.push({r:r,v:i,s:su})})}); shuffle(hl.deck); }
+  function hlCard(c,cls){ if(!c) return '<div class="pcard back '+(cls||"")+'"></div>';
+    var red=c.s==="♥"||c.s==="♦"; return '<div class="pcard '+(red?"red ":"")+(cls||"")+'"><span class="r1">'+c.r+c.s+'</span><span class="r2">'+c.s+'</span><span class="r3">'+c.r+c.s+'</span></div>'; }
+  function hlRender(flip){
+    $("hlRow").innerHTML=(hl.prev?hlCard(hl.prev,"small"):"")+hlCard(hl.cur,flip?"flip":"");
+    $("hlStreak").textContent=hl.streak; $("hlCount").textContent="เหลือในกอง "+hl.deck.length+" ใบ";
+  }
+  SHOW.hilo=function(){ if(!hl.cur){ hlNewDeck(); hl.cur=hl.deck.pop(); } hlRender(false); };
+  function hlGuess(up){
+    if(hl.busy) return; hl.busy=true;
+    if(!hl.deck.length){ hlNewDeck(); }
+    var next=hl.deck.pop(), ok=up?next.v>hl.cur.v:next.v<hl.cur.v, msg=$("hlMsg");
+    hl.prev=hl.cur; hl.cur=next; hlRender(true);
+    setTimeout(function(){
+      if(ok){ hl.streak++; msg.className="hlmsg ok"; msg.textContent="ถูก! รอด "+hl.streak+" ใบ ทายต่อ"; beep(990,.12); }
+      else {
+        var n=Math.max(1,hl.streak); msg.className="hlmsg bad";
+        msg.textContent=(next.v===hl.prev.v?"เท่ากัน! ":"ผิด! ")+S("ดื่ม "+n+" อึก")+" แล้วส่งต่อ";
+        beep(220,.35); try{navigator.vibrate&&navigator.vibrate(200)}catch(e){}
+        autoSay(S("ผิด! ดื่ม "+n+" อึก แล้วส่งต่อ")); hl.streak=0;
+      }
+      $("hlStreak").textContent=hl.streak; hl.busy=false;
+    }, reduceMotion?0:420);
+  }
+  $("hlHi").onclick=function(){hlGuess(true)};
+  $("hlLo").onclick=function(){hlGuess(false)};
 
   /* ================= MULTI-PHONE (room capability) =================
      The host phone keeps the game state in its own presence; players send
@@ -1035,6 +1232,7 @@ h2.title{font-family:var(--display);font-weight:800;font-size:38px;line-height:1
 
   function mpEnter(code,host,name){
     if(!RM){ if(rmState==="wait"&&rmP){ mp.busy=true; mp.err="รอระบบห้องเชื่อมต่อ แล้วจะเข้าห้องให้อัตโนมัติ…"; mpStatus(); rmP.then(function(r){ mp.busy=false; mp.err=r?"":""; mpStatus(); if(r) mpEnter(code,host,name); }); } return; }
+    mp.lastH=""; mp.votes={}; mp.answers={}; mp.taps={};
     mp.code=code; mp.host=host; mp.name=name; mp.act=0; mp.lastA=""; mp.seen={}; mp.deck=[]; mp.showWord=false; mp.spoken=""; mp.turnSeen=""; mp.err="";
     mp.st=host?{v:1,g:"lobby",order:[],lv:0,turn:null,ph:"draw",card:null,last:null,sb:sober,n:0,spy:null}:null;
     $("mpCreate").disabled=$("mpJoinBtn").disabled=true; $("mpStatus").textContent="กำลังเข้าห้อง…";
@@ -1087,7 +1285,19 @@ h2.title{font-family:var(--display);font-weight:800;font-size:38px;line-height:1
     var c=mp.deck.pop(); return c?{lv:c.lv,t:c.text}:null;
   }
   function mpHandle(peer,a){
-    var st=mp.st;
+    var st=mp.st, k=a.indexOf(":"), verb=k<0?a:a.slice(0,k), arg=k<0?"":a.slice(k+1);
+    if(st.g==="vote"&&st.vote&&st.vote.ph==="vote"&&verb==="vote"&&st.order.indexOf(arg)>-1){
+      mp.votes[peer]=arg; st.vote.n=st.order.filter(function(id){return mp.votes[id]}).length;
+      if(st.vote.n>=st.order.length) mpVoteReveal(true); return true;
+    }
+    if(st.g==="who"&&st.who&&st.who.ph==="write"&&verb==="ans"&&arg.trim()){
+      mp.answers[peer]=arg.trim().slice(0,80); st.who.n=st.order.filter(function(id){return mp.answers[id]}).length;
+      if(st.who.n>=st.order.length) mpWhoStart(true); return true;
+    }
+    if(st.g==="fast"&&st.fast&&st.fast.ph==="go"&&verb==="tap"&&mp.taps[peer]===undefined){
+      mp.taps[peer]=arg==="early"?-1:Math.max(0,Math.min(9999,parseInt(arg,10)||9999));
+      if(st.order.every(function(id){return mp.taps[id]!==undefined})) mpFastFinish(true); return true;
+    }
     if(st.g==="story"&&peer===st.turn){
       if(a==="draw"&&st.ph==="draw"){ st.card=mpDraw(); if(!st.card) return false; st.ph="card"; return true; }
       if((a==="tell"||a==="drink")&&st.ph==="card"){
@@ -1110,12 +1320,38 @@ h2.title{font-family:var(--display);font-weight:800;font-size:38px;line-height:1
   }); }
   function mpReveal(){ mpHostDo(function(st){ var w=st.spy.w, words={}; Object.keys(w).forEach(function(k){words[w[k]]=(words[w[k]]||0)+1});
     st.spy.rev=true; st.spy.liar=mp.liar; st.spy.lw=w[mp.liar]; st.spy.word=Object.keys(words).filter(function(x){return x!==w[mp.liar]})[0]||""; }); }
+  function mpVotePick(){
+    var pool=allParty().filter(function(c){return c.type==="vote"&&(c.pack==="gen"||packSel[c.pack])&&!off[c.id]&&!(sober&&ALC[c.text])});
+    var c=rnd(pool.length?pool:allParty().filter(function(c){return c.type==="vote"})); return S("ใครมีโอกาสมากที่สุด"+c.text);
+  }
+  function mpStartVote(){ mpHostDo(function(st){ mp.votes={}; st.g="vote"; st.vote={r:(st.vote&&st.vote.r||0)+1,q:mpVotePick(),ph:"vote",n:0,res:null,sb:sober}; }); }
+  function mpVoteReveal(inside){
+    var f=function(st){ var cnt={}; st.order.forEach(function(id){cnt[id]=0}); Object.keys(mp.votes).forEach(function(v){ if(cnt[mp.votes[v]]!==undefined) cnt[mp.votes[v]]++; });
+      st.vote.res=st.order.map(function(id){return [id,cnt[id]]}).sort(function(a,b){return b[1]-a[1]}); st.vote.ph="res"; };
+    if(inside) f(mp.st); else mpHostDo(f);
+  }
+  function mpStartWho(){ mpHostDo(function(st){ mp.answers={}; mp.whoList=[]; st.g="who"; st.who={r:(st.who&&st.who.r||0)+1,q:rnd(WHO_Q),ph:"write",n:0,cur:null,k:0,total:0,author:null,sb:sober}; }); }
+  function mpWhoStart(inside){
+    var f=function(st){ mp.whoList=shuffle(Object.keys(mp.answers)); var w=st.who; w.ph="guess"; w.k=0; w.total=mp.whoList.length; w.cur=mp.answers[mp.whoList[0]]||""; w.author=null; };
+    if(inside) f(mp.st); else mpHostDo(f);
+  }
+  function mpWhoReveal(){ mpHostDo(function(st){ st.who.author=mp.whoList[st.who.k]; }); }
+  function mpWhoNext(){ mpHostDo(function(st){ var w=st.who; w.k++; w.author=null; if(w.k>=w.total){ w.ph="done"; w.cur=null; } else w.cur=mp.answers[mp.whoList[w.k]]; }); }
+  function mpStartFast(){ mpHostDo(function(st){ mp.taps={}; var r=(st.fast&&st.fast.r||0)+1; st.g="fast"; st.fast={r:r,ph:"go",d:Math.round(2000+Math.random()*3500),res:null,sb:sober};
+    clearTimeout(mp.fastT); mp.fastT=setTimeout(function(){ if(mp.st&&mp.st.g==="fast"&&mp.st.fast.r===r&&mp.st.fast.ph==="go") mpFastFinish(false); }, mp.st.fast.d+8000); }); }
+  function mpFastFinish(inside){
+    var f=function(st){ clearTimeout(mp.fastT);
+      st.fast.res=st.order.map(function(id){var t=mp.taps[id];return [id,t===undefined?-2:t]}).sort(function(a,b){var x=a[1]<0?99999-a[1]:a[1],y=b[1]<0?99999-b[1]:b[1];return x-y}); st.fast.ph="res"; };
+    if(inside) f(mp.st); else mpHostDo(f);
+  }
   function mpLobby(){ mpHostDo(function(st){ st.g="lobby"; st.card=null; }); }
   $("mpLeave").onclick=function(){
     if(mp.room){ try{mp.unsub&&mp.unsub()}catch(e){} mp.room.presence({c:null,st:null,act:null,r:null,nm:null}).catch(function(){}); if(!mp.lobby) mp.room.leave().catch(function(){}); }
     mp.room=null; show("menu");
   };
 
+  function mpLiveText(st,order){ var el=$("mpLive"); if(!el||!st) return;
+    var n=st.g==="vote"&&st.vote?st.vote.n:st.g==="who"&&st.who?st.who.n:0; el.textContent=n+"/"+order.length+" คน"; }
   function mpRender(ps){
     if(!$("mpRoom").classList.contains("on")) return;
     var st=mp.st, body=$("mpBody"), names_={};
@@ -1136,7 +1372,10 @@ h2.title{font-family:var(--display);font-weight:800;font-size:38px;line-height:1
         h+='<div class="box"><small>บอกรหัสนี้ให้เพื่อน</small><span class="mpcode" style="font-size:48px">'+esc(mp.code.toUpperCase())+'</span></div>';
         h+='<p class="hint">มีคนในห้อง '+order.length+' คน เลือกเกมที่จะเล่น</p><div class="mpbtns">'+
           [1,2,3,0].map(function(lv){return '<button class="level" type="button" data-mpstory="'+lv+'"><b>เล่าหรือดื่ม · '+(lv?LEVELNAME[lv]:"ผสมทุกระดับ")+'</b></button>'}).join("")+
-          '<button class="level" type="button" data-mpspy="1"'+(order.length<3?' disabled':'')+'><b>คนโกหก</b><span>'+(order.length<3?'ต้องมีอย่างน้อย 3 คน':'แจกคำลับให้ทุกเครื่อง')+'</span></button></div>';
+          '<button class="level" type="button" data-mpspy="1"'+(order.length<3?' disabled':'')+'><b>คนโกหก</b><span>'+(order.length<3?'ต้องมีอย่างน้อย 3 คน':'แจกคำลับให้ทุกเครื่อง')+'</span></button>'+
+          '<button class="level" type="button" data-mpvote="1"'+(order.length<3?' disabled':'')+'><b>โหวตลับ</b><span>'+(order.length<3?'ต้องมีอย่างน้อย 3 คน':'โหวตในมือถือตัวเอง เฉลยพร้อมกัน')+'</span></button>'+
+          '<button class="level" type="button" data-mpwho="1"'+(order.length<3?' disabled':'')+'><b>ใครพิมพ์</b><span>'+(order.length<3?'ต้องมีอย่างน้อย 3 คน':'ทุกคนพิมพ์คำตอบ แล้วทายว่าใครเขียน')+'</span></button>'+
+          '<button class="level" type="button" data-mpfast="1"'+(order.length<2?' disabled':'')+'><b>กดเร็วชนะ</b><span>จอเขียวแล้วกด ช้าสุดดื่ม</span></button></div>';
       } else h+='<div class="passcard"><small>เข้าห้องแล้ว</small><strong style="font-size:30px">รอเจ้าของห้องเลือกเกม</strong><p>ชื่อคุณขึ้นด้านบนแล้ว</p></div>';
     } else if(st.g==="story"){
       var mine=st.turn===mp.me;
@@ -1161,7 +1400,56 @@ h2.title{font-family:var(--display);font-weight:800;font-size:38px;line-height:1
         if(mp.host) h+='<div class="row2"><button class="btn" style="background:var(--dare)" type="button" data-mpspy="1"'+(order.length<3?' disabled':'')+'>รอบใหม่</button><button class="btn ghost" type="button" data-mplobby="1">เปลี่ยนเกม</button></div>';
       }
     }
+    else if(st.g==="vote"&&st.vote){
+      var v=st.vote; if(mp.voteR!==v.r){ mp.voteR=v.r; mp.myVote=null; }
+      h+='<div class="card" data-type="vote" style="flex:none;min-height:150px;cursor:default"><span class="tag">โหวตลับ · ข้อ '+v.r+'</span><div class="main" style="font-size:clamp(24px,7vw,36px)">'+esc(v.q)+'</div></div>';
+      if(v.ph==="vote"){
+        h+='<p class="hint">แตะชื่อคนที่คุณจะโหวต เปลี่ยนใจได้จนกว่าจะเฉลย · <span id="mpLive"></span></p><div class="mpbtns">'+
+          order.map(function(id){return '<button class="level'+(mp.myVote===id?' picked':'')+'" type="button" data-mpvoteto="'+esc(id)+'"><b>'+esc(nm(id))+(id===mp.me?' (คุณ)':'')+'</b></button>'}).join("")+'</div>';
+        if(mp.host) h+='<button class="btn ghost" type="button" data-mpvotereveal="1">เฉลยเลย</button>';
+      } else if(v.res){
+        var max=v.res.length?v.res[0][1]:0;
+        h+='<div class="bars">'+v.res.map(function(r){var w=max?Math.round(r[1]/max*100):0;return '<div class="barrow'+(r[1]===max&&max>0?' top':'')+'"><span class="bn">'+esc(nm(r[0]))+'</span><span class="bb"><i style="width:'+w+'%"></i></span><span class="bc">'+r[1]+'</span></div>'}).join("")+'</div>';
+        var tops=v.res.filter(function(r){return r[1]===max&&max>0}).map(function(r){return nm(r[0])});
+        h+='<div class="box"><small>ได้โหวตมากที่สุด</small>'+esc(tops.join(", ")||"-")+' '+esc(wlS("ดื่ม!",v.sb))+'</div>';
+        if(mp.host) h+='<div class="row2"><button class="btn" style="background:var(--vote)" type="button" data-mpvote="1">ข้อต่อไป</button><button class="btn ghost" type="button" data-mplobby="1">เปลี่ยนเกม</button></div>';
+      }
+    }
+    else if(st.g==="who"&&st.who){
+      var wq=st.who; if(mp.whoR!==wq.r){ mp.whoR=wq.r; mp.myAns=null; }
+      h+='<div class="card" data-type="dare" style="flex:none;min-height:120px;cursor:default"><span class="tag">ใครพิมพ์ · รอบ '+wq.r+'</span><div class="main" style="font-size:clamp(22px,6.5vw,32px)">'+esc(wq.q)+'</div></div>';
+      if(wq.ph==="write"){
+        if(mp.myAns==null) h+='<textarea id="mpAns" maxlength="80" rows="3" placeholder="พิมพ์คำตอบของคุณ ไม่มีใครเห็นว่าใครเขียน" style="font:inherit;font-size:18px;padding:12px;border-radius:14px;border:2px solid var(--line);background:var(--panel);color:var(--text);resize:none"></textarea><button class="btn" style="background:var(--dare)" type="button" data-mpans="1">ส่งคำตอบ</button>';
+        else h+='<div class="box"><small>คำตอบของคุณ</small>'+esc(mp.myAns)+'</div>';
+        h+='<p class="hint">ส่งแล้ว <span id="mpLive"></span></p>';
+        if(mp.host) h+='<button class="btn ghost" type="button" data-mpwhostart="1">เริ่มทายเลย ไม่รอคนที่เหลือ</button>';
+      } else if(wq.ph==="guess"){
+        h+='<div class="passcard" style="flex:none;padding:18px"><small>คำตอบที่ '+(wq.k+1)+' จาก '+wq.total+'</small><strong style="color:var(--dare);font-size:clamp(26px,8vw,40px)">'+esc(wq.cur)+'</strong>'+
+          (wq.author?'<p>เขียนโดย <b style="color:var(--text)">'+esc(nm(wq.author))+'</b></p><p>'+esc(wlS("ใครทายผิดดื่ม ถ้าไม่มีใครทายถูก คนเขียนดื่ม",wq.sb))+'</p>':'<p>ทุกคนชี้พร้อมกันว่าใครเขียน</p>')+'</div>';
+        if(mp.host) h+=wq.author?'<button class="btn big" style="background:var(--dare)" type="button" data-mpwhonext="1">'+(wq.k+1<wq.total?'คำตอบต่อไป':'จบรอบ')+'</button>':'<button class="btn big" style="background:var(--dare)" type="button" data-mpwhoreveal="1">เฉลยว่าใครเขียน</button>';
+      } else {
+        h+='<div class="box">ครบทุกคำตอบแล้ว</div>';
+        if(mp.host) h+='<div class="row2"><button class="btn" style="background:var(--dare)" type="button" data-mpwho="1">รอบใหม่</button><button class="btn ghost" type="button" data-mplobby="1">เปลี่ยนเกม</button></div>';
+      }
+    }
+    else if(st.g==="fast"&&st.fast){
+      var fs=st.fast; if(mp.fastR!==fs.r){ mp.fastR=fs.r; clearTimeout(mp.fastLocalT); mp.fastLocal={ph:"wait",t0:0,ms:null};
+        if(fs.ph==="go"){ mp.fastLocalT=setTimeout(function(){ if(mp.fastLocal.ph==="wait"){ mp.fastLocal.ph="green"; mp.fastLocal.t0=performance.now(); beep(1200,.08); mpRender(mpPeers()); } }, fs.d); } }
+      var L=mp.fastLocal||{ph:"done"};
+      if(fs.ph==="go"){
+        if(L.ph==="wait") h+='<button class="fastbtn wait" type="button" data-mptap="1">รอ… อย่าเพิ่งกด<small>จอเขียวเมื่อไหร่ กดทันที</small></button>';
+        else if(L.ph==="green") h+='<button class="fastbtn go" type="button" data-mptap="1">กด!</button>';
+        else h+='<div class="fastbtn done">'+(L.ms<0?'กดก่อนเขียว!':L.ms+' ms')+'<small>รอคนอื่นกด</small></div>';
+      } else if(fs.res){
+        var valid=fs.res.filter(function(r){return r[1]>=0}), slow=valid.length>1?valid[valid.length-1][1]:null;
+        h+='<div class="bars">'+fs.res.map(function(r,i){var t=r[1];var lose=t<0||(slow!==null&&t===slow);return '<div class="barrow'+(lose?' top':'')+'"><span class="bn">'+(i+1)+'. '+esc(nm(r[0]))+'</span><span class="bc" style="flex:1;text-align:right">'+(t===-1?'กดก่อนเขียว':t===-2?'ไม่ได้กด':t+' ms')+(lose?' · '+esc(wlS("ดื่ม",fs.sb)):'')+'</span></div>'}).join("")+'</div>';
+        if(mp.host) h+='<div class="row2"><button class="btn" style="background:var(--never)" type="button" data-mpfast="1">อีกรอบ</button><button class="btn ghost" type="button" data-mplobby="1">เปลี่ยนเกม</button></div>';
+      }
+    }
+    if(h===mp.lastH&&!mp.err){ mpLiveText(st,order); return; }   // nothing changed: keep focus and typing
+    mp.lastH=h;
     body.innerHTML=h;
+    mpLiveText(st,order);
     var conn=mp.room&&mp.room.connected?mp.room.connected():false;
     if(mp.room&&mp.room.isPeer&&!mp.host&&!conn) body.insertAdjacentHTML("afterbegin",'<div class="box">หลุดจากเจ้าของห้อง กำลังต่อใหม่…</div>');
     $("mpDiag").textContent="สถานะ: "+(conn?"เชื่อมต่อแล้ว":"ยังไม่เชื่อมต่อ")+" · เห็นคนในห้อง "+ps.length+" คน · "+(mp.host?"คุณเป็นเจ้าของห้อง":(mp.hostPeer?"เจอเจ้าของห้องแล้ว":"ยังไม่เจอเจ้าของห้อง"))+" · "+(mp.lobby?"ห้องรวม ("+mp.joinErr+")":"ห้องแยก");
@@ -1170,6 +1458,17 @@ h2.title{font-family:var(--display);font-weight:800;font-size:38px;line-height:1
     body.querySelectorAll("[data-mpspy]").forEach(function(b){b.onclick=mpStartSpy});
     body.querySelectorAll("[data-mpreveal]").forEach(function(b){b.onclick=mpReveal});
     body.querySelectorAll("[data-mplobby]").forEach(function(b){b.onclick=mpLobby});
+    body.querySelectorAll("[data-mpvote]").forEach(function(b){b.onclick=mpStartVote});
+    body.querySelectorAll("[data-mpvotereveal]").forEach(function(b){b.onclick=function(){mpVoteReveal(false)}});
+    body.querySelectorAll("[data-mpvoteto]").forEach(function(b){b.onclick=function(){mp.myVote=b.dataset.mpvoteto; mpAct("vote:"+mp.myVote); mpRender(mpPeers());}});
+    body.querySelectorAll("[data-mpwho]").forEach(function(b){b.onclick=mpStartWho});
+    body.querySelectorAll("[data-mpwhostart]").forEach(function(b){b.onclick=function(){mpWhoStart(false)}});
+    body.querySelectorAll("[data-mpwhoreveal]").forEach(function(b){b.onclick=mpWhoReveal});
+    body.querySelectorAll("[data-mpwhonext]").forEach(function(b){b.onclick=mpWhoNext});
+    body.querySelectorAll("[data-mpans]").forEach(function(b){b.onclick=function(){var t=($("mpAns").value||"").trim().slice(0,80); if(!t) return; mp.myAns=t; mpAct("ans:"+t); mpRender(mpPeers());}});
+    body.querySelectorAll("[data-mpfast]").forEach(function(b){b.onclick=mpStartFast});
+    body.querySelectorAll("[data-mptap]").forEach(function(b){b.addEventListener("pointerdown",function(e){ e.preventDefault(); var L=mp.fastLocal; if(!L||L.ph==="done") return;
+      L.ms=L.ph==="green"?Math.round(performance.now()-L.t0):-1; L.ph="done"; clearTimeout(mp.fastLocalT); beep(L.ms<0?220:880,.1); mpAct("tap:"+(L.ms<0?"early":L.ms)); mpRender(mpPeers()); });});
     body.querySelectorAll("[data-mpword]").forEach(function(b){b.onclick=function(){mp.showWord=!mp.showWord;mpRender(mpPeers())}});
     body.querySelectorAll("[data-mpspeak]").forEach(function(b){b.onclick=function(){if(mp.st&&mp.st.card) say(mp.st.card.t)}});
     // notify + read aloud on the phone whose turn it is
