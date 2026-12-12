@@ -44,7 +44,7 @@ async function until(test) {
   assert.fail("Timed out waiting for " + test);
 }
 
-async function join(name, code, sober=false) {
+async function join(name, code, sober=false, staleData=false) {
   const { window:w } = new JSDOM(html, {
     url:"https://example.test/" + (code ? "?room="+code : ""),
     runScripts:"outside-only", pretendToBeVisual:true
@@ -65,6 +65,7 @@ async function join(name, code, sober=false) {
   const append = w.document.head.appendChild.bind(w.document.head);
   w.document.head.appendChild = el => {
     if (el.src?.endsWith("/net.js")) w.eval(read("net.js"));
+    if (el.src?.includes("/data.js?")) w.eval(read("data.js"));
     if (el.onload) queueMicrotask(() => el.onload());
     return append(el);
   };
@@ -75,7 +76,12 @@ async function join(name, code, sober=false) {
     if (ms===3400) { finish=fn; return 0; }
     return delay(fn,ms,...rest);
   };
-  for (const script of scripts) w.eval(script);
+  for (const script of scripts) {
+    w.eval(script);
+    if (staleData && script===scripts[0]) {
+      w.pkChipText=w.pkStartMix=w.pkNewHand=undefined;
+    }
+  }
   if (!code) click("#modeOnline");
   find("#mpName").value = name;
   click(code ? "#mpJoinBtn" : "#mpCreate");
@@ -83,7 +89,29 @@ async function join(name, code, sober=false) {
   return { w, find, click, result, reveal:() => { assert.ok(finish); finish(); finish=null; } };
 }
 
+async function staleLobby() {
+  const host=await join("โฮสต์",null,false,true);
+  const code=host.find("#mpCodeTxt").textContent;
+  const guest=await join("เพื่อน",code);
+  await until(() => !host.find('[data-mpgo="wheel"]').disabled);
+  assert.equal(host.find("[data-pkstart]"),null);
+  host.click('[data-mpgo="wheel"]');
+  await until(() => guest.find("#mpWheel"));
+  host.click("[data-mplobby]");
+  await until(() => guest.find("[data-mpsg]"));
+  host.click("[data-mpretry]");
+  await until(() => host.find("[data-pkstart]"));
+  assert.equal(host.find("#mpCodeTxt").textContent,code);
+  assert.equal(host.find("[data-pkstart]").disabled,false);
+  guest.click("#mpLeave");
+  host.click("#mpLeave");
+  console.log("PASS host with stale data can start wheel and reload poker in the same room");
+}
+
 async function run() {
+  const version=require("node:crypto").createHash("sha256").update(read("data.js").replace(/\r\n/g,"\n")).digest("hex").slice(0,12);
+  assert.ok(html.includes('src="data.js?v='+version+'"'), "Update the data.js cache version to "+version);
+  await staleLobby();
   const host=await join("มะลิ", null, true);
   const code=host.find("#mpCodeTxt").textContent;
   const start='[data-mpgo="wheel"]', suggest='[data-mpsg="wheel"]', spin="[data-mpspin]";

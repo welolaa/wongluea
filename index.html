@@ -622,7 +622,7 @@ h2.title{font-family:var(--display);font-weight:800;font-size:38px;line-height:1
   <button class="btn" id="timerClose" type="button">ปิด</button>
 </div>
 
-<script src="data.js"></script>
+<script id="gameData" src="data.js?v=b2d55b7c90b6"></script>
 <script src="voice.js"></script>
 <script>
 (function(){
@@ -1572,7 +1572,24 @@ h2.title{font-family:var(--display);font-weight:800;font-size:38px;line-height:1
     mp.room=null; mp.pending=""; show("mpJoin");
   };
 
+  // An older cached data.js may still have the card evaluator but no chip helpers.
+  function mpPokerReady(){
+    return typeof pkChipText==="function"&&typeof pkStartMix==="function"&&typeof pkNewHand==="function";
+  }
+  function mpDataNotice(message){
+    return '<div class="box">'+esc(message)+'</div><button class="btn ghost" type="button" data-mpretry>โหลดข้อมูลเกมอีกครั้ง</button>';
+  }
+  function mpRetryData(){
+    var btn=this;
+    btn.disabled=true; btn.textContent="กำลังโหลด…";
+    function failed(){ btn.disabled=false; btn.textContent="โหลดไม่สำเร็จ แตะเพื่อลองอีกครั้ง"; }
+    loadJs($("gameData").src+"&retry="+Date.now()).then(function(){
+      if(!mpPokerReady()||typeof LEVELNAME==="undefined"||typeof wlS!=="function"){ failed(); return; }
+      if(mp.room) mpRender(mpPeers());
+    },failed);
+  }
   function mpPkLobbyHtml(st,order){
+    if(!mpPokerReady()) return mpDataNotice("โหลดข้อมูลโป๊กเกอร์ไม่ครบ เลือกเกมอื่นได้เลย");
     var c=pkCfg, cont=st.poker&&st.poker.stacks, h='<div class="pkcfg"><b>โป๊กเกอร์ Texas Hold\'em</b>';
     if(cont){
       h+='<p class="hint">มียอดชิปจากตาก่อนอยู่ เล่นต่อได้ หรือเริ่มวงใหม่เพื่อรีเซ็ตชิปทุกคน</p><div class="row2"><button class="btn" style="background:var(--never)" type="button" data-pkstart="1"'+(order.length<2?' disabled':'')+'>เล่นต่อ</button><button class="btn ghost" type="button" data-pkreset="1"'+(order.length<2?' disabled':'')+'>เริ่มวงใหม่</button></div></div>';
@@ -1692,6 +1709,8 @@ h2.title{font-family:var(--display);font-weight:800;font-size:38px;line-height:1
     if(mp.err) h+='<div class="box">'+esc(mp.err)+'</div>';
     if(!st){
       h+='<div class="passcard"><small>ห้อง '+esc(mp.code.toUpperCase())+'</small><strong style="font-size:30px">รอเจ้าของห้อง…</strong><p>'+((Date.now()-(mp.t0||0))>8000?'ยังไม่เจอเจ้าของห้อง เช็กว่า 1) รหัสตรงกับบนจอเจ้าของห้อง 2) มือถือเจ้าของห้องยังเปิดหน้านี้ค้างไว้ 3) ทั้งสองเครื่องเปิดเว็บเวอร์ชันล่าสุด (รีเฟรชหน้า)':'กำลังหาเจ้าของห้อง')+'</p></div>';
+    } else if(typeof LEVELNAME==="undefined"||typeof wlS!=="function"||(st.g==="poker"&&!mpPokerReady())){
+      h+=mpDataNotice("ข้อมูลเกมไม่ครบ ลองโหลดอีกครั้งโดยไม่ต้องออกจากห้อง");
     } else if(st.g==="lobby"){
       if(mp.host){
         h+='<div class="box"><small>บอกรหัสนี้ให้เพื่อน</small><span class="mpcode" style="font-size:48px">'+esc(mp.code.toUpperCase())+'</span></div>'+mpLinkHtml()+mpSugHtml(st,order,nm);
@@ -1783,6 +1802,7 @@ h2.title{font-family:var(--display);font-weight:800;font-size:38px;line-height:1
     var conn=mp.room&&mp.room.connected?mp.room.connected():false;
     if(mp.room&&mp.room.isPeer&&!mp.host&&!conn) body.insertAdjacentHTML("afterbegin",'<div class="box">หลุดจากเจ้าของห้อง กำลังต่อใหม่…</div>');
     $("mpDiag").textContent="สถานะ: "+(conn?"เชื่อมต่อแล้ว":"ยังไม่เชื่อมต่อ")+" · เห็นคนในห้อง "+ps.length+" คน · "+(mp.host?"คุณเป็นเจ้าของห้อง":(mp.hostPeer?"เจอเจ้าของห้องแล้ว":"ยังไม่เจอเจ้าของห้อง"))+" · "+(mp.lobby?"ห้องรวม ("+mp.joinErr+")":"ห้องแยก");
+    body.querySelectorAll("[data-mpretry]").forEach(function(b){b.onclick=mpRetryData});
     body.querySelectorAll("[data-mpact]").forEach(function(b){b.onclick=function(){b.disabled=true;mpAct(b.dataset.mpact)}});
     body.querySelectorAll("[data-mpstory]").forEach(function(b){b.onclick=function(){mpStartStory(+b.dataset.mpstory)}});
     body.querySelectorAll("[data-mpspy]").forEach(function(b){b.onclick=mpStartSpy});
