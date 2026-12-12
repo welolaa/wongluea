@@ -102,10 +102,19 @@ h2.title{font-family:var(--display);font-weight:800;font-size:38px;line-height:1
   .libbtn{background:transparent;border:2px dashed var(--muted);color:var(--text);width:100%}
   .safe{color:var(--muted);font-size:13px;text-align:center;margin:0}
   </style>
+  <section id="mode" class="screen scroll" aria-label="เลือกวิธีเล่น">
+    <div class="brand"><h1>วง<span>เหล้า</span></h1><p>วันนี้เล่นกันแบบไหน</p></div>
+    <div class="tiles" style="grid-template-columns:1fr">
+      <button class="tile" style="--c:var(--vote)" id="modeSolo" type="button"><span class="ti"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="7" y="2.5" width="10" height="19" rx="2.5"/><path d="M11 18.5h2"/></svg></span><b>เครื่องเดียว</b><span class="tt">วางมือถือกลางวง หรือส่งต่อกันเล่น</span><span class="tm">การ์ด วงล้อ คิงส์ ระเบิด และอีกหลายเกม</span></button>
+      <button class="tile" style="--c:var(--story)" id="modeOnline" type="button"><span class="ti"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="2.5" y="6" width="8" height="14" rx="2"/><rect x="13.5" y="4" width="8" height="14" rx="2"/></svg></span><b>ออนไลน์ในวง</b><span class="tt">ทุกคนใช้มือถือตัวเอง สร้างห้องแล้วแชร์ลิงก์</span><span class="tm">โป๊กเกอร์ คนโกหก โหวตลับ และอื่นๆ</span></button>
+    </div>
+    <p class="safe">เปลี่ยนโหมดได้ทุกเมื่อ</p>
+  </section>
   <section id="menu" class="screen scroll on" aria-label="เมนูเกม">
     <div class="brand">
       <h1>วง<span>เหล้า</span></h1>
       <p>เลือกเกม แล้ววางมือถือกลางวงได้เลย</p>
+      <button type="button" class="pill" id="modeChange" style="margin-top:10px">เปลี่ยนโหมดการเล่น</button>
     </div>
     <div class="crew">
       <h3><label for="nameInput">คนในวง</label><em id="nameHint"></em></h3>
@@ -125,15 +134,6 @@ h2.title{font-family:var(--display);font-weight:800;font-size:38px;line-height:1
 <button class="tile"  style="--c:var(--never);animation-delay:175ms" data-go="hilo" type="button"><span class="ti"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 20V5M4 9l4-4 4 4M16 4v15M12 15l4 4 4-4"/></svg></span><b>สูงหรือต่ำ</b><span class="tt">ทายไพ่ใบต่อไป ยิ่งรอดยิ่งเสี่ยง</span><span class="tm">ส่งต่อกัน</span></button>
 <button class="tile"  style="--c:var(--never);animation-delay:210ms" data-go="guessSetup" type="button"><span class="ti"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M9.5 9.5a2.5 2.5 0 1 1 3.6 2.2c-.7.4-1.1 1-1.1 1.8M12 16.5v.5"/></svg></span><b>ทายคำใบ้</b><span class="tt">แนบหน้าผาก เพื่อนใบ้ให้ทาย</span><span class="tm">คนละตา</span></button>
 <button class="tile"  style="--c:var(--dare);animation-delay:245ms" data-go="spySetup" type="button"><span class="ti"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M2 12s3.6-6.5 10-6.5S22 12 22 12s-3.6 6.5-10 6.5S2 12 2 12z"/><circle cx="12" cy="12" r="3"/></svg></span><b>คนโกหก</b><span class="tt">จับให้ได้ว่าใครได้คำต่าง</span><span class="tm">ส่งต่อกัน</span></button>
-    </div>
-    <h2 class="sec">ทุกคนใช้มือถือตัวเอง<span>สร้างห้อง ใส่รหัส แล้วเลือกเกมในห้อง ไม่ต้องส่งมือถือ</span></h2>
-    <div class="tiles multi">
-<button class="tile" style="--c:var(--never);animation-delay:0ms" data-go="mpJoin" type="button"><span class="ti"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3c3 4 7 6 7 10a4 4 0 0 1-6.5 3.1L13.5 21h-3l1-4.9A4 4 0 0 1 5 13c0-4 4-6 7-10z"/></svg></span><b>โป๊กเกอร์</b><span class="tt">Texas Hold'em ไพ่ลับขึ้นจอตัวเอง เว็บนับชิปให้ทั้งวง</span><span class="tm">2 คนขึ้นไป · สร้างห้องแล้วเลือกในห้อง</span></button>
-<button class="tile"  style="--c:var(--story);animation-delay:280ms" data-go="mpJoin" type="button"><span class="ti"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 20V10M10 20V4M16 20v-7M21 20H3"/></svg></span><b>โหวตลับ</b><span class="tt">โหวตในมือถือตัวเอง เฉลยพร้อมกัน</span><span class="tm">3 คนขึ้นไป</span></button>
-<button class="tile"  style="--c:var(--dare);animation-delay:315ms" data-go="mpJoin" type="button"><span class="ti"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 20l1-5L16 4l4 4L9 19z"/><path d="M14 6l4 4"/></svg></span><b>ใครพิมพ์</b><span class="tt">ทายว่าคำตอบนี้ใครเขียน</span><span class="tm">3 คนขึ้นไป</span></button>
-<button class="tile"  style="--c:var(--never);animation-delay:350ms" data-go="mpJoin" type="button"><span class="ti"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M13 2 4 14h7l-1 8 9-12h-7z"/></svg></span><b>กดเร็วชนะ</b><span class="tt">จอเขียวแล้วกด ช้าสุดดื่ม</span><span class="tm">2 คนขึ้นไป</span></button>
-<button class="tile"  style="--c:var(--story);animation-delay:385ms" data-go="mpJoin" type="button"><span class="ti"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 5h16v11H9l-5 4z"/><path d="M8 9.5h8M8 12.5h5"/></svg></span><b>เล่าหรือดื่ม</b><span class="tt">ถึงตาใคร ขึ้นบนเครื่องคนนั้น</span><span class="tm">2 คนขึ้นไป</span></button>
-<button class="tile"  style="--c:var(--dare);animation-delay:420ms" data-go="mpJoin" type="button"><span class="ti"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M2 12s3.6-6.5 10-6.5S22 12 22 12s-3.6 6.5-10 6.5S2 12 2 12z"/><circle cx="12" cy="12" r="3"/></svg></span><b>คนโกหก</b><span class="tt">คำลับขึ้นบนจอตัวเอง</span><span class="tm">3 คนขึ้นไป</span></button>
     </div>
     <details class="set">
       <summary>เสียงอ่านและโหมด</summary>
@@ -424,16 +424,16 @@ h2.title{font-family:var(--display);font-weight:800;font-size:38px;line-height:1
   .mpword{flex:1;min-height:180px;border-radius:28px;border:0;background:var(--dare);color:var(--ink);font-family:var(--display);font-weight:800;font-size:clamp(40px,13vw,72px);cursor:pointer;padding:20px;overflow-wrap:anywhere}
   .mpword.hid{background:var(--panel);color:var(--muted);font-size:24px;border:2px dashed var(--muted)}
   </style>
-  <section id="mpJoin" class="screen scroll" aria-label="เล่นหลายเครื่อง">
-    <div class="bar"><button type="button" class="pill" data-back>&larr; เมนู</button></div>
-    <h2 class="title" style="color:var(--story)">เล่นหลายเครื่อง</h2>
+  <section id="mpJoin" class="screen scroll" aria-label="เล่นออนไลน์">
+    <div class="bar"><button type="button" class="pill" id="mpBackMode">&larr; เปลี่ยนโหมด</button></div>
+    <h2 class="title" style="color:var(--story)" id="mpJoinTitle">ออนไลน์ในวง</h2>
     <p class="hint">ทุกคนเปิดเว็บนี้ในมือถือของตัวเอง คนหนึ่งสร้างห้อง แล้วบอกรหัสห้องให้คนอื่นใส่ ตอนนี้เล่นได้สองเกม คือ เล่าหรือดื่ม กับ คนโกหก</p>
     <div class="field">
       <label for="mpName">ชื่อของคุณ</label>
       <div class="addrow"><input id="mpName" type="text" maxlength="14" placeholder="ชื่อเล่นที่เพื่อนจะเห็น" autocomplete="off"></div>
     </div>
     <button class="btn big" style="background:var(--story)" id="mpCreate" type="button">สร้างห้องใหม่</button>
-    <div class="addrow">
+    <div class="addrow" id="mpCodeRow">
       <input id="mpCodeIn" type="text" inputmode="numeric" pattern="[0-9]*" maxlength="4" placeholder="รหัสห้อง 4 หลัก" autocomplete="off" aria-label="รหัสห้อง">
       <button class="btn" id="mpJoinBtn" type="button">เข้าห้อง</button>
     </div>
@@ -1277,7 +1277,9 @@ h2.title{font-family:var(--display);font-weight:800;font-size:38px;line-height:1
     $("mpStatus").textContent = mp.err || (rmState==="ok"?"✓ พร้อมเชื่อมต่อ":rmState==="wait"?"กำลังเชื่อมต่อระบบห้อง… "+Math.round((Date.now()-rmT0)/1000)+" วินาที (อาจนานถึง 1 นาที กดปุ่มรอไว้ได้เลย)":"✗ หน้านี้เชื่อมต่อระบบห้องไม่ได้ เปิดหน้าเว็บผ่าน claude.ai โดยล็อกอินบัญชีที่ได้รับเชิญ (ลิงก์สาธารณะใช้ไม่ได้)");
     $("mpCreate").disabled=$("mpJoinBtn").disabled=(rmState==="no"||mp.busy);
   }
-  SHOW.mpJoin=function(){ $("mpName").value=load("wongluea-myname","")||names[0]||""; mp.err=""; mpStatus(); };
+  SHOW.mpJoin=function(){ $("mpName").value=load("wongluea-myname","")||names[0]||""; mp.err="";
+    var pc=mp.pending||""; $("mpCreate").hidden=!!pc; $("mpJoinTitle").textContent=pc?"เข้าห้อง "+pc:"ออนไลน์ในวง";
+    if(pc) $("mpCodeIn").value=pc; $("mpJoinBtn").textContent=pc?"เข้าห้อง "+pc:"เข้าห้อง"; mpStatus(); };
   function mpName(){ var v=$("mpName").value.trim().slice(0,14); if(!v){ mp.err="ใส่ชื่อของคุณก่อน"; mpStatus(); $("mpName").focus(); return ""; } save("wongluea-myname",v); return v; }
   function mpNewCode(){var c="";for(var i=0;i<4;i++)c+=Math.floor(Math.random()*10);return c}
   $("mpCreate").onclick=function(){ var n=mpName(); if(n) mpEnter(mpNewCode(),true,n); };
@@ -1301,7 +1303,7 @@ h2.title{font-family:var(--display);font-weight:800;font-size:38px;line-height:1
       if(!r) return;
       mp.room=r;
       mp.unsub=r.onPeers(mpTick,function(e){ mp.err=(e&&e.code==="name_taken")?"ชื่อนี้มีคนในห้องใช้แล้ว ออกแล้วเข้าใหม่ด้วยชื่ออื่น":(e&&e.code==="not_granted")?"บัญชีนี้เข้าห้องไม่ได้ ต้องได้รับเชิญเข้าหน้าเว็บนี้ก่อน":"การเชื่อมต่อหลุด ลองออกแล้วเข้าห้องใหม่"; mpRender(mpPeers()); });
-      mpPub(); show("mpRoom"); $("mpCodeTxt").textContent=code.toUpperCase(); mpTick();
+      try{history.replaceState(null,"",location.pathname)}catch(e){} mp.pending=""; mpPub(); show("mpRoom"); $("mpCodeTxt").textContent=code.toUpperCase(); mpTick();
     });
   }
   setInterval(function(){ if(mp.room&&$("mpRoom").classList.contains("on")&&!mp.st) mpRender(mpPeers()); },2000);
@@ -1343,6 +1345,9 @@ h2.title{font-family:var(--display);font-weight:800;font-size:38px;line-height:1
   }
   function mpHandle(peer,a){
     var st=mp.st, k=a.indexOf(":"), verb=k<0?a:a.slice(0,k), arg=k<0?"":a.slice(k+1);
+    if(verb==="sg"&&st.g==="lobby"&&mp.host&&peer!==mp.me&&MPG.some(function(g){return g.id===arg})){
+      st.sug=st.sug||{}; if(st.sug[peer]===arg) delete st.sug[peer]; else st.sug[peer]=arg; return true;
+    }
     if(st.g==="vote"&&st.vote&&st.vote.ph==="vote"&&verb==="vote"&&st.order.indexOf(arg)>-1){
       mp.votes[peer]=arg; st.vote.n=st.order.filter(function(id){return mp.votes[id]}).length;
       if(st.vote.n>=st.order.length) mpVoteReveal(true); return true;
@@ -1369,7 +1374,7 @@ h2.title{font-family:var(--display);font-weight:800;font-size:38px;line-height:1
     if(mp.host){ if(mpHandle(mp.me,a)){ mp.st.v++; mpPub(); mpTick(); } }
     else { mp.act++; mp.lastA=a; mpPub(); }
   }
-  function mpHostDo(fn){ if(!mp.host) return; fn(mp.st); mp.st.v++; mpPub(); mpTick(); }
+  function mpHostDo(fn){ if(!mp.host) return; fn(mp.st); if(mp.st.g!=="lobby") mp.st.sug={}; mp.st.v++; mpPub(); mpTick(); }
   function mpStartStory(lv){ mpHostDo(function(st){ st.g="story"; st.lv=lv; st.turn=st.order[0]||null; st.ph="draw"; st.card=null; st.last=null; st.sb=sober; st.n=0; mp.deck=[]; }); }
   function mpStartSpy(){ mpHostDo(function(st){
     var pair=shuffle(rnd(SPYPAIRS).slice()), liar=rnd(st.order), w={};
@@ -1432,10 +1437,33 @@ h2.title{font-family:var(--display);font-weight:800;font-size:38px;line-height:1
     if(p.toAct===id) pkAct(p,id,"fold"); else { p.folded.push(id); if(pkLive(p).length===1) p.ready="win"; }
     if(p.ready==="win") pkSettle(p,mp.pkBoard);
   }
+  var MPG=[{id:"story",t:"เล่าหรือดื่ม",min:2},{id:"spy",t:"คนโกหก",min:3},{id:"vote",t:"โหวตลับ",min:3},{id:"who",t:"ใครพิมพ์",min:3},{id:"fast",t:"กดเร็วชนะ",min:2},{id:"poker",t:"โป๊กเกอร์",min:2}];
+  function mpLink(){ var base=location.origin&&location.origin!=="null"?location.origin+location.pathname:location.href.split("?")[0]; return base+"?room="+mp.code; }
+  function mpLinkHtml(){ return '<div class="box"><small>ลิงก์ชวนเพื่อน</small><span style="word-break:break-all;font-size:14px">'+esc(mpLink())+'</span><div class="row2" style="margin-top:8px"><button class="btn" type="button" data-mpcopy="1">คัดลอกลิงก์</button><button class="btn" type="button" data-mpshare="1">แชร์</button></div></div>'; }
+  function mpCopy(txt,btn){
+    function ok(){ if(btn){ var o=btn.textContent; btn.textContent="คัดลอกแล้ว ✓"; setTimeout(function(){btn.textContent=o},1500); } }
+    if(navigator.clipboard&&navigator.clipboard.writeText){ navigator.clipboard.writeText(txt).then(ok,function(){fb()}); } else fb();
+    function fb(){ var t=document.createElement("textarea"); t.value=txt; t.style.position="fixed"; t.style.opacity="0"; document.body.appendChild(t); t.select(); try{document.execCommand("copy");ok()}catch(e){} document.body.removeChild(t); }
+  }
+  function mpSugHtml(st,order,nm){
+    var sug=st.sug||{}, by={}; Object.keys(sug).forEach(function(id){ if(order.indexOf(id)>-1) (by[sug[id]]=by[sug[id]]||[]).push(nm(id)); });
+    var rows=MPG.filter(function(g){return by[g.id]}).sort(function(a,b){return by[b.id].length-by[a.id].length});
+    if(!rows.length) return '';
+    return '<div class="box"><small>เพื่อนเสนอเกม</small>'+rows.map(function(g){
+      var dis=order.length<g.min;
+      return '<div style="display:flex;align-items:center;gap:10px;margin-top:8px"><div style="flex:1"><b>'+esc(g.t)+' ('+by[g.id].length+')</b><br><span style="font-size:13px;color:var(--muted)">'+esc(by[g.id].join(", "))+'</span></div>'+
+        (g.id==="poker"?'<span style="font-size:12px;color:var(--muted)">ตั้งชิปด้านล่าง<br>แล้วกดเริ่ม</span>':'<button class="btn" type="button" data-mpgo="'+g.id+'"'+(dis?' disabled':'')+'>เล่นเลย</button>')+'</div>';
+    }).join("")+'</div>';
+  }
+  function mpGuestLobby(st,order){
+    var sug=st.sug||{}, mine=sug[mp.me], cnt={}; Object.keys(sug).forEach(function(id){ if(order.indexOf(id)>-1) cnt[sug[id]]=(cnt[sug[id]]||0)+1; });
+    return '<div class="passcard" style="flex:none;padding:18px"><small>เข้าห้องแล้ว</small><strong style="font-size:26px">รอเจ้าของห้องเลือกเกม</strong><p>แตะเกมที่อยากเล่นเพื่อเสนอ (แตะซ้ำเพื่อยกเลิก)</p></div>'+
+      '<div class="mpbtns">'+MPG.map(function(g){ return '<button class="level" type="button" data-mpsg="'+g.id+'"'+(mine===g.id?' style="border-color:var(--story)"':'')+'><b>'+(mine===g.id?'✓ ':'')+esc(g.t)+'</b><span>'+(cnt[g.id]?cnt[g.id]+' คนเสนอ':'เสนอเกมนี้')+'</span></button>'; }).join("")+'</div>'+mpLinkHtml();
+  }
   function mpLobby(){ mpHostDo(function(st){ st.g="lobby"; st.card=null; }); }
   $("mpLeave").onclick=function(){
     if(mp.room){ try{mp.unsub&&mp.unsub()}catch(e){} mp.room.presence({c:null,st:null,act:null,r:null,nm:null}).catch(function(){}); if(!mp.lobby) mp.room.leave().catch(function(){}); }
-    mp.room=null; show("menu");
+    mp.room=null; mp.pending=""; show("mpJoin");
   };
 
   function mpPkLobbyHtml(st,order){
@@ -1560,7 +1588,7 @@ h2.title{font-family:var(--display);font-weight:800;font-size:38px;line-height:1
       h+='<div class="passcard"><small>ห้อง '+esc(mp.code.toUpperCase())+'</small><strong style="font-size:30px">รอเจ้าของห้อง…</strong><p>'+((Date.now()-(mp.t0||0))>8000?'ยังไม่เจอเจ้าของห้อง เช็กว่า 1) รหัสตรงกับบนจอเจ้าของห้อง 2) มือถือเจ้าของห้องยังเปิดหน้านี้ค้างไว้ 3) ทั้งสองเครื่องเปิดเว็บเวอร์ชันล่าสุด (รีเฟรชหน้า)':'กำลังหาเจ้าของห้อง')+'</p></div>';
     } else if(st.g==="lobby"){
       if(mp.host){
-        h+='<div class="box"><small>บอกรหัสนี้ให้เพื่อน</small><span class="mpcode" style="font-size:48px">'+esc(mp.code.toUpperCase())+'</span></div>';
+        h+='<div class="box"><small>บอกรหัสนี้ให้เพื่อน</small><span class="mpcode" style="font-size:48px">'+esc(mp.code.toUpperCase())+'</span></div>'+mpLinkHtml()+mpSugHtml(st,order,nm);
         h+='<p class="hint">มีคนในห้อง '+order.length+' คน เลือกเกมที่จะเล่น</p><div class="mpbtns">'+
           [1,2,3,0].map(function(lv){return '<button class="level" type="button" data-mpstory="'+lv+'"><b>เล่าหรือดื่ม · '+(lv?LEVELNAME[lv]:"ผสมทุกระดับ")+'</b></button>'}).join("")+
           '<button class="level" type="button" data-mpspy="1"'+(order.length<3?' disabled':'')+'><b>คนโกหก</b><span>'+(order.length<3?'ต้องมีอย่างน้อย 3 คน':'แจกคำลับให้ทุกเครื่อง')+'</span></button>'+
@@ -1568,7 +1596,7 @@ h2.title{font-family:var(--display);font-weight:800;font-size:38px;line-height:1
           '<button class="level" type="button" data-mpwho="1"'+(order.length<3?' disabled':'')+'><b>ใครพิมพ์</b><span>'+(order.length<3?'ต้องมีอย่างน้อย 3 คน':'ทุกคนพิมพ์คำตอบ แล้วทายว่าใครเขียน')+'</span></button>'+
           '<button class="level" type="button" data-mpfast="1"'+(order.length<2?' disabled':'')+'><b>กดเร็วชนะ</b><span>จอเขียวแล้วกด ช้าสุดดื่ม</span></button>'+
           '</div>'+mpPkLobbyHtml(st,order);
-      } else h+='<div class="passcard"><small>เข้าห้องแล้ว</small><strong style="font-size:30px">รอเจ้าของห้องเลือกเกม</strong><p>ชื่อคุณขึ้นด้านบนแล้ว</p></div>';
+      } else h+=mpGuestLobby(st,order);
     } else if(st.g==="story"){
       var mine=st.turn===mp.me;
       if(st.last){ var lp=nm(st.last.p); h+='<div class="box"><small>ตาที่แล้ว</small>'+esc(lp)+(st.last.a==="tell"?' เล่าแล้ว':(st.sb?' ไม่เล่า รับโทษ: '+esc(st.last.pen||""):' ไม่เล่า ดื่ม'))+'</div>'; }
@@ -1649,6 +1677,10 @@ h2.title{font-family:var(--display);font-weight:800;font-size:38px;line-height:1
     body.querySelectorAll("[data-mpact]").forEach(function(b){b.onclick=function(){b.disabled=true;mpAct(b.dataset.mpact)}});
     body.querySelectorAll("[data-mpstory]").forEach(function(b){b.onclick=function(){mpStartStory(+b.dataset.mpstory)}});
     body.querySelectorAll("[data-mpspy]").forEach(function(b){b.onclick=mpStartSpy});
+    body.querySelectorAll("[data-mpsg]").forEach(function(b){b.onclick=function(){ mpAct("sg:"+b.dataset.mpsg); }});
+    body.querySelectorAll("[data-mpcopy]").forEach(function(b){b.onclick=function(){ mpCopy(mpLink(),b); }});
+    body.querySelectorAll("[data-mpshare]").forEach(function(b){b.onclick=function(){ if(navigator.share){ navigator.share({title:"วงเหล้า",text:"เข้าห้อง "+mp.code+" เล่นเกมด้วยกัน",url:mpLink()}).catch(function(){}); } else mpCopy(mpLink(),b); }});
+    body.querySelectorAll("[data-mpgo]").forEach(function(b){b.onclick=function(){ var g=b.dataset.mpgo; if(g==="story") mpStartStory(0); else if(g==="spy") mpStartSpy(); else if(g==="vote") mpStartVote(); else if(g==="who") mpStartWho(); else if(g==="fast") mpStartFast(); }});
     body.querySelectorAll("[data-mpreveal]").forEach(function(b){b.onclick=mpReveal});
     body.querySelectorAll("[data-mplobby]").forEach(function(b){b.onclick=mpLobby});
     body.querySelectorAll("[data-mpvote]").forEach(function(b){b.onclick=mpStartVote});
@@ -1691,7 +1723,19 @@ h2.title{font-family:var(--display);font-weight:800;font-size:38px;line-height:1
   document.addEventListener("keydown",function(e){
     if($("play").classList.contains("on")&&(e.key===" "||e.key==="ArrowRight")&&document.activeElement.tagName!=="BUTTON"){e.preventDefault();nextCard()}
   });
+  /* ===== mode select (solo / online) ===== */
+  function setMode(m){ save("wongluea-mode",m); }
+  $("modeSolo").onclick=function(){ setMode("solo"); show("menu"); };
+  $("modeOnline").onclick=function(){ setMode("online"); mp.pending=""; show("mpJoin"); };
+  $("modeChange").onclick=function(){ show("mode"); };
+  $("mpBackMode").onclick=function(){ mp.pending=""; show("mode"); };
   renderChips(); renderTts(); renderSober(); loadVoice(["base"]);
+  (function(){
+    var rc=""; try{ rc=(new URLSearchParams(location.search).get("room")||"").replace(/\D/g,"").slice(0,4); }catch(e){}
+    if(rc.length===4){ setMode("online"); mp.pending=rc; show("mpJoin"); return; }
+    var m=load("wongluea-mode","");
+    if(m==="online") show("mpJoin"); else if(m==="solo") show("menu"); else show("mode");
+  })();
 })();
 </script>
 </body>
