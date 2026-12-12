@@ -138,3 +138,74 @@ test("royal board, wheel, tie across suits and a higher flush",()=>{
     assert.ok(g.act("save"));
   }
 });
+const {odds,strength,code}=require("../server/odds.js");
+const {pkBest,pkCmp,PK_R}=require("../data.js");
+const exposed=[{id:0,cards:["As","Ah"]},{id:1,cards:["Kc","Kd"]}],turn=["6d","Th","2h","8c"];
+test("fast odds scorer agrees with official hand evaluator including wheel and two sets",()=>{
+  const deck=[...PK_R].flatMap(r=>[..."shdc"].map(s=>r+s));
+  let seed=542;
+  const cases=["As 2s 3s 4s 5s 6c Ah","As 2h 3s 4s 5s Qc Ah","2s 2c 2h 5h 5d 5s 9d","Ac As 2d 2h Kd Ks Td",
+    "9c 9d 9s 9h As Qh 2d","Ah Kh Qh Jh Th 9h 2h","Qs 4s 6s Js Ks 2s 9s"].map(x=>x.split(" "));
+  for(let n=0;n<6000;n++){
+    for(let i=0;i<7;i++){
+      seed=(Math.imul(seed,1664525)+1013904223)>>>0;
+      const j=i+seed%(52-i);[deck[i],deck[j]]=[deck[j],deck[i]];
+    }
+    cases.push(deck.slice(0,7));
+  }
+  const scores=cases.map(cards=>({cards,score:pkBest(cards),fast:strength(cards.map(code))})).sort((a,b)=>a.fast-b.fast);
+  for(let i=1;i<scores.length;i++){
+    const a=scores[i-1],b=scores[i];
+    assert.equal(Math.sign(pkCmp(a.score,b.score)),Math.sign(a.fast-b.fast),a.cards+" vs "+b.cards);
+  }
+});
+test("preflop sampling is repeatable, flop and turn are exact and ties are separate",()=>{
+  const pre=odds([],exposed);
+  assert.ok(pre.sampled);assert.deepEqual(pre,odds([],exposed));
+  assert.ok(pre.rows[0].wins/pre.total>.77&&pre.rows[0].wins/pre.total<.87);
+  const flop=odds(turn.slice(0,3),exposed);
+  assert.equal(flop.total,990);assert.equal(flop.sampled,false);
+  assert.equal(flop.rows[0].wins+flop.rows[1].wins+flop.rows[0].ties,990);
+  const last=odds(turn,exposed);
+  assert.deepEqual(last.leaders,[0]);assert.equal(last.total,44);assert.equal(last.rows[1].wins,2);
+  assert.deepEqual(last.rows[1].outs,["Ks","Kh"]);
+  const chop=odds(["2s","3d","4c","5h"],[{id:0,cards:["6s","9c"]},{id:1,cards:["6h","9d"]}]);
+  assert.ok(chop.rows.every(r=>r.ties===chop.total&&r.wins===0));
+});
+test("all-in reveal is private until countdown, rejects collisions, allows cancellation, tracks comeback and undo",()=>{
+  const g=create(),tv=g.room.members.get("tv");
+  assert.equal(g.act("duel",{entries:exposed},tv),false);
+  assert.equal(g.act("duel",{entries:[exposed[0]]}),false);
+  assert.ok(g.act("duel",{entries:exposed}));
+  assert.equal(g.act("finish",win),false);
+  assert.equal(g.act("board",{cards:["As","4c","9d"]}),false);
+  assert.equal(g.act("board",{cards:turn.concat("Ks")}),false);
+  assert.ok(g.act("board",{cards:turn}));
+  assert.equal(g.act("duel",{entries:[exposed[0],{id:1,cards:["Th","Ac"]}]}),false);
+  assert.equal(g.act("board",{cards:turn.concat("As")}),false);
+  assert.ok(g.act("board",{cards:turn.concat("Ks")}));
+  const p=g.view("tv");assert.ok(p.revealLeft>0);assert.deepEqual(p.board,turn);assert.equal(p.showdown,null);
+  assert.equal(g.act("save"),false);assert.equal(g.act("pause"),false);
+  assert.ok(g.act("cancelRiver"));g.reveal();assert.equal(g.p.showdown,null);
+  assert.ok(g.act("board",{cards:turn.concat("Kh")}));
+  const rev=g.rev;g.reveal();assert.equal(g.rev,rev+1);
+  assert.equal(g.view("tv").revealLeft,0);assert.deepEqual(g.p.showdown.winners,[1]);
+  assert.ok(g.act("reopen"));assert.deepEqual(g.p.board,turn);
+  assert.ok(g.act("board",{cards:turn.concat("Ks")}));g.reveal();
+  assert.ok(g.act("save"));assert.equal(g.p.duel,null);assert.equal(g.p.stats[1].comebacks,1);
+  assert.ok(g.act("undo"));assert.equal(g.p.stats[1].comebacks,0);
+  assert.ok(g.act("judge",{entries:[{id:0,cards:["4d","4s"]},{id:1,cards:["Qd","Qc"]}]}));
+  assert.ok(g.act("save"));assert.equal(g.p.stats[1].comebacks,0);
+});
+test("streaks break on splits or skipped hands, survive history rotation, and no timer survives lobby",()=>{
+  const g=create();
+  for(let i=0;i<4;i++)assert.ok(g.act("finish",win));
+  assert.ok(g.act("finish",{reason:"show",winners:[1,2]}));
+  assert.deepEqual(g.p.stats[2],{solo:4,shared:1,run:0,best:4,comebacks:0});
+  for(let i=0;i<100;i++)assert.ok(g.act("finish",{reason:"skip",winners:[]}));
+  assert.equal(g.p.stats[2].best,4);
+  assert.ok(g.act("duel",{entries:exposed}));assert.ok(g.act("withdraw"));
+  assert.ok(g.act("board",{cards:turn}));assert.ok(g.act("duel",{entries:exposed}));
+  assert.ok(g.act("board",{cards:turn.concat("Ks")}));assert.ok(g.act("lobby"));
+  assert.equal(g.pending,null);g.reopen();assert.deepEqual(g.p.board,turn);
+});
