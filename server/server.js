@@ -109,7 +109,7 @@ function poker(room,member,d){
   const fail=code=>send(member.ws,{t:"tableError",code});
   if(d.cmd==="nightStart"){
     if(room.owner!==member||playing(room))return fail("stale");
-    if([...room.members.values()].some(m=>m.ws&&!m.night))return fail("nightVersion");
+    if([...room.members.values()].some(m=>m.ws&&(!m.night||(d.game==="alibi"&&!m.alibi))))return fail("nightVersion");
     const game=new Night(room,()=>broadcast(room));
     if(!game.start(d))return fail("nightPlayers");
     room.parked=room.table;room.table=game;
@@ -234,7 +234,7 @@ function join(ws, d) {
   const fail = code => send(ws, {t:"err", code});
   if (typeof code !== "string" || !/^\d{4}$/.test(code) || !name) return fail("invalid");
   let room = rooms.get(code), member;
-  if(room?.table?.night&&d.night!==1)return fail("version");
+  if(room?.table?.night&&(d.night!==1||(room.table.game==="alibi"&&d.alibi!==1)))return fail("version");
   if (d.resume) {
     member = room && [...room.members.values()].find(m => m.resume === d.resume && (room.table?.active || (room.owner===m) === host));
     if (!member) return fail("room_closed");
@@ -267,6 +267,7 @@ function join(ws, d) {
     room.members.set(id, member);
   }
   member.night=d.night===1&&member.party;
+  member.alibi=d.alibi===1;
   ws.watching = false; ws.nick = null;
   member.ws = ws; ws.room = code; ws.id = member.id;
   if(room.table?.active){

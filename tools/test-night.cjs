@@ -19,7 +19,7 @@ function setup(game,r=room(),players=ids){
   return g;
 }
 test("catalog, participant checks and public screen access for every game",()=>{
-  assert.equal(WL_NIGHT.length,10);
+  assert.equal(WL_NIGHT.length,11);
   for(const item of WL_NIGHT){
     const r=room(),g=new Night(r,()=>{});
     for(const players of [[],["a","a","a","a"],["a","b","c","missing"]])assert.equal(g.start({game:item.id,players}),false);
@@ -28,6 +28,67 @@ test("catalog, participant checks and public screen access for every game",()=>{
     assert.equal(h.act("tv","secret"),false);assert.equal(h.act("b",null,"lobby"),false);
     assert.equal(h.act("a",null,"lobby",0),false);assert.ok(h.act("a",null,"lobby"));assert.equal(h.active,false);
   }
+});
+test("alibi deals all 30 illustrated sites without repeats, including 12-player rooms",()=>{
+  const {WL_PLACES}=require("../data"),{roles}=require("../server/alibi");
+  const fs=require("node:fs"),path=require("node:path");
+  const r=room(),players=Array.from({length:12},(_,i)=>"p"+i);
+  for(const id of players)r.members.set(id,{id,ws:true,pres:{nm:id}});
+  const seen=new Set();
+  assert.equal(new Set(WL_PLACES).size,30);
+  for(let n=0;n<30;n++){
+    const g=setup("alibi",r,players),hidden=g.view("tv");
+    assert.ok(!seen.has(g.site));seen.add(g.site);
+    const img=fs.readFileSync(path.join(__dirname,"../places",g.site+".webp"));
+    assert.equal(img.toString("ascii",8,12),"WEBP");
+    assert.equal(new Set(roles[g.site]).size,11);
+    const privateRoles=players.map(i=>g.view(i).mine);
+    assert.equal(privateRoles.filter(m=>m.agent).length,1);
+    assert.equal(new Set(privateRoles.filter(m=>m.place===g.site).map(m=>m.role)).size,11);
+    assert.deepEqual(g.view(g.agent).mine,{can:true,sent:false,agent:true});
+    assert.deepEqual(hidden.mine,{can:false,sent:false});
+    for(const k of ["place","agent","roles","guess"])assert.equal(hidden.p[k],undefined);
+    for(const id of players)assert.deepEqual(g.view(id).p,hidden.p);
+    g.stop();
+  }
+});
+test("alibi rejects stale actions and guesses by bystanders, resolves a single guess and redeals",()=>{
+  const g=setup("alibi"),agent=g.agent,site=g.site,local=ids.find(i=>i!==agent);
+  const seq=g.seq;
+  assert.ok(!g.act(agent,site,"locate"));
+  assert.ok(!g.act("tv","ready"));
+  assert.ok(!g.act("a","ready","send",seq+1));
+  g.fill(()=>"ready");assert.equal(g.key,"trail");
+  assert.ok(!g.act(agent,site,"locate",seq));
+  assert.ok(!g.act("tv",site,"locate"));assert.ok(!g.act(local,site,"locate"));
+  for(const bad of [null,false,-1,"1",1.5,30])assert.ok(!g.act(agent,bad,"locate"));
+  const asker=g.pub.order[0],deadline=g.deadline;
+  assert.ok(!g.act(ids.find(i=>i!=="a"&&i!==asker),0,"passMic"));
+  assert.ok(g.act(asker,0,"passMic"));assert.equal(g.deadline,deadline);
+  assert.ok(!g.act(asker,0,"passMic"));
+  g.skip();assert.equal(g.key,"twist");assert.ok(g.pub.twist);
+  assert.ok(g.act(agent,site,"locate"));assert.deepEqual(g.result.winners,[agent]);
+  assert.equal(g.view("tv").p.place,site);
+  assert.ok(!g.act(agent,site,"locate"));
+  assert.equal(g.room.members.get(agent).points.score,3);
+  assert.ok(g.act("a",null,"again"));assert.notEqual(g.site,site);
+  assert.equal(g.view("tv").p.place,undefined);
+  g.skip();assert.ok(g.act(g.agent,(g.site+1)%30,"locate"));
+  assert.deepEqual(g.result.winners,ids.filter(i=>i!==g.agent));
+  g.stop();
+});
+test("alibi vote stays private, ties let the spy escape, expired guesses never score",()=>{
+  const r=room(),g=setup("alibi",r),other=ids.find(i=>i!==g.agent);
+  assert.equal(new Night(r,()=>{}).start({game:"alibi",minutes:100,players:ids}),false);
+  g.skip();g.skip();g.deadline=Date.now()-1;
+  assert.ok(g.act(g.agent,g.site,"locate"));assert.equal(g.key,"vote");
+  assert.ok(!g.act(g.agent,g.site,"locate"));
+  assert.ok(!g.act(other,other));assert.ok(g.act(other,g.agent));assert.equal(g.view("tv").p.tally,undefined);
+  for(const id of ids.filter(i=>i!==other))assert.ok(g.act(id,id===g.agent?other:g.agent));
+  assert.equal(g.cue,"caught");assert.equal(g.pub.tally[g.agent],3);
+  assert.ok(g.act("a",null,"again"));g.skip();g.skip();g.skip();
+  g.fill(id=>ids[(ids.indexOf(id)+1)%ids.length]);assert.equal(g.cue,"escaped");
+  g.stop();
 });
 test("private questions, concurrent answers, failed accusation, cumulative scores survive game change",()=>{
   const r=room(),g=setup("fib",r),seq=g.seq;

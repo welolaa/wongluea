@@ -291,7 +291,7 @@ async function run() {
   const solo=[...host.w.document.querySelectorAll("#menu .gameCover img")].map(img=>img.getAttribute("src"));
   assert.equal(solo.length,8);
   const art=new Set(solo.concat(images(host),require("../data").WL_NIGHT.map(g=>"covers/"+g.id+".webp")));
-  assert.equal(art.size,22);
+  assert.equal(art.size,23);
   for(const file of art)assert.equal(fs.readFileSync(path.join(root,file)).toString("ascii",8,12),"WEBP",file);
   host.click('.shelfTabs [data-shelf="classic"]');
   assert.equal(covers(host).length,6);
@@ -302,7 +302,7 @@ async function run() {
   host.click('.shelfTabs [data-shelf="all"]');
   assert.equal(host.find(".coverGrid").hidden,false);
   assert.equal(covers(host).length,7);
-  console.log("PASS 22 covers, sober labels, both roles and setup navigation");
+  console.log("PASS 23 covers, sober labels, both roles and setup navigation");
   guest.click(suggest);
   await until(() => host.find(start).textContent==="เล่นเลย");
   host.click(start);

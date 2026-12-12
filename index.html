@@ -1260,10 +1260,10 @@ h2.title{font-family:var(--display);font-weight:800;font-size:38px;line-height:1
 </div>
 
 <script defer src="card-scan.js"></script>
-<link rel="stylesheet" href="night.css?v=16e3db9cf939">
-<script src="night.js?v=68095bdd2bee"></script>
-<script id="gameData" src="data.js?v=b26cc01d9aa7"></script>
-<script src="voice.js?v=44db8a2a2dd1"></script>
+<link rel="stylesheet" href="night.css?v=5f27fb6a82ea">
+<script src="night.js?v=19e7dcf88a12"></script>
+<script id="gameData" src="data.js?v=92432e956b61"></script>
+<script src="voice.js?v=f6418e765f3c"></script>
 <script>
 (function(){
   /* ================= HELPERS ================= */
@@ -2119,7 +2119,7 @@ h2.title{font-family:var(--display);font-weight:800;font-size:38px;line-height:1
       rmP=(location.hostname==="wongluea.rikaworks.com"?Promise.resolve({directory:true}):
         fetch("server.json",{cache:"no-store"}).then(function(r){if(!r.ok)throw 0;return r.json()})).then(function(info){
         rmDirectory=info.directory===true;
-        return loadJs("net-ws.js?v=3020cd11e3c1");
+        return loadJs("net-ws.js?v=0f9f77abd3d1");
       },function(){
         return loadJs("https://cdn.jsdelivr.net/npm/peerjs@1.5.4/dist/peerjs.min.js").then(function(){return loadJs("net.js?v=d9362c176495")});
       }).then(function(){
@@ -2299,7 +2299,7 @@ h2.title{font-family:var(--display);font-weight:800;font-size:38px;line-height:1
     mp.joinErr=""; mp.t0=Date.now();
     var opts={host:host,name:name};
     if(rmDirectory){
-      opts.night=!!festival;opts.pin=pin; opts.listed=true; opts.watch=mpWatch; mpWatch=null; clearTimeout(mpRetry);
+      opts.night=!!festival;opts.alibi=!!festival?.alibi;opts.pin=pin; opts.listed=true; opts.watch=mpWatch; mpWatch=null; clearTimeout(mpRetry);
       opts.onName=mpRoomNamed;opts.resume=resume;opts.onReaction=pkReaction;opts.onSound=pkFxPlay;
       opts.onTableError=function(code){
         mp.err={nightVersion:"มีเครื่องที่เปิดเว็บรุ่นเก่า ให้เครื่องนั้นรีเฟรชก่อนเล่นเกมปาร์ตี้",nightPlayers:"จำนวนคนเล่นเปลี่ยนไป เลือกผู้เล่นแล้วลองใหม่",nightMove:"คำตอบซ้ำหรือใช้ไม่ได้ ลองใหม่อีกครั้ง",setup:"ตรวจชื่อผู้เล่นและบลายด์ แล้วลองใหม่อีกครั้ง",version:"ให้ทุกคนโหลดหน้าเว็บใหม่ก่อนเริ่มโป๊กเกอร์",full:"โต๊ะนี้นั่งได้สูงสุด 8 คน",players:"ต้องมีอย่างน้อย 2 ที่นั่งที่มีชิป เพิ่มบอต เติมชิป หรือเริ่มวงใหม่"}[code]||"สถานะโต๊ะเปลี่ยนแล้ว ลองใหม่อีกครั้ง";
@@ -2689,7 +2689,7 @@ h2.title{font-family:var(--display);font-weight:800;font-size:38px;line-height:1
         '<b>'+esc(S(g.t))+'</b><span class="coverHint">'+esc(low?"รออีก "+(g.min-order.length)+" คน":g.desc||subtitles[g.id])+'</span></button>';
     }
     var filters=[["all","ทั้งหมด"],["classic","คลาสสิก"],["poker","โป๊กเกอร์"]];
-    if(party.length)filters.splice(1,0,["party","ปาร์ตี้ 10 เกม"]);
+    if(party.length)filters.splice(1,0,["party","ปาร์ตี้ "+party.length+" เกม"]);
     var html='<section class="ngChooser"><div class="shelfIntro"><h2>'+(mp.host?"เลือกเกม":"เสนอเกม")+shelfIcon("sparks")+'</h2>'+
       '<div class="shelfTools">'+(party.length?'<button type="button" aria-label="คะแนนคืนนี้" data-ng="scores">'+shelfIcon("cup")+'<span>คะแนน<span>คืนนี้</span></span></button>':'')+
       '<button type="button" data-mpcopy="1" aria-label="คัดลอกลิงก์ห้อง" title="คัดลอกลิงก์ห้อง">'+shelfIcon("link")+'<span>คัดลอกลิงก์</span></button>'+

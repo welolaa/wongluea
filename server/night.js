@@ -1,5 +1,6 @@
 "use strict";
 const {WL_NIGHT}=require("../data");
+const alibi=require("./alibi");
 const {randomInt}=require("node:crypto");
 const pick=a=>a[randomInt(a.length)];
 const shuffled=a=>{
@@ -50,6 +51,8 @@ class Night{
     const game=WL_NIGHT.find(g=>g.id===d.game);
     if(!game||!Array.isArray(d.players)||d.players.length<game.min||d.players.length>(game.max||12)||
        new Set(d.players).size!==d.players.length||d.players.some(id=>!this.room.members.get(id)?.ws))return false;
+    if(game.id==="alibi"&&d.minutes!==undefined&&![2,4,6].includes(d.minutes))return false;
+    this.minutes=d.minutes||4;
     this.game=game.id;this.ids=d.players.slice();this.active=true;this.round=0;
     this.names=Object.fromEntries(this.ids.map(id=>[id,this.room.members.get(id).pres.nm]));
     for(const id of this.ids){
@@ -80,6 +83,7 @@ class Night{
     this.delta=Object.fromEntries(ids.map(id=>[id,0]));
     const p=this.pub;
     switch(this.game){
+      case "alibi":alibi.deal(this);break;
       case "fib":
         this.pair=this.fresh(pairs);this.odd=pick(ids);
         this.phase("ask",50,ids);break;
@@ -138,6 +142,10 @@ class Night{
     if(host&&d.op==="again"&&k==="end"&&this.ids.every(i=>this.room.members.get(i)?.ws)){this.reset();return true}
     if(host&&d.op==="skip"&&["talk","day","gallery","auction","between","challenge"].includes(k)){this.advance();return true}
     if(this.deadline&&this.deadline<=Date.now()){this.advance();return true}
+    if(this.game==="alibi"&&k!=="vote"){
+      if(host&&d.op==="skip"&&["brief","trail","twist"].includes(k)){this.advance();return true}
+      return alibi.action(this,id,d,host);
+    }
     if(d.op!=="send"||!this.expected.includes(id)||Object.hasOwn(this.answers,id))return false;
     let v=d.value;
     if(k==="hot"){
@@ -167,6 +175,7 @@ class Night{
     const a=this.answers,k=this.key,p=this.pub,ids=this.ids,nm=id=>this.name(id);
     const vote=voteBox(k==="vote"?a:{});
     switch(this.game){
+      case "alibi":alibi.advance(this,vote);return;
       case "fib":{
         if(k==="ask"){p.replies=a;p.question=this.pair[0];this.phase("talk",30);return}
         if(k==="talk"){this.phase("vote",25,ids);return}
@@ -307,6 +316,7 @@ class Night{
     const ids=this.ids,p=this.pub,k=this.key,playing=ids.includes(id);
     const mine={can:this.expected.includes(id)&&!Object.hasOwn(this.answers,id),sent:Object.hasOwn(this.answers,id)};
     if(playing){
+      if(this.game==="alibi"&&!this.result)Object.assign(mine,this.personal[id]);
       if(k==="ask")mine.question=this.pair[id===this.odd?1:0];
       if(this.game==="village"){
         mine.role=this.roles[id];mine.investigation=this.personal[id];

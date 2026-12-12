@@ -45,7 +45,7 @@
     var code = String(roomName).replace(/^wl-/, ""), isHost = !!opts.host, myName = String(opts.name || "");
     var pin = opts.pin || "", resume = opts.resume || null, listed = opts.listed === true;
     var lobby = opts.watch, onName = opts.onName, onSound=opts.onSound, onReaction=opts.onReaction, onTableError=opts.onTableError;
-    var night=opts.night?1:0;
+    var night=opts.night?1:0, alibi=opts.alibi?1:0;
     opts = null;
     var me = null, ws = null, pres = {}, mine = { nm: myName, c: code }, handlers = [], errHandlers = [];
     var closed = false, isConnected = false, snap = Object.freeze([]), settled = false, retry = null;
@@ -103,7 +103,7 @@
         lobby = null;
         ws.onopen = function(){
           if (closed) return ws.close();
-          send({ t:"join", code:code, name:myName, host:isHost, pin:pin, listed:listed, reconnect:true, party:1, night:night, resume:resume });
+          send({ t:"join", code:code, name:myName, host:isHost, pin:pin, listed:listed, reconnect:true, party:1, night:night, alibi:alibi, resume:resume });
           pin = "";
         };
         ws.onmessage = function(ev){

@@ -14,12 +14,13 @@ window.WLNight=function({mp,esc,box,load,save,say,stop,tone,clip,callName,motion
   function start(id){
     const g=find(id);if(!g||!mp.host)return;
     const players=mp.room.peers().filter(m=>m.presence?.nm&&m.presence.c===mp.code);
-    box("night",g.icon+" "+g.t,'<p>'+g.rule+'</p><p class="hint">เลือกผู้เล่น '+g.min+'–'+(g.max||12)+' คน • เอาเครื่องทีวีออกจากรายการเพื่อใช้เป็นจอกลาง ผู้เข้าทีหลังเป็นผู้ชม</p>'+
+    const setup=id==="alibi"?'<div class="abSetup">'+siteImgCover+'<label>เวลาคุยรวมสองช่วง<select name="minutes"><option value="2">2 นาที</option><option value="4" selected>4 นาที</option><option value="6">6 นาที</option></select></label></div>':"";
+    box("night",g.icon+" "+g.t,setup+'<p>'+g.rule+'</p><p class="hint">เลือกผู้เล่น '+g.min+'–'+(g.max||12)+' คน • เอาเครื่องทีวีออกจากรายการเพื่อใช้เป็นจอกลาง ผู้เข้าทีหลังเป็นผู้ชม</p>'+
       '<div class="lmSelect">'+players.map((m,i)=>'<label><input name="player" type="checkbox" value="'+esc(m.peer)+'" '+(i<(g.max||12)?'checked':'')+'><span>'+esc(m.presence.nm)+(m.sameTab?' · คุณ':'')+'</span></label>').join("")+'</div>'+
       '<button type="submit" class="lmBtn hot" id="ngGo">เริ่มเกม</button>',fd=>{
         const ids=fd.getAll("player");
         if(ids.length<g.min||ids.length>(g.max||12))return "เลือกผู้เล่น "+g.min+"–"+(g.max||12)+" คน";
-        mp.room.play("nightStart",{game:id,players:ids});
+        mp.room.play("nightStart",{game:id,players:ids,...(id==="alibi"?{minutes:+fd.get("minutes")}:{})});
       });
   }
   function board(rows){
@@ -32,7 +33,7 @@ window.WLNight=function({mp,esc,box,load,save,say,stop,tone,clip,callName,motion
   }
   function scores(){
     box("night","คะแนนคืนนี้",board(current()?.score||mp.room?.nightScores||[])+
-      '<p class="hint">สะสมจาก 10 เกมในห้องนี้ จนออกจากห้องหรือปิดห้อง</p><a class="ngCredit" href="reactions/credits.html" target="_blank" rel="noopener">เครดิตภาพและเสียง</a>');
+      '<p class="hint">สะสมจาก '+WL_NIGHT.length+' เกมในห้องนี้ จนออกจากห้องหรือปิดห้อง</p><a class="ngCredit" href="reactions/credits.html" target="_blank" rel="noopener">เครดิตภาพและเสียง</a>');
   }
   function send(value,op="send"){
     const s=current();if(!s||!mp.room.connected())return;
@@ -48,7 +49,7 @@ window.WLNight=function({mp,esc,box,load,save,say,stop,tone,clip,callName,motion
   const face=c=>(c[0]==="T"?"10":c[0])+"♠♥♦♣"["shdc".indexOf(c[1])];
   const chip=c=>'<strong class="ngCard '+("hd".includes(c[1])?"red":"")+'">'+face(c)+'</strong>';
   const prompt=t=>'<div class="ngQuote">'+esc(t)+'</div>';
-  const secret=t=>'<div class="ngSecret">'+btn("peek","แตะดูข้อมูลลับ","", "ngPeek")+'<div id="ngHidden" hidden>'+t+'</div></div>';
+  const secret=(t,label="แตะดูข้อมูลลับ")=>'<div class="ngSecret">'+btn("peek",label,"", "ngPeek")+'<div id="ngHidden" hidden>'+t+'</div></div>';
   const tag=(s,id)=>s.offline.includes(id)?" · หลุดชั่วคราว":id===me()?" · คุณ":"";
   function inkBook(s,book){
     return '<div class="ngBook">'+book.map(row=>'<article><small>'+name(s,row.id)+'</small>'+
@@ -59,10 +60,69 @@ window.WLNight=function({mp,esc,box,load,save,say,stop,tone,clip,callName,motion
       palette.map((color,i)=>btn("ink",'<i style="background:'+color+'"></i>',i,"ngSwatch")).join("")+
       btn("undo","ย้อน")+'</div><div class="ngRow"><small id="ngLeft"></small>'+btn("draw","ส่งรูป","","ngHot")+'</div></div>';
   }
+  // The full atlas is public. Only the server associates a place with this round.
+  const siteImg=i=>'<img src="places/'+i+'.webp" alt="" width="600" height="400">';
+  function atlas(s,guess){
+    const allow=guess&&s.mine.agent&&["trail","twist"].includes(s.key);
+    const tiles=WL_PLACES.map((t,i)=>{
+      const art=siteImg(i)+'<b>'+esc(t)+'</b>';
+      return allow?'<label><input type="radio" value="'+i+'" name="where"><span>'+art+'</span></label>':'<div>'+art+'</div>';
+    }).join("");
+    box("night",allow?"เดาได้ครั้งเดียว":"แผนที่ 30 สถานที่",
+      '<div id="abAtlas">'+tiles+'</div>'+(allow?'<div class="abConfirm"><small>เดาถูกชนะทันที เดาผิดคนในชนะ</small><button type="submit" class="lmBtn hot" id="abSend" disabled>เลือกสถานที่ก่อน</button></div>':""),
+      fd=>{
+        if(!allow||s.seq!==current()?.seq||!fd.has("where"))return;
+        send(Number(fd.get("where")),"locate");
+      });
+    if(allow)$("abAtlas").onchange=e=>{
+      $("abSend").disabled=false;
+      $("abSend").textContent="ยืนยันว่าเป็น"+WL_PLACES[+e.target.value];
+    };
+  }
+  function interview(s){
+    const p=s.p;
+    if(s.key==="trail")return WL_INTERVIEW[(p.offset+p.turn)%WL_INTERVIEW.length];
+    if(p.turn===p.switchAt)return p.twist;
+    return WL_FOLLOWUP[(p.offset+p.turn-p.switchAt-1)%WL_FOLLOWUP.length];
+  }
+  function caseFile(s){
+    const {key:k,p,mine:m}=s,talking=k==="trail"||k==="twist";
+    const photo=i=>'<figure class="abPhoto">'+siteImg(i)+'<figcaption>'+esc(WL_PLACES[i])+'</figcaption></figure>';
+    if(s.result){
+      return '<section class="abReveal">'+photo(p.place)+'<div><div class="abAgent">สายลับคือ '+name(s,p.agent)+'</div>'+
+        list(s.ids.map(id=>'<b>'+name(s,id)+'</b><span>'+esc(p.roles[id])+'</span>'+(p.tally?'<em>'+(p.tally[id]||0)+' เสียง</em>':"")))+'</div></section>';
+    }
+    let body="";
+    if(k==="brief"){
+      body+=title("ภารกิจลับ · "+p.minutes+" นาที","เปิดดูบทให้พ้นสายตาเพื่อน");
+    }else if(talking){
+      const a=p.order[p.turn%s.ids.length],b=p.order[(p.turn+1)%s.ids.length];
+      const canPass=mp.host||a===me();
+      body+='<section class="abTalk"><small>'+(k==="trail"?"ช่วง 1 / 2 · ถามตามบท":"ช่วง 2 / 2 · เหตุป่วน")+'</small>'+
+        '<div class="abPair"><strong class="'+(a===me()?'abYou':'')+'">'+name(s,a)+'</strong><span>ถาม →</span><strong class="'+(b===me()?'abYou':'')+'">'+name(s,b)+'</strong></div>'+
+        '<div class="abMeter" aria-hidden="true"><i id="abTime"></i></div>'+
+        (k==="twist"&&p.turn!==p.switchAt?'<small>'+esc(p.twist)+'</small>':"")+
+        '<p>'+esc(interview(s))+'</p>'+
+        (s.playing?'<small>'+(a===me()?"ตาคุณถาม · ใช้คำถามนี้หรือคิดเองก็ได้":b===me()?"ตาคุณตอบ · อย่าหลุดชื่อสถานที่":"ฟังดี ๆ ใครตอบไม่เข้ากับที่นี่?")+'</small>':"")+
+        (canPass?btn("passMic","ส่งไมค์ให้ "+name(s,b),p.turn,"ngHot"):'<small>ตอบแล้วให้คนถามส่งไมค์ต่อ</small>')+'</section>';
+    }else if(k==="vote"){
+      body+=title("ลงคะแนนลับ · เลือกได้ครั้งเดียว","ใครคือสายลับ?")+(m.can?choice(s):wait(s,"รอเปิดตัวสายลับ"));
+    }
+    if(s.playing){
+      const card=m.agent?'<div class="abCovert">'+siteImgCover+'<b>คุณคือสายลับ</b><p>คุณไม่รู้ว่าอยู่ที่ไหน ฟังคำใบ้แล้วสวมบทให้เนียน</p>'+
+        (talking?btn("locate","เลือกสถานที่เพื่อทาย","","ngHot"):k==="brief"?"เริ่มคุยแล้วจะเดาได้ครั้งเดียว":"หมดเวลาเดาแล้ว")+'</div>':
+        photo(m.place)+'<div class="abRole"><small>บทของคุณ</small><b>'+esc(m.role)+'</b><p>'+esc(m.note)+'</p></div>';
+      body+=secret(card,talking?"ดูบทลับ / เดาสถานที่":"แตะดูบทลับ");
+      if(k==="brief")body+=m.sent?wait(s,"รอเพื่อนดูบท"):btn("pick","จำบทแล้ว พร้อมเล่น","ready","ngHot");
+    }else if(k==="brief")body+='<div class="abLobby">'+siteImgCover+'<p>จอกลาง · รอผู้เล่นเปิดดูบทบนมือถือ</p></div>';
+    return body+btn("atlas","ดูภาพทั้ง 30 สถานที่","","abMap");
+  }
+  const siteImgCover='<img src="covers/alibi.webp" alt="" width="600" height="400">';
   function content(s){
     const {key:k,p,mine:m,ids,game}=s,can=m.can,end=k==="end",user=me();
     let h="";
     switch(game){
+      case "alibi":return caseFile(s);
       case "fib":
         if(k==="ask")return title("ห้ามอ่านโจทย์ออกเสียง","ใครได้คำถามต่างจากเพื่อน?")+(can?secret(prompt(m.question))+submit() :wait(s));
         h=title(end?"คำถามของคนส่วนใหญ่":"โจทย์หลัก · เปิดคำตอบ",esc(p.question));
@@ -188,13 +248,17 @@ window.WLNight=function({mp,esc,box,load,save,say,stop,tone,clip,callName,motion
   }
   function secretFlip(){
     privateOpen=!privateOpen;$("ngHidden").hidden=!privateOpen;
-    document.querySelector(".ngPeek").textContent=privateOpen?"ซ่อนข้อมูลลับ":"แตะดูข้อมูลลับ";
+    const peek=document.querySelector(".ngPeek");
+    if(privateOpen)peek.dataset.label=peek.textContent;
+    peek.textContent=privateOpen?"ซ่อนข้อมูลลับ":peek.dataset.label;
   }
   function play(s,e){
     const b=e.target.closest("[data-ng]");if(!b||b.disabled||s.seq!==current()?.seq)return;
     const op=b.dataset.ng,v=b.dataset.value;
     feedback("");
-    if(op==="pick")send(v);
+    if(op==="atlas"||op==="locate")atlas(s,op==="locate"||privateOpen);
+    else if(op==="passMic")send(+v,"passMic");
+    else if(op==="pick")send(v);
     else if(op==="num")send(+v);
     else if(op==="peek")secretFlip();
     else if(op==="pass"){
@@ -236,6 +300,7 @@ window.WLNight=function({mp,esc,box,load,save,say,stop,tone,clip,callName,motion
     if(s.key==="challenge")return s.p.check.lied?[5,"จับได้คาหนังคาเขา"]:["cat","เก็บทั้งกองเลยเพื่อน"];
     if(s.key==="between")return s.cue==="clean"?null:[4,"ใจตรงกันเกินไป"];
     if(!s.result)return null;
+    if(s.game==="alibi")return ["hit","escaped"].includes(s.cue)?[1,"งานนี้เนียนกริบ"]:[4,"แผนแตกแล้วหนึ่ง"];
     if(s.game==="pact")return s.cue==="win"?[1,"เพื่อนแท้มีอยู่จริง"]:s.cue==="lose"?["cat","สภาพเพื่อนรัก"]:[6,"มิตรภาพราคาสี่แต้ม"];
     if(s.game==="court"&&s.cue==="win")return [1,"หลักฐานไม่พอ"];
     if(s.game==="village"&&s.cue==="win")return [10,"หมู่บ้านรอดแล้ว"];
@@ -255,6 +320,8 @@ window.WLNight=function({mp,esc,box,load,save,say,stop,tone,clip,callName,motion
     if(s.game==="fuse"&&s.key==="hot"&&s.p.chain.length)words.push(callName(s,s.p.turn),WL_NIGHT_CALLS[4]);
     else if(s.cue==="clean")words.push(WL_NIGHT_CALLS[10]);
     else if(cue)words.push(cue);
+    if(s.game==="alibi"&&["trail","twist"].includes(s.key))words.push(interview(s));
+    if(s.game==="alibi"&&s.result)words.push("ที่นี่คือ"+WL_PLACES[s.p.place]);
     if(s.result?.winners.length===1)words.push(WL_NIGHT_CALLS[3],callName(s,s.result.winners[0]));
     if(jokes&&s.result&&typeof WL_NIGHT_QUIPS==="object"){
       const variants=WL_NIGHT_QUIPS[s.game];
@@ -276,6 +343,11 @@ window.WLNight=function({mp,esc,box,load,save,say,stop,tone,clip,callName,motion
     const sec=Math.ceil(Math.max(0,s.remaining-(Date.now()-mp.room.sync))/1000);
     if(el.textContent!==sec+" วิ")el.textContent=sec+" วิ";
     el.classList.toggle("ngUrgent",sec<=5);
+    const bar=$("abTime");
+    if(bar)bar.style.transform="scaleX("+Math.min(1,sec/(s.p.minutes*30))+")";
+    if(s.game==="alibi"&&s.key==="twist"&&sec===15&&lastTick!==s.seq+"-warn"){
+      lastTick=s.seq+"-warn";if(voice)say([find(s.game).cues.warn]);
+    }
     if(sec>0&&sec<=3&&lastTick!==s.seq+"-"+sec){
       lastTick=s.seq+"-"+sec;if(voice)tone("heartbeat",4-sec);
     }
@@ -294,12 +366,17 @@ window.WLNight=function({mp,esc,box,load,save,say,stop,tone,clip,callName,motion
       on=true;mp.lastH="";mp.audioGame="night";voice=mp.host;stop();$("mpRename").hidden=true;room.classList.remove("atPoker");room.classList.add("ngRoom");
       if($("pkPanel").open)$("pkPanel").close();
     }
-    const signature=[s.seq,s.mine.sent,mp.host,s.offline.join(","),mp.room.connected()].join("/");
+    const alibi=s.game==="alibi";
+    if(alibi&&last&&$("ngPanel")?.dataset.host!==String(mp.host)){
+      voice=mp.host;stop();lastSound="";
+    }
+    const signature=[s.seq,s.mine.sent,mp.host,alibi?s.p.turn:"",s.offline.join(","),mp.room.connected()].join("/");
     if(signature===last&&$("ngPanel")){
       if($("ngDone"))$("ngDone").textContent=s.progress[0]+" / "+s.progress[1];
       feedback(mp.err||"");tick();return;
     }
     const changed=lastSound!==s.seq;
+    const passed=alibi&&!changed&&String(s.p.turn)!==$("ngPanel")?.dataset.turn;
     if(changed&&$("pkPanel").open)$("pkPanel").close();
     // An offline peer or host handover can redraw this phase before submission.
     const keepDraft=!changed&&s.mine.can&&s.playing;
@@ -307,19 +384,20 @@ window.WLNight=function({mp,esc,box,load,save,say,stop,tone,clip,callName,motion
     const artDraft=keepDraft&&draw?draw.value():"";
     last=signature;privateOpen=false;draw=null;selected=[];
     const actions=mp.host?((s.result?btn("again","เล่นอีกครั้ง","","ngHot",s.offline.length>0):"")+
+      (alibi&&["brief","trail","twist"].includes(s.key)?btn("skip",{brief:"เริ่มคุย",trail:"เข้าเหตุป่วน",twist:"เริ่มโหวต"}[s.key]):"")+
       (["talk","day","gallery","between","auction","challenge"].includes(s.key)?btn("skip","ไปต่อ","","ngHot"):"")+btn("lobby","เลือกเกม")):"";
     const extra=s.progress&&s.progress[1]>1?'<span id="ngDone">'+s.progress.join(" / ")+'</span>':"";
     const prompt=s.result?result(s):meme(s);
     const idle=!s.result&&!s.playing&&["ask","draw","seed","guess","deal","night","write","bid","ready"].includes(s.key);
     const sticker=idle&&!hideGif()&&jokes&&motion()?'<div class="ngAudience"><img alt="" src="reactions/'+({ask:4,draw:3,seed:8,guess:4,deal:7,night:0,write:8,bid:1,ready:10})[s.key]+'.webp"></div>':"";
     const players=!s.playing&&!s.result?'<div class="ngNames">'+s.ids.map(i=>'<span>'+name(s,i)+tag(s,i)+'</span>').join("")+'</div>':"";
-    body.innerHTML='<section id="ngPanel" style="--ng:'+g.color+'"><div class="ngTop"><div><small>รอบ '+s.round+' · '+(s.playing?name(s,me()):"จอกลาง")+'</small><b>'+g.icon+' '+g.t+'</b></div>'+extra+
+    body.innerHTML='<section id="ngPanel" data-game="'+s.game+'" data-host="'+mp.host+'" data-turn="'+(alibi?s.p.turn:0)+'" style="--ng:'+g.color+'"><div class="ngTop"><div><small>รอบ '+s.round+' · '+(s.playing?name(s,me()):"จอกลาง")+'</small><b>'+g.icon+' '+g.t+'</b></div>'+extra+
       (s.remaining!=null&&s.game!=="fuse"?'<strong id="ngTimer"></strong>':"")+btn("info","กติกา")+'</div>'+
       (!mp.room.connected()?'<p>กำลังเชื่อมต่อใหม่…</p>':"")+
       (s.offline.length?'<small>รอกลับเข้าห้อง · '+s.offline.map(i=>name(s,i)).join(" + ")+'</small>':"")+
       '<p id="ngNote" role="alert">'+esc(mp.err||"")+'</p>'+
       '<main class="ngStage">'+sticker+prompt+content(s)+players+'</main>'+
-      '<footer class="ngFoot">'+actions+btn("scores","คะแนน")+btn("sound",voice?"พากย์เปิด":"เปิดพากย์")+btn("fun",jokes?"มีมเปิด":"เปิดมีม")+
+      '<footer class="ngFoot">'+actions+btn("scores","คะแนน")+(alibi&&!mp.host?"":btn("sound",voice?"พากย์เปิด":"เปิดพากย์"))+btn("fun",jokes?"มีมเปิด":"เปิดมีม")+
       ($("mpRoom").requestFullscreen?btn("wide","เต็มจอ"):"")+'</footer></section>';
     $("ngPanel").onclick=e=>play(s,e);
     if($("ngForm"))$("ngForm").onsubmit=e=>{
@@ -332,6 +410,7 @@ window.WLNight=function({mp,esc,box,load,save,say,stop,tone,clip,callName,motion
     if($("ngCanvas"))sketch(artDraft);
     body.querySelectorAll("[data-art]").forEach(c=>paint(c,c.dataset.art.split(".")));
     if(changed){lastSound=s.seq;body.scrollTop=0;stop();audio(s)}
+    else if(passed&&voice&&["trail","twist"].includes(s.key))say([interview(s)]);
     tick();
   }
   function reset(){
@@ -340,6 +419,9 @@ window.WLNight=function({mp,esc,box,load,save,say,stop,tone,clip,callName,motion
     $("mpRoom").classList.remove("ngRoom");
     if(document.fullscreenElement===$("mpRoom"))document.exitFullscreen().catch(()=>{});
   }
-  document.addEventListener("visibilitychange",()=>{if(document.hidden&&privateOpen&&$("ngHidden"))secretFlip()});
-  return {find,start,render,reset,scores};
+  document.addEventListener("visibilitychange",()=>{if(document.hidden){
+    if(privateOpen&&$("ngHidden"))secretFlip();
+    if($("abAtlas")&&$("pkPanel").open)$("pkPanel").close();
+  }});
+  return {find,start,render,reset,scores,alibi:typeof WL_PLACES!=="undefined"};
 };

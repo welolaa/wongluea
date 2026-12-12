@@ -111,6 +111,62 @@
 }
 @media(prefers-reduced-motion:reduce){.ngBomb,#ngMeme{animation:none}}
 
+/* สายลับหลงที่ */
+#ngPanel[data-game="alibi"]{background:radial-gradient(ellipse at 100% 0,#213d43,transparent 66%),#131c24;--surface:#1c2b33;--rim:#38515b;--fade:#b5cfd1}
+#ngPanel[data-game="alibi"] .ngStage{max-width:810px}
+#ngPanel[data-game="alibi"] .ngBtn:not(.ngHot,.ngPeek){background:#203038}
+#ngPanel[data-game="alibi"] .ngSecret{padding:10px;background:repeating-linear-gradient(135deg,#182930,#182930 7px,#1a2e34 7px,#1a2e34 14px);border:1px dashed #4e7f7b}
+#ngPanel[data-game="alibi"] .ngPeek{background:#112429;color:var(--ng);border:1px solid #528c88;width:100%;font-size:17px}
+#ngPanel[data-game="alibi"] .ngPeek:before{content:"";display:inline-block;width:9px;height:9px;border:2px solid;transform:rotate(45deg);margin-right:12px}
+#ngPanel[data-game="alibi"] #ngHidden:not([hidden]){max-width:550px;margin:10px auto 0;align-items:center}
+.abPhoto{position:relative;overflow:hidden;border-radius:12px;margin:0;background:#122029}
+.abPhoto img,.abSetup img,.abCovert img,.abLobby img{display:block;width:100%;height:auto;object-fit:cover;border-radius:12px}
+.abPhoto img{max-height:min(36dvh,330px)}
+.abPhoto figcaption{position:absolute;bottom:0;width:100%;color:#fff3c5;font:700 clamp(20px,4vmin,33px)/1.35 var(--display);text-align:left;padding:42px 14px 12px;background:linear-gradient(transparent,#080e1ae8 85%);text-shadow:0 2px 5px #000}
+.abRole,.abCovert,.abTalk,.abLobby,.abReveal,.abReveal>div{display:grid;gap:9px;text-align:center;min-width:0}
+.abCovert img,.abLobby img{max-width:430px;max-height:29dvh;margin:auto}
+.abCovert b,.abRole b,.abAgent,.abPair strong{font:700 clamp(21px,3.7vmin,36px)/1.35 var(--display);color:var(--ng)}
+.abCovert b,.abAgent{color:#ffb887}
+.abRole p,.abCovert p,.abTalk p,.abLobby p{margin:0;line-height:1.5}
+.abRole{gap:2px;padding-bottom:5px}
+.abTalk{background:linear-gradient(140deg,#183a40,#17262d);padding:clamp(12px,2.5vmin,28px);border:1px solid #365559;border-radius:18px;gap:14px}
+.abPair{display:grid;grid-template-columns:1fr auto 1fr;align-items:center;gap:6px;line-height:1.5}
+.abPair .abYou{color:#ffce8a}
+.abMeter{height:5px;background:#315359;overflow:hidden;border-radius:5px}
+#abTime{display:block;height:100%;background:var(--ng);transform-origin:left}
+@media(prefers-reduced-motion:no-preference){#abTime{transition:transform .3s linear}}
+@media(max-width:360px){
+  #ngPanel[data-game="alibi"] .ngTop{display:grid;grid-template-columns:minmax(0,1fr) auto auto;gap:3px 6px}
+  #ngPanel[data-game="alibi"] .ngTop>div{grid-row:1/3}
+  #ngPanel[data-game="alibi"] .ngTop b{font-size:16px}
+  #ngPanel[data-game="alibi"] #ngDone{grid-row:1;grid-column:2;text-align:center}
+  #ngPanel[data-game="alibi"] #ngTimer{grid-row:2;grid-column:2;font-size:17px}
+  #ngPanel[data-game="alibi"] #ngTimer:first-of-type:not(#ngDone+strong){grid-row:1/3}
+  #ngPanel[data-game="alibi"] .ngTop button{grid-row:1/3;grid-column:3}
+  #ngPanel[data-game="alibi"] .ngTitle h2{font-size:19px}
+  .abTalk{gap:9px}
+  .abPair strong{font-size:18px}
+}
+.abPair span{color:#ffd699;font-weight:700}
+.abTalk p{font-size:clamp(17px,2.7vmin,29px)}
+.abMap{color:var(--fade);border:none}
+.abReveal{align-items:start}
+.abReveal .ngList>div{flex-wrap:wrap}
+.abSetup{display:grid;grid-template-columns:1fr 1.2fr;gap:14px;align-items:center}
+#pkPanel.lmBox:has(#abAtlas){width:min(96vw,790px);max-height:92dvh;padding:14px}
+#abAtlas{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(43%,150px),1fr));gap:10px}
+#abAtlas input{width:1px;height:1px;position:absolute;opacity:0}
+#abAtlas label{display:block;cursor:pointer;position:relative}
+#abAtlas label span,#abAtlas>div{display:block;border:2px solid #3a3b40;border-radius:13px;overflow:hidden;height:100%;background:#252328}
+#abAtlas label :is(input:checked,input:focus-visible)+span{border-color:#64f3cb;background:#164839;color:#adffe7}
+#abAtlas img{width:100%;height:auto;display:block}
+#abAtlas b{font-size:14px;display:block;padding:7px;line-height:1.4}
+.abConfirm{position:sticky;bottom:0;padding:8px 0;background:var(--bg,#151820);text-align:center;display:grid;gap:5px}
+@media(min-width:740px){
+  .abReveal,#ngPanel[data-game="alibi"] #ngHidden:has(.abPhoto):not([hidden]){grid-template-columns:1.2fr 1fr;max-width:none}
+  .abTalk .ngBtn{justify-self:center;min-width:230px}
+}
+
 /* Illustrated game shelves, shared by the host, guests and pass-and-play menu. */
 body:has(#menu.on,#mpRoom.on .ngChooser){
   --bg:#17131f;--panel:#272130;--line:#44384f;--muted:#c7bcd1;--text:#fff8ec;--story:#d6afff;--never:#ffd25f;
