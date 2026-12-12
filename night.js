@@ -11,11 +11,6 @@ window.WLNight=function({mp,esc,box,load,save,say,stop,tone,clip,callName,motion
   function btn(action,label,value="",css="",disabled=false){
     return '<button type="button" class="ngBtn '+css+'" data-ng="'+action+'" data-value="'+esc(String(value))+'"'+(disabled?" disabled":"")+'>'+label+'</button>';
   }
-  function gallery(){
-    return '<section class="ngChooser"><div class="ngHeading"><div><small>เล่นพร้อมกันบนมือถือ</small><b>ปาร์ตี้ 10 เกม</b></div>'+
-      btn("scores","คะแนนคืนนี้")+'</div><div class="ngTiles">'+WL_NIGHT.map(g=>
-      '<button type="button" data-mpgo="'+g.id+'" style="--ng:'+g.color+'"><span>'+g.icon+'</span><b>'+g.t+'</b><small>'+g.desc+'</small><em>'+g.min+'–'+(g.max||12)+' คน</em></button>').join("")+'</div></section>';
-  }
   function start(id){
     const g=find(id);if(!g||!mp.host)return;
     const players=mp.room.peers().filter(m=>m.presence?.nm&&m.presence.c===mp.code);
@@ -346,5 +341,5 @@ window.WLNight=function({mp,esc,box,load,save,say,stop,tone,clip,callName,motion
     if(document.fullscreenElement===$("mpRoom"))document.exitFullscreen().catch(()=>{});
   }
   document.addEventListener("visibilitychange",()=>{if(document.hidden&&privateOpen&&$("ngHidden"))secretFlip()});
-  return {find,start,gallery,render,reset,scores};
+  return {find,start,render,reset,scores};
 };
