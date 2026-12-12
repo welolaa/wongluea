@@ -67,7 +67,7 @@ function decide(cards,board,style,call,bb,stack,raised){
 class Table{
   constructor(room,config,changed){
     this.room=room;this.cfg=settings(config);this.changed=changed;
-    this.stats={};this.names={};this.history=[];this.rev=0;this.bots={};this.active=false;
+    this.away=new Set();this.stats={};this.names={};this.history=[];this.rev=0;this.bots={};this.active=false;
     if(!this.cfg.denoms.length)this.cfg.denoms=[5,10,25,100];
     this.cfg.sb=Math.min(this.cfg.sb,Math.floor(this.cfg.start/2));
     for(let i=0;i<this.cfg.bots;i++){
@@ -86,20 +86,20 @@ class Table{
     if(clock.auto){pkClockChange(clock,"resume",now);delete clock.auto;}
     clock.up=!!prev&&prev.clock.i!==clock.i;
     const sb=pkBlind(clock),cards=shuffled();
-    const people=seats(this.room).map(m=>m.id);
-    if(!people.length||people.length>8)return false;
+    const people=seats(this.room).filter(m=>!this.away.has(m.id)).map(m=>m.id);
+    if(!people.length||people.length>8||prev&&people.every(id=>prev.stacks[id]===0))return false;
     const ids=people.concat(Object.keys(this.bots)).slice(0,8);
     const p=pkNewHand(prev,ids,{start:cfg.start,sb,bb:sb*2},cards);
     if(!p)return false;
     this.namesNow();
     this.board=cards.slice(-5).reverse();
-    this.p=p;this.moves=[];this.active=true;this.awarded=false;
+    this.p=p;this.moves=[];this.active=true;this.awarded=false;this.raiser=null;
     Object.assign(p,{start:cfg.start,denoms:cfg.denoms,clock,sb_:cfg.sober,seconds:cfg.seconds,bank:{},auto:cfg.auto});
     if(p.h%5===0){
       const list=POKER_EVENTS.filter(t=>!t.includes("blind"));
       p.ev=wlS(list[randomInt(list.length)],cfg.sober);
     }
-    for(const id of p.seat)this.stats[id]??={hands:0,wins:0,folds:0,streak:0,run:0,buys:0,big:0,best:null};
+    for(const id of p.seat)this.stats[id]??={hands:0,wins:0,folds:0,streak:0,run:0,buys:0,big:0,best:null,steals:0,lost:0,badBeats:0};
     this.advance();return true;
   }
   record(){
@@ -110,6 +110,9 @@ class Table{
       for(const id of p.seat){
         const s=this.stats[id];s.hands++;
         if(p.folded.includes(id))s.folds++;
+        s.lost+=Math.max(0,-res.net[id]);
+        if(!res.show&&ids.includes(id)&&this.raiser===id)s.steals++;
+        if(p.beforeRiver?.[id]>=65&&res.net[id]<0&&!ids.includes(id))s.badBeats++;
         if(ids.includes(id)){
           s.wins++;s.streak++;s.run=Math.max(s.run,s.streak);s.big=Math.max(s.big,pkPot(p));
         }else s.streak=0;
@@ -128,7 +131,9 @@ class Table{
     const p=this.p;
     if(!["check","call","fold","raise","allin"].includes(action)||p.toAct!==id)return false;
     if(action==="raise"&&(!Number.isSafeInteger(to)||to<=0))return false;
+    const price=p.cur;
     if(!pkAct(p,id,action,to))return false;
+    if(p.cur>price)this.raiser=id;
     p.last.timeout=timeout;
     this.moves.push([p.street,id,p.last.a,p.bets[id],timeout]);
     if(this.moves.length>80)this.moves.shift();
@@ -156,7 +161,7 @@ class Table{
     if(p.res||!p.ready)return false;
     if(p.ready==="show")pkSettle(p,this.board);
     else if(p.open&&p.board.length<2)p.board.push(this.board[p.board.length]);
-    else pkNextStreet(p,this.board);
+    else {this.raiser=null;pkNextStreet(p,this.board);}
     this.advance();return true;
   }
   schedule(){
@@ -165,10 +170,11 @@ class Table{
     this.shortened=false;
     let delay=0;
     if(p.res){
-      const people=seats(this.room).filter(m=>p.stacks[m.id]===undefined||p.stacks[m.id]>0);
+      const people=seats(this.room).filter(m=>!this.away.has(m.id)&&(p.stacks[m.id]===undefined||p.stacks[m.id]>0));
       if(!p.res.cancel&&p.auto&&people.length&&people.length+Object.keys(this.bots).filter(k=>p.stacks[k]>0).length>=2)delay=12000;
     }else if(p.ready)delay=p.open?2350:1800;
     else if(this.bots[id])delay=950+randomInt(700);
+    else if(this.away.has(id))delay=700;
     else if(!this.room.members.get(id)?.ws){
       this.oldDeadline=Date.now()+p.seconds*1000;this.shortened=true;delay=8000;
     }
@@ -188,14 +194,14 @@ class Table{
     else if(this.bots[id]){
       const a=decide(p.hands[id],p.board,this.bots[id],pkToCall(p,id),p.bbAmt,p.stacks[id],p.acted.includes(id)||p.cur>=6*p.bbAmt);
       this.move(id,a,pkMinRaiseTo(p));
-    }else this.move(id,pkToCall(p,id)?"fold":"check",0,true);
+    }else this.move(id,pkToCall(p,id)?"fold":"check",0,!this.away.has(id));
     this.publish();
   }
   connection(id,online){
     if(!this.active)return;
     const p=this.p;
     if(p.res&&!seats(this.room).length)this.arm(0);
-    if(p.toAct!==id)return;
+    if(p.toAct!==id||this.away.has(id))return;
     if(online&&this.shortened){
       this.arm(p.seconds?Math.max(5000,this.oldDeadline-Date.now()):0);
       this.shortened=false;
@@ -206,10 +212,30 @@ class Table{
   command(member,d){
     const p=this.p,id=member.id, now=Date.now();
     if(!this.active)return false;
+    if(d.cmd==="away"&&typeof d.value==="boolean"&&this.away.has(id)!==d.value){
+      if(d.value)this.away.add(id);else this.away.delete(id);
+      if(!p.res&&p.toAct===id&&d.value){
+        this.move(id,pkToCall(p,id)?"fold":"check",0);return true;
+      }
+      if(p.res&&p.auto&&!this.deadline)this.schedule();
+      return true;
+    }
+    // The real result and history remain unchanged. No board preview before
+    // settlement, and only the sole winner may volunteer their own cards.
+    if(p.res&&!p.res.show&&!p.res.cancel&&d.h===p.h&&p.res.win.length===1){
+      if(d.cmd==="rabbit"&&!p.rabbit&&p.board.length<5&&p.seat.includes(id)){
+        p.rabbit=this.board.slice(p.board.length);return true;
+      }
+      if(d.cmd==="flash"&&p.res.win[0]===id&&[1,2,3].includes(d.mask)){
+        const next=(p.flash||0)|d.mask;
+        if(p.flash===next)return false;
+        p.flash=next;return true;
+      }
+    }
     const sameDecision=d.cmd==="move"&&Number.isInteger(d.rev)&&d.rev>=this.decisionRev&&d.rev<this.rev;
     if(d.rev!==this.rev&&!sameDecision)return false;
-    if(d.cmd==="move")return this.move(id,d.action,d.to);
-    if(d.cmd==="bank"&&id===p.toAct&&p.seconds&&!p.bank[id]&&this.deadline>now){
+    if(d.cmd==="move"&&!this.away.has(id))return this.move(id,d.action,d.to);
+    if(d.cmd==="bank"&&!this.away.has(id)&&id===p.toAct&&p.seconds&&!p.bank[id]&&this.deadline>now){
       p.bank[id]=true;this.arm(this.deadline-now+15000);return true;
     }
     if(member!==this.room.owner)return false;
@@ -240,8 +266,12 @@ class Table{
     this.namesNow();
     const p=this.p,now=Date.now(),hands={};
     if(p.hands[id])hands[id]=p.hands[id];
+    if(p.flash){
+      const winner=p.res.win[0];
+      if(id!==winner)hands[winner]=p.hands[winner].map((card,i)=>p.flash&(1<<i)?card:null);
+    }
     if(p.open||p.res?.show)for(const key of pkLive(p))hands[key]=p.hands[key];
-    return {...p,hands,rev:this.rev,party:true,bots:this.bots,names:this.names,
+    return {...p,hands,away:[...this.away],rev:this.rev,party:true,bots:this.bots,names:this.names,
       clock:{...p.clock,left:pkClockLeft(p.clock,now)},remaining:this.deadline?Math.max(0,this.deadline-now):null,
       stats:this.stats,history:this.history,offline:p.seat.filter(key=>!this.bots[key]&&!this.room.members.get(key)?.ws)};
   }

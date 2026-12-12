@@ -70,7 +70,7 @@
         send(Object.assign({},args,{t:"table",cmd:cmd,rev:api.table&&api.table.rev}));
       },
       sound:function(index){if(api.table&&isConnected)send({t:"sound",index:index});},
-      react:function(index){if(api.table&&isConnected)send({t:"reaction",index:index});},
+      react:function(index,target){if(api.table&&isConnected)send({t:"reaction",index:index,target:target});},
       nickname: function(){ return myName; },
       rename: function(name){
         if (!isConnected || ws.readyState !== 1) return false;
@@ -129,6 +129,7 @@
           else if (d.t === "all" && d.pres){
             var was=api.table;
             pres=d.pres;api.table=d.table||null;api.saved=!!d.saved;
+            api.resting=!!(d.away&&d.away.includes(me));
             if((was||api.table)&&pres[me]){
               mine=clone(pres[me]);isHost=mine.r==="host";
             }else if(me)pres[me]=clone(mine);

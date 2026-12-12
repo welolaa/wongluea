@@ -198,6 +198,16 @@ function wlEventSpeech(t){return t.replace(/River/g,"ริเวอร์").rep
 var WL_ARCADE=["ผู้โชคดีคือ","หมุนอีกครั้ง","ทายถูกแล้ว ไปต่อเลย","เท่ากัน ส่งต่อให้เพื่อนเลย","ทายผิดแล้ว ส่งต่อให้เพื่อนเลย","ทายว่าสูงหรือต่ำ","หมดเวลาแล้ว มาดูคะแนนกัน"];
 var WL_ONLINE=["เริ่มโหวตกันเลย","ปิดโหวตแล้ว มาดูผลกัน","เสมอกันเลย","ถึงเวลาเฉลยแล้ว","ใครเป็นคนพิมพ์กันนะ","หมดคำตอบแล้ว","เตรียมตัวให้พร้อม","กดเร็วไปนิด","มาดูว่าใครไวที่สุด","ดูคำของตัวเอง แล้วเก็บไว้เป็นความลับ","ได้ผู้โชคดีแล้ว","เริ่มหมุนวงล้อ"];
 var PK_CUES={
+  roastFold:["ชนะโดยไม่ต้องเปิดไพ่ ฝีมือหรือเพื่อนขี้กลัว","นึกว่าจะได้ดูไพ่ ได้ดูเพื่อนหมอบแทน","โต๊ะนี้เล่นไพ่ หรือแข่งกันพับผ้า"],
+  roastRiver:["ริเวอร์ใบเดียว จากเศรษฐีเป็นผู้ชม","ใบสุดท้ายหักมุมยิ่งกว่าละครหลังข่าว"],
+  roastSplit:["ลุ้นกันแทบตาย สุดท้ายหารสอง","อุตส่าห์จ้องหน้ากันตั้งนาน เอาชิปคืนไปคนละครึ่ง"],
+  roastShow:["ชนะแล้วไม่พอ ต้องขอขิงอีกนิด","อ๋อ เปิดมาให้เพื่อนเจ็บใจเล่น"],
+  roastRabbit:["เปิดให้ดูเฉยเฉย ชิปไม่คืนแล้วนะ","รู้งี้ไม่หมอบ คำยอดฮิตประจำโต๊ะ"],
+  roastRebuy:["ชิปหมดไม่เป็นไร ใจยังสู้ เพื่อนยังรอ","เติมชิปอีกแล้ว เพื่อนยิ้มกันทั้งโต๊ะ"],
+  roastStreak:["เหลือชิปไว้ให้เพื่อนเล่นบ้างก็ได้นะ","มาเล่นกับเพื่อน หรือมาเก็บค่าเช่า"],
+  roastTimeout:["รอจนไพ่จะเปลี่ยนสีแล้วจ้า","คิดนานขนาดนี้ นึกว่าคำนวณภาษี"],
+  roastBust:["กระเป๋าเบา แต่เรื่องเล่าเพียบ","เมื่อกี้ยังมีชิปอยู่เลย หายไปไหนหมด"],
+  roastHigh:["ไพ่สูงก็ชนะได้ แล้วเมื่อกี้ลุ้นอะไรกัน","ชนะด้วยไพ่สูง แค่นี้ก็เอาอยู่"],
   warning:["เหลืออีกห้าวินาที"],bank:["เพิ่มเวลาอีกสิบห้าวินาที"],
   battle:["เปิดไพ่เลย มาลุ้นกัน","ลุ้นกันทั้งโต๊ะ ใครจะได้ไป"],
   upset:["โอ้โห พลิกกลับมาชนะได้เฉยเลย","พลิกเกมใบสุดท้าย สุดยอดเลย"],
@@ -260,13 +270,39 @@ function pkScore5(cs){
   return [cat].concat(cat===8||cat===4?[hi]:g);
 }
 function pkCmp(a,b){ for(var i=0;i<Math.max(a.length,b.length);i++){ var d=(a[i]||0)-(b[i]||0); if(d) return d; } return 0; }
-function pkBest(cards){
+function pkBest(cards,picked){
   var best=null, n=cards.length;
   for(var a=0;a<n;a++)for(var b=a+1;b<n;b++)for(var c=b+1;c<n;c++)for(var d=c+1;d<n;d++)for(var e=d+1;e<n;e++){
-    var sc=pkScore5([cards[a],cards[b],cards[c],cards[d],cards[e]]); if(!best||pkCmp(sc,best)>0) best=sc; }
+    var five=[cards[a],cards[b],cards[c],cards[d],cards[e]],sc=pkScore5(five);
+    if(!best||pkCmp(sc,best)>0){
+      best=sc;
+      if(picked){picked.length=0;picked.push.apply(picked,five);}
+    }
+  }
   return best;
 }
 var PK_NAMES=["ไพ่สูง","วันแพร์","ทูแพร์","ตอง","สเตรท","ฟลัช","ฟูลเฮาส์","โฟร์การ์ด","สเตรทฟลัช"];
+// Called only on the owner's device with the cards that player can see.
+function pkHint(hand,board){
+  if(!hand||hand.length!==2||!hand[0]||!hand[1])return "";
+  var cards=hand.concat(board),ranks=cards.map(function(c){return PK_R.indexOf(c[0])});
+  if(!board.length){
+    var high=Math.max.apply(null,ranks);
+    return ranks[0]===ranks[1]?pkName([1,high]):pkName([0,high])+(hand[0][1]===hand[1][1]?" · ดอกเดียวกัน":"");
+  }
+  if(cards.length<5)return "";
+  var sc=pkBest(cards),labels=[pkName(sc)];
+  if(board.length<5&&sc[0]<5){
+    if(["h","s","d","c"].some(function(s){return cards.filter(function(c){return c[1]===s}).length===4}))labels.push("ลุ้นฟลัช");
+    if(sc[0]<4){
+      if(ranks.includes(12))ranks.push(-1);
+      for(var lo=-1;lo<=8;lo++){
+        if(new Set(ranks.filter(function(r){return r>=lo&&r<lo+5})).size===4){labels.push("ลุ้นสเตรท");break;}
+      }
+    }
+  }
+  return labels.join(" · ");
+}
 function pkName(sc){
   var R=function(i){return ["2","3","4","5","6","7","8","9","10","J","Q","K","A"][i]}, c=sc[0];
   if(c===8&&sc[1]===12) return "รอยัลฟลัช";
@@ -434,7 +470,7 @@ function pkRebuy(p, id, amount){ p.stacks[id]=(p.stacks[id]||0)+amount; p.buy[id
 
 // The main site's dealer uses the same scoring and chip rules as offline clients.
 if(typeof module!=="undefined") Object.assign(module.exports,{
-  PK_R,PK_LEVELS,POKER_EVENTS,wlS,pkBest,pkCmp,pkName,pkNewHand,pkAct,pkSettle,pkCancel,
+  PK_R,PK_LEVELS,POKER_EVENTS,wlS,pkBest,pkCmp,pkName,pkHint,pkNewHand,pkAct,pkSettle,pkCancel,
   pkClock,pkClockChange,pkClockLeft,pkClockNext,pkBlind,pkAfter,pkLive,pkToCall,
   pkNextStreet,pkResultInfo,pkMinRaiseTo,pkRebuy,pkPot
 });

@@ -524,6 +524,156 @@ h2.title{font-family:var(--display);font-weight:800;font-size:38px;line-height:1
   .pkfxgrid{display:grid;grid-template-columns:1fr 1fr;gap:7px;margin:12px 0}
   .pkfxgrid .pill{min-height:50px;white-space:normal;font-size:15px;padding:8px}
   .pkfxgrid [aria-pressed="true"]{background:#ffda88;color:#2e1705;border-color:#ffda88}
+  /* Keep the play surface, decision and bet controls in the same viewport. */
+  #app:has(.atPoker.on){height:100dvh;padding:max(6px,env(safe-area-inset-top)) max(10px,env(safe-area-inset-right)) max(7px,env(safe-area-inset-bottom)) max(10px,env(safe-area-inset-left));max-width:630px}
+  #mpRoom.atPoker{gap:4px;position:relative}
+  #mpRoom.atPoker #mpPlayers{display:none}
+  #mpRoom.atPoker>.bar{min-height:38px;gap:5px}
+  #mpRoom.atPoker>.bar .pill{font-size:14px;padding:4px 11px;min-height:36px}
+  #mpRoom.atPoker .mphead{font-size:13px}
+  #mpRoom.atPoker .mpcode{font-size:23px}
+  #mpRoom.atPoker :is(#tableMixer,#mpRename){position:absolute;inset:42px 0 auto;z-index:6;background:var(--panel);padding:12px;box-shadow:0 8px 20px #000a}
+  #mpRoom.atPoker #mpBody{overflow:auto;gap:3px}
+  .pkdesk{display:grid;flex:1;min-width:0;grid-template-columns:minmax(0,1fr);grid-template-rows:minmax(min-content,1fr) auto;gap:6px}
+  .pkfield,.pkdock{display:flex;flex-direction:column;gap:6px;min-width:0}
+  .pkdesk .pkhead{display:flex;flex-wrap:nowrap;gap:5px;justify-content:space-between;align-items:center;font-size:13px;line-height:1.2;min-height:32px;padding:0 4px}
+  .pkdesk .pkclock{display:block;position:relative;background:var(--panel);padding:5px 9px;min-height:32px;border:0;cursor:pointer;border-radius:9px;overflow:hidden}
+  .pkdesk .pkclock strong{font-size:15px;line-height:1.3}
+  .pkdesk .pkclock i{position:absolute;inset:auto 0 0;height:2px;background:currentColor;transform-origin:left}
+  .pkdesk .pkfelt{margin:auto 0;align-content:space-between;gap:6px;min-height:clamp(212px,35dvh,336px)}
+  .pkdesk .pkfelt:before{inset:9% 4px}
+  .pkdesk .pkspot{cursor:pointer;color:#fff;font-family:inherit}
+  .pkdesk .pkspot:active{transform:scale(.97)}
+  .pkdesk .pkspot.won{background:linear-gradient(#144937,#112c23)}
+  .pkdesk .pkspot .equity{min-height:16px}
+  .pkdesk .pkboard{padding:0 8%}
+  .pkdesk .pkboard .pcard.mini{width:min(15cqw,7.7dvh,60px)}
+  .pkdesk .pcard.best5{outline:2px solid #ffd370;box-shadow:0 0 11px #ffcb5288;transform:translateY(-2px);opacity:1}
+  .pkdesk .pcard.dim5{opacity:.42;filter:saturate(.55)}
+  .pkdesk .pcard.rabbit{outline:2px dashed #d7a6ff;background:#f4eaff}
+  .pkdesk .pkpot{margin-top:4px}
+  .pkdesk .pkstrip{background:#28241f;color:#ffdc91;padding:3px 9px;min-height:40px;flex-wrap:nowrap}
+  .pkdesk .pkstrip span,.pkline,.pkwin{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .pkdesk .pkstrip strong{white-space:nowrap}
+  .pkdesk .pkstrip .pill{font-size:14px;min-height:34px;padding:3px 9px;white-space:nowrap}
+  .pkdesk .pkstrip.danger{background:#642925;color:#ffe6d7}
+  #mpBody .pkdesk .pkhand{margin:0 auto;align-self:stretch;width:100%;min-width:0}
+  #mpBody .pkdesk .pkhand .pcard{flex:none;width:clamp(37px,6.7dvh,57px)}
+  #mpBody .pkdesk .pkhand small{display:grid;max-width:58%;text-align:left;font-size:12px;line-height:1.35}
+  #mpBody .pkdesk .pkhand small b{font-weight:600;font-size:14px;color:var(--text)}
+  #mpBody .pkdesk .pkhand small span{color:var(--muted)}
+  .pkdesk .pkline{font-size:13px;color:#d5c3af;line-height:1.35;text-align:center;margin:0}
+  #mpBody .pkdesk .pkact{position:static;padding:0}
+  #mpBody .pkdesk .pkact .btn{padding:6px 3px;min-height:clamp(42px,6.3dvh,54px);font-size:16px}
+  .pkdesk .pkraise{padding:6px 8px;gap:4px}
+  .pkdesk .pkraise .pkamt button{width:40px;height:40px}
+  .pkdesk .pkraise .pkamt b{font-size:25px}
+  .pkdesk .pkraise .pkopts{display:grid;grid-template-columns:repeat(4,1fr);gap:4px}
+  .pkdesk .pkraise .pkopt{font-size:13px;padding:5px 0;min-height:35px}
+  .pkdesk .pkraise .btn{min-height:42px;padding:5px;font-size:17px}
+  .pkquick,.pktoolgrid,.pkendbuttons{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px}
+  .pkquick{margin-top:auto;border-top:1px solid var(--line);padding-top:6px}
+  .pkquick .pill,.pkendbuttons .pill,.pkflash .pill,.pkdeal,.pkfinish>.pill{padding:6px 3px;font-size:14px;min-height:40px;line-height:1.2}
+  .pkquick .pill:first-child{color:#e4baff;border-color:#835ba6;background:#302339}
+  .pkendbuttons{display:flex;justify-content:center}
+  .pkendbuttons .pill{flex:1}
+  .pkendbuttons [data-pkstart]{color:#241606;background:#ffcb57;font-weight:700;flex:1.4}
+  .pkfinish{display:grid;grid-template-columns:minmax(0,1fr);gap:5px;text-align:center}
+  .pkwin{color:#ffe3a0;font-size:15px}
+  .pkflash{display:flex;align-items:center;justify-content:center;gap:6px}
+  .pkflash .pill{padding:3px 10px;color:#ffd17c}
+  .pkghosttext,.pkfinish .hunt{color:#d8abff}
+  .pktoolgrid{grid-template-columns:1fr 1fr;margin:8px 0}
+  #pkPanel .pktoolgrid .pill,#pkPanel .pkreport>.pill{font-size:15px;padding:8px;min-height:44px;white-space:normal}
+  #pkPanel .pkreport>.pill{margin-top:6px;width:100%}
+  .pkjoke{display:flex;align-items:center;gap:7px;min-height:44px;font-size:15px}
+  .pkjoke input{height:21px;width:21px;accent-color:#ffc963}
+  .pkreport.award{border-left:3px solid #e8ad5d}
+  .pkreport.award small{color:var(--muted)}
+  #pkPop.aimed{right:auto;max-width:min(40vw,154px);min-width:80px}
+  #pkPop.aimed img{width:min(22vw,100px);height:min(22vw,100px)}
+  #pkPop.aimed b{font-size:11px;overflow:hidden;white-space:nowrap;text-overflow:ellipsis}
+  @media(max-height:705px),(max-width:360px){
+    .pkdesk,.pkfield,.pkdock,.pkfinish{gap:4px}
+    .pkdesk .pkhead{font-size:12px}
+    .pkdesk .pkfelt{min-height:190px;gap:3px}
+    .pkdesk .pkline{font-size:12px}
+    .pkdesk .pkboard .pcard.mini{width:min(14cqw,7dvh)}
+    .pkdesk .pcard.mini .r3{display:none}
+    #mpBody .pkdesk .pkhand .r3{display:none}
+    #mpBody .pkdesk .pkhand small b{font-size:13px}
+    .pkquick{padding-top:3px}
+    .pkdesk .pkendbuttons .pill{font-size:13px}
+    .pkdesk .pkspot .pksmall .pcard .r2{display:none}
+    .pkdesk .pkspot .pksmall .pcard{justify-content:center}
+  }
+  @media(orientation:landscape) and (max-height:580px) and (min-width:530px){
+    #app:has(.atPoker.on){max-width:1100px;padding-block:4px max(4px,env(safe-area-inset-bottom))}
+    .pkdesk{grid-template-columns:minmax(0,1.6fr) minmax(232px,1fr);grid-template-rows:auto;align-items:stretch;column-gap:12px}
+    .pkdesk .pkfelt{min-height:min(55dvh,265px);gap:2px}
+    .pkdesk .pkhead{font-size:12px;min-height:25px}
+    .pkdesk .pkclock{padding:2px 7px;min-height:25px}
+    .pkdesk .pkclock strong{font-size:13px}
+    .pkdesk .pkboard .pcard.mini{width:min(14cqw,11dvh,56px)}
+    .pkdesk .pkspot{padding:2px 1px;line-height:1.13}
+    .pkdesk .pkspot .pkavatar{width:16px;height:16px}
+    .pkdesk .pkpot{margin-top:1px}
+    .pkdesk .pkpot b{font-size:16px}
+    .pkdesk .pkspot .pcard.tiny{width:24px;aspect-ratio:1.15}
+    .pkdesk .pkspot .equity{font-size:12px;min-height:14px}
+    .pkdesk .pkstrip{min-height:34px;font-size:13px;padding:1px 6px}
+    .pkdesk .pkstrip strong{font-size:16px}
+    .pkdesk .pkstrip .pill{min-height:32px}
+    .pkdesk .pkdock{justify-content:space-evenly}
+    .pkdesk .pkquick{margin-top:0}
+    .pkquick .pill,.pkendbuttons .pill,.pkflash .pill,.pkfinish>.pill{min-height:34px;padding:4px;font-size:13px}
+    .pkdesk .pkraise{padding:3px;gap:3px}
+    .pkdesk .pkraise .pkopt{font-size:12px;min-height:31px}
+    #mpBody .pkdesk .pkact .btn{font-size:14px;min-height:37px}
+    .pkdesk .pkraise .pkamt button{height:34px;width:34px}
+    .pkdesk .pkraise .btn{min-height:36px;font-size:15px}
+    .pkdesk .pkline,.pkghosttext,.pkwin{font-size:12px}
+    #mpBody .pkdesk .pkhand .pcard{width:35px}
+    .pkdesk .pkflash{gap:3px}
+    #pkPop.aimed img{width:64px;height:64px}
+  }
+  .pkdesk .pkspot .pksmall{gap:5px;padding-top:5px}
+  .pkdesk .pkboard{column-gap:6px}
+  .pkdesk .pkhead:has(#pkSec){flex-wrap:wrap}
+  .pkdesk #pkSec{color:#ffda88}
+  @media(orientation:portrait) and (min-height:700px){
+    .pkdesk .pkspot{padding:6px 3px 5px;width:128px;flex-basis:128px;line-height:1.35}
+    .pkdesk .pkspot b{font-size:clamp(13px,3.9cqw,16px)}
+    .pkdesk .pkspot em,.pkdesk .pkspot small{font-size:13px}
+    .pkdesk .pkspot .pcard.tiny{width:min(9.2cqw,40px)}
+    .pkdesk .pkspot .pcard.tiny .r1{font-size:15px}
+    .pkdesk .pkfelt{min-height:clamp(260px,41dvh,380px)}
+    .pkdesk .pkquick .pill{min-height:46px;font-size:16px}
+    .pkdesk .pkdock{gap:9px}
+    .pkdesk .pkstrip{min-height:46px}
+    .pkdesk .pkfinish{gap:10px}
+    .pkdesk .pkwin{font-size:17px}
+  }
+  @media(orientation:portrait) and (max-height:649px){
+    .pkdesk .pkhead{min-height:25px}
+    .pkdesk .pkclock{min-height:24px;padding:2px 5px}
+    .pkdesk .pkstrip{min-height:34px;padding:1px 5px}
+    .pkdesk .pkraise{gap:3px;padding:3px 5px}
+    .pkdesk .pkraise .pkamt button{width:35px;height:35px}
+    .pkdesk .pkraise .btn{min-height:37px;font-size:16px;padding:4px}
+    .pkdesk .pkquick .pill{min-height:36px}
+    .pkdesk .pkspot{line-height:1.15}
+    .pkdesk .pkfelt{gap:3px;min-height:175px}
+    .pkdesk .pkendbuttons{gap:3px}
+    .pkdesk .pkendbuttons .pill{min-height:36px}
+    .pkdesk .pkflash .pill{min-height:35px}
+    .pkdesk:has(.pkfinish) .pkstrip{display:none}
+    .pkdesk:has(.pkfinish) .pkstrip:has([data-return]){display:flex}
+  }
+  @media(max-width:345px){
+    .pkdesk .pkboard{padding:0 6%}
+    .pkdesk .pkhead{gap:3px;padding:0;font-size:11px}
+  }
   .pkcfg .pkopt{min-height:42px}
   .pkcfg input{width:100%;min-width:0}
   #tableMixer{display:grid;gap:8px;background:var(--panel);border-radius:14px;padding:10px 12px;flex:none}
@@ -798,8 +948,8 @@ h2.title{font-family:var(--display);font-weight:800;font-size:38px;line-height:1
   <button class="btn" id="timerClose" type="button">ปิด</button>
 </div>
 
-<script id="gameData" src="data.js?v=b14dee2edcea"></script>
-<script src="voice.js?v=f222eb12944b"></script>
+<script id="gameData" src="data.js?v=e445808b544e"></script>
+<script src="voice.js?v=ba68329fd040"></script>
 <script>
 (function(){
   /* ================= HELPERS ================= */
@@ -1610,7 +1760,7 @@ h2.title{font-family:var(--display);font-weight:800;font-size:38px;line-height:1
       rmP=(location.hostname==="wongluea.rikaworks.com"?Promise.resolve({directory:true}):
         fetch("server.json",{cache:"no-store"}).then(function(r){if(!r.ok)throw 0;return r.json()})).then(function(info){
         rmDirectory=info.directory===true;
-        return loadJs("net-ws.js?v=58bb166d6f6e");
+        return loadJs("net-ws.js?v=6bf44c6aa7fc");
       },function(){
         return loadJs("https://cdn.jsdelivr.net/npm/peerjs@1.5.4/dist/peerjs.min.js").then(function(){return loadJs("net.js")});
       }).then(function(){
@@ -2120,6 +2270,7 @@ h2.title{font-family:var(--display);font-weight:800;font-size:38px;line-height:1
     $("mpRename").hidden=true;
     clearTimeout(mp.wheelTimer);
     if(mp.room){ try{mp.unsub&&mp.unsub()}catch(e){} mp.room.presence({c:null,st:null,act:null,r:null,nm:null}).catch(function(){}); if(!mp.lobby) mp.room.leave().catch(function(){}); }
+    $("mpRoom").classList.remove("atPoker");
     mp.room=null; mp.st=null; mp.pending=""; show("mpJoin");
   }
   $("mpLeave").onclick=mpExitRoom;
@@ -2150,7 +2301,7 @@ h2.title{font-family:var(--display);font-weight:800;font-size:38px;line-height:1
 
   // An older cached data.js may still have the card evaluator but no chip helpers.
   function mpPokerReady(){
-    return typeof pkChipText==="function"&&typeof pkStartMix==="function"&&typeof pkNewHand==="function"&&typeof pkClock==="function";
+    return (!mp.room||!mp.room.party||typeof pkHint==="function")&&typeof pkChipText==="function"&&typeof pkStartMix==="function"&&typeof pkNewHand==="function"&&typeof pkClock==="function";
   }
   function mpDataNotice(message){
     return '<div class="box">'+esc(message)+'</div><button class="btn ghost" type="button" data-mpretry>โหลดข้อมูลเกมอีกครั้ง</button>';
@@ -2296,6 +2447,17 @@ h2.title{font-family:var(--display);font-weight:800;font-size:38px;line-height:1
     if($("pkPanel")&&$("pkPanel").open)$("pkPanel").close();
     if($("pkPop"))$("pkPop").remove();
   }
+  function pkPlacePop(){
+    var pop=$("pkPop");
+    if(!pop||!pop.dataset.target)return;
+    var seat=Array.from(document.querySelectorAll("#mpBody [data-seat]")).find(function(el){return el.dataset.seat===pop.dataset.target});
+    if(!seat){pop.remove();return;}
+    var r=seat.getBoundingClientRect();
+    pop.classList.add("aimed");
+    pop.style.left=Math.min(innerWidth-pop.offsetWidth-3,Math.max(3,r.left+(r.width-pop.offsetWidth)/2))+"px";
+    pop.style.top=Math.max(2,r.top-pop.offsetHeight+18)+"px";
+  }
+  window.addEventListener("resize",pkPlacePop);
   function pkReaction(d){
     if(!mp.room||!mp.room.table||!pkGIF[d.index]||document.hidden)return;
     if(pkMuted){pkFxStop();return;}
@@ -2305,9 +2467,22 @@ h2.title{font-family:var(--display);font-weight:800;font-size:38px;line-height:1
     if($("pkPop"))$("pkPop").remove();
     var pop=document.createElement("div");pop.id="pkPop";
     pop.innerHTML='<img alt="'+pkGIF[d.index]+'" src="reactions/'+d.index+'.webp"><b>'+esc(sender.presence.nm)+'</b>';
-    $("mpRoom").appendChild(pop);setTimeout(function(){pop.remove()},3050);
+    if(d.target){
+      pop.dataset.target=d.target;
+      pop.querySelector("b").textContent=sender.presence.nm+" → "+(mp.room.table.names[d.target]||"เพื่อน");
+    }
+    $("mpRoom").appendChild(pop);pkPlacePop();setTimeout(function(){pop.remove()},3050);
   }
   function pkReport(kind,p,nm){
+    if(kind==="tools")return pkToolsHtml(p,nm);
+    if(kind==="awards")return pkAwards(p,nm);
+    if(kind==="rest"){
+      var away=p.away.includes(mp.me);
+      return '<p class="pkreport">'+(away?'กลับมารับไพ่ในมือถัดไป':'เก็บที่นั่งและชิปไว้ให้ ถ้ายังเล่นมือปัจจุบันอยู่ ระบบจะเช็กเมื่อทำได้ หรือหมอบเมื่อเจอเดิมพัน รวมถึงตาที่กำลังคิดอยู่')+'</p><button class="btn" style="background:var(--never)" data-away="'+(away?'no':'yes')+'">'+(away?'กลับมาเล่น':'เริ่มพัก')+'</button>';
+    }
+    if(kind==="chips")return (p.res&&!p.res.cancel?'<div class="pkreport">'+Object.keys(p.res.pay).map(function(id){
+      return '<p>'+esc(nm(id))+' รับ '+p.res.pay[id]+' · '+esc(pkChipText(pkChips(p.res.pay[id],p.denoms)))+'</p>';
+    }).join("")+'</div>':'')+pkTotals(p,nm);
     if(kind==="fx")return '<p class="hint" id="pkFxNote" role="status"></p><div class="pkfxgrid">'+pkFxNames.map(function(t,i){
       return '<button class="pill" type="button" data-pkfx="'+i+'">'+t+'</button>';
     }).join("")+'</div>';
@@ -2337,9 +2512,11 @@ h2.title{font-family:var(--display);font-weight:800;font-size:38px;line-height:1
         '<p>ไพ่ดีที่สุด '+(s.best?esc(pkName(s.best)):"—")+'</p></div>';
     }).join("");
   }
-  function pkPanelOpen(kind,p,nm){
+  function pkPanelOpen(kind,p,nm,target){
     var panel=$("pkPanel");
-    panel.innerHTML='<div class="bar"><b>'+({fx:"ปุ่มเสียง",gif:"แซวเพื่อน",history:"ย้อนหลัง",stats:"สถิติวง"})[kind]+'</b><button type="button" class="pill" id="pkDismiss">ปิด</button></div>'+pkReport(kind,p,nm);
+    panel.dataset.kind=kind;panel.dataset.hand=p.h;
+    panel.innerHTML='<div class="bar"><b>'+({tools:"เมนูโต๊ะ",awards:"รางวัลท้ายวง",rest:"พักการเล่น",chips:"ยอดชิป",fx:"ปุ่มเสียง",gif:target?"แซว "+esc(nm(target)):"แซวทั้งโต๊ะ",history:"ย้อนหลัง",stats:"สถิติวง"})[kind]+'</b><button type="button" class="pill" id="pkDismiss">ปิด</button></div>'+pkReport(kind,p,nm);
+    pkPanelBind(panel,p,nm);
     $("pkDismiss").onclick=function(){panel.close()};
     if($("pkMuteGif"))$("pkMuteGif").onchange=function(){
       pkMuted=this.checked;save("wongluea-hide-gif",pkMuted);
@@ -2348,29 +2525,31 @@ h2.title{font-family:var(--display);font-weight:800;font-size:38px;line-height:1
     panel.querySelectorAll("[data-gif]").forEach(function(b){
       var wait=mp.nextReact-Date.now();
       if(wait>0){b.disabled=true;setTimeout(function(){b.disabled=false},wait);}
-      b.onclick=function(){mp.nextReact=Date.now()+2500;mp.room.react(+b.dataset.gif);panel.close()};
+      b.onclick=function(){mp.nextReact=Date.now()+2500;mp.room.react(+b.dataset.gif,target);panel.close()};
     });
     panel.querySelectorAll("[data-pkfx]").forEach(function(b){b.onclick=function(){pkFxToggle(+b.dataset.pkfx)}});
     pkFxMark();
-    panel.showModal();panel.scrollTop=0;
+    if(!panel.open)panel.showModal();
+    panel.scrollTop=0;
   }
-  function pkArena(p,nm,board){
+  function pkArena(p,nm,board,five){
     var ids=p.seat.slice(),idx=ids.indexOf(mp.me),seen=mp.pkSeen||{},fresh=seen.h!==p.h;
     if(idx>=0)ids=ids.slice(idx).concat(ids.slice(0,idx));
     var row=ids.splice(1,Math.ceil(ids.length/2));
     ids.splice(Math.floor((ids.length-1)/2),0,ids.shift());
     function rail(list,bottom){
       return '<div class="pkrail">'+list.map(function(id,i){
-        var down=p.folded.includes(id),paid=p.res&&p.res.pay[id],cards=p.open&&!p.res&&!down&&p.hands[id];
+        var down=p.folded.includes(id),paid=p.res&&p.res.pay[id],cards=(p.open||p.res&&p.res.show)&&!down&&p.hands[id];
+        if(p.flash&&p.res.win[0]===id)cards=p.hands[id].map(function(c,k){return p.flash&(1<<k)?c:null});
         var role=(p.dealer===id?"D ":"")+(p.sb===id?"SB ":p.bb===id?"BB ":"");
-        var state=down?"หมอบ":paid?"+"+paid:p.offline.includes(id)?"หลุด":!p.res&&!p.stacks[id]?"ALL-IN":!p.res&&p.bets[id]?"ลง "+p.bets[id]:"";
+        var state=p.away.includes(id)?"พัก":down?"หมอบ":paid?"+"+paid:p.offline.includes(id)?"หลุด":!p.res&&!p.stacks[id]?"ALL-IN":!p.res&&p.bets[id]?"ลง "+p.bets[id]:"";
         var fx=fresh&&!p.res?"deal":paid&&!seen.res?"return":!p.res&&p.last&&p.last.p===id&&p.last.amt&&p.seq!==seen.seq?"bet":"";
         var letter=p.bots[id]?"🤖":Array.from(nm(id))[0]||"•";
-        return '<div class="pkspot'+(p.toAct===id?' now':'')+(down?' out':'')+(paid?' won':'')+'" style="--hue:'+((p.seat.indexOf(id)*57+183)%360)+';--x:'+((.5-(i+.5)/list.length)*100)+'cqw;--y:'+(bottom?-82:82)+'px;--lag:'+(i*.08)+'s">'+
+        return '<button type="button" data-seat="'+esc(id)+'" aria-label="'+esc(id===mp.me?"เมนูโต๊ะของคุณ":"ส่ง GIF ให้ "+nm(id))+'" class="pkspot'+(p.toAct===id?' now':'')+(down?' out':'')+(paid?' won':'')+'" style="--hue:'+((p.seat.indexOf(id)*57+183)%360)+';--x:'+((.5-(i+.5)/list.length)*100)+'cqw;--y:'+(bottom?-82:82)+'px;--lag:'+(i*.08)+'s">'+
           '<b><span class="pkavatar">'+esc(letter)+'</span>'+esc(id===mp.me?"คุณ":nm(id))+'</b>'+
-          (cards?'<div class="pksmall">'+cards.map(function(c){return pkCardHtml(c,"tiny")}).join("")+'</div><small class="equity">'+p.odds[id]+'%</small>':
+          (cards?'<span class="pksmall">'+cards.map(function(c){return pkCardHtml(c,"tiny"+pkCardClass(c,five))}).join("")+'</span><small class="equity">'+(p.res?(paid?'+'+paid:'เปิดไพ่'):p.odds[id]+'%')+'</small>':
             '<em><i class="pkcoin"></i>'+p.stacks[id].toLocaleString()+'</em><small>'+role+state+'</small>')+
-          (fx?'<i class="pkflight pkcoin '+fx+'"></i>':'')+'</div>';
+          (fx?'<i class="pkflight pkcoin '+fx+'"></i>':'')+'</button>';
       }).join("")+'</div>';
     }
     return '<div class="pkfelt">'+rail(row,false)+board+rail(ids,true)+'</div>';
@@ -2389,24 +2568,191 @@ h2.title{font-family:var(--display);font-weight:800;font-size:38px;line-height:1
     }
   }
   setInterval(pkCountdown,250);
+  var pkJokes=load("wongluea-poker-jokes",true);
+  function pkAwards(p,nm){
+    var ids=Object.keys(p.stats);
+    return [["steals","เจ้าพ่อบลัฟ","เพิ่มแล้วชนะเพราะคนอื่นหมอบ","มือ"],
+      ["lost","คนแจกชิป","รวมชิปที่เสียในมือที่ขาดทุน","ชิป"],
+      ["wins","มือทอง","ชนะมากที่สุด รวมมือที่แบ่งกอง","มือ"],
+      ["folds","นักหมอบแห่งชาติ","หมอบมากที่สุด","มือ"],
+      ["badBeats","ดวงซวยที่สุด","โอกาสก่อนริเวอร์อย่างน้อย 65% แล้วแพ้ตอนออลอิน","มือ"]
+    ].map(function(a){
+      var score=Math.max.apply(null,ids.map(function(id){return p.stats[id][a[0]]||0}));
+      var winners=ids.filter(function(id){return score&&p.stats[id][a[0]]===score});
+      return '<div class="pkreport award"><b>'+a[1]+'</b><p>'+esc(winners.length?winners.map(nm).join(" · ")+"  +"+score.toLocaleString()+" "+a[3]:"ยังไม่มีใครได้รางวัล")+'</p><small>'+a[2]+'</small></div>';
+    }).join("")+'<p class="hint">รางวัลบลัฟดูจากการลงชิปเท่านั้น ไม่ตรวจไพ่ที่ปิดอยู่</p>';
+  }
+  function pkToolsHtml(p,nm){
+    var away=p.away.includes(mp.me),c=p.clock;
+    var waiting=mp.st.order.filter(function(id){return p.away.includes(id)||!p.seat.includes(id)});
+    var h='<div class="pktoolgrid">'+
+      '<button class="pill" data-panel="awards">รางวัลท้ายวง</button><button class="pill" data-panel="stats">สถิติวง</button>'+
+      '<button class="pill" data-panel="history">ย้อนหลัง</button><button class="pill" data-panel="chips">ยอดชิป</button>'+
+      '<button class="pill" data-panel="rest">'+(away?'กลับมาเล่น':'พักการเล่น')+'</button><button class="pill" data-pkname>เปลี่ยนชื่อ</button></div>';
+    if(waiting.length)h+='<p class="hint">'+waiting.map(function(id){return esc(nm(id))+(p.away.includes(id)?" · พัก":" · รอเข้าโต๊ะ")}).join(" / ")+'</p>';
+    h+='<label class="pkjoke"><input type="checkbox" id="pkJokes" '+(pkJokes?'checked':'')+'> พากย์แซวตามเกมบนเครื่องนี้</label>';
+    if(p.ev)h+='<p class="pkreport">'+esc(p.ev)+'</p>';
+    if(mp.host){
+      h+='<div class="pkreport"><b>เจ้าของโต๊ะ</b>';
+      if(c.min&&c.i<PK_LEVELS.length-1){
+        h+='<p>บลายด์ถัดไป '+pkBlind(c,1)+' / '+(pkBlind(c,1)*2)+'</p>';
+        if(c.left>0)h+='<div class="pktoolgrid"><button class="pill" data-clock="'+(c.paused?'resume':'pause')+'">'+(c.paused?'เดินเวลาต่อ':'พักเวลา')+'</button><button class="pill" data-clock="next">ขึ้นมือหน้า</button></div>';
+      }
+      h+='<button class="pill" data-table="auto">แจกมือใหม่อัตโนมัติ · '+(p.auto?'เปิด':'ปิด')+'</button>';
+      if(p.res){
+        h+=pkEmpty(p).map(function(id){return '<button class="pill" data-pkrebuy="'+esc(id)+'">เติมชิป '+esc(nm(id))+' +'+p.start+'</button>'}).join("");
+        h+='<button class="pill" data-mplobby>เปลี่ยนเกม</button>';
+      }else if(!p.open)h+='<button class="pill" data-pkcancel>ยกเลิกตานี้ คืนชิปทุกคน</button>';
+      h+='</div>';
+    }
+    return h;
+  }
+  function pkEmpty(p){
+    return Object.keys(p.stacks).filter(function(id){return p.stacks[id]===0&&(p.bots[id]||mp.st.order.includes(id))});
+  }
+  function pkPanelBind(panel,p,nm){
+    if($("pkJokes"))$("pkJokes").onchange=function(){pkJokes=this.checked;save("wongluea-poker-jokes",pkJokes)};
+    panel.querySelectorAll("[data-panel]").forEach(function(b){b.onclick=function(){
+      pkPanelOpen(b.dataset.panel,mp.room.table,nm);
+    }});
+    panel.querySelectorAll("[data-clock],[data-table],[data-pkname],[data-pkcancel],[data-mplobby],[data-pkrebuy],[data-away]").forEach(function(b){
+      b.onclick=function(){
+        var t=mp.room&&mp.room.table;panel.close();
+        if(!t||t.h!==p.h)return;
+        if(b.hasAttribute("data-pkname"))return $("mpPlayers").querySelector("button.me").click();
+        if(b.hasAttribute("data-pkcancel"))return mpPkCancel();
+        if(b.hasAttribute("data-mplobby"))return mpLobby();
+        if(b.dataset.pkrebuy)return mpPkRebuy(b.dataset.pkrebuy);
+        if(b.dataset.clock)return mp.room.play("clock",{op:b.dataset.clock});
+        if(b.dataset.away)return mp.room.play("away",{value:b.dataset.away==="yes"});
+        if(b.dataset.table)mp.room.play(b.dataset.table);
+      };
+    });
+  }
+  function pkCardClass(c,five){
+    return !five.length?"":five.includes(c)?" best5":" dim5";
+  }
+  function pkPeekHtml(p){
+    var hole=p.hands[mp.me],folded=p.folded.includes(mp.me);
+    if(!hole||!p.seat.includes(mp.me))return "";
+    var text=mp.pkPeek?pkHint(hole,p.board):(folded?"หมอบแล้ว · แตะเพื่อแอบดู":"แตะเพื่อดูไพ่");
+    return '<button class="pkhand" type="button" data-pkpeek="1" aria-pressed="'+!!mp.pkPeek+'">'+
+      pkCardHtml(mp.pkPeek?hole[0]:null)+pkCardHtml(mp.pkPeek?hole[1]:null)+
+      '<small><b>'+esc(text)+'</b><span>'+(mp.pkPeek?(folded?'หมอบแล้ว · เห็นคนเดียว':'แตะเพื่อซ่อน'):'เฉพาะคุณ')+'</span></small></button>';
+  }
+  function pkResultDesk(p,nm,winners,focus){
+    var r=p.res,own=!r.show&&winners.includes(mp.me),canHunt=!r.cancel&&!r.show&&!p.rabbit&&p.board.length<5&&p.seat.includes(mp.me);
+    var h='<div class="pkfinish">';
+    if(r.cancel)h+='<b>คืนชิปทุกคนแล้ว</b>';
+    else {
+      var side=r.show&&!winners.includes(focus);
+      h+='<div class="pkwin"><b>'+esc(side?nm(focus):winners.map(nm).join(" / "))+'</b> '+(side?"รับกองข้าง":winners.length>1?"แบ่งกอง":r.show?"ชนะ":"ชนะจากการหมอบ")+
+        (r.show?' · '+esc(r.names[focus]):'')+'</div>';
+      if(r.show){
+        if(p.folded.includes(mp.me))h+=pkPeekHtml(p);
+        var paid=Object.keys(r.pay).filter(function(id){return r.pay[id]>0});
+        if(paid.length>1)h+='<button class="pill" data-focuswin>ดูไพ่ '+esc(nm(paid[(paid.indexOf(focus)+1)%paid.length]))+'</button>';
+      }else{
+        if(own&&p.flash!==3){
+          h+=pkPeekHtml(p);
+          h+='<div class="pkflash"><small>โชว์ให้เพื่อน</small>'+[1,2,3].map(function(mask){
+            if((p.flash&mask)||mask===3&&p.flash)return "";
+            return '<button class="pill" data-flash="'+mask+'">'+(mask===3?'ทั้งคู่':mask===1?'ซ้าย':'ขวา')+'</button>';
+          }).join("")+'</div>';
+        }else if(p.folded.includes(mp.me))h+=pkPeekHtml(p);
+        if(canHunt)h+='<button type="button" class="pill hunt" data-hunt>เปิดไพ่ที่เหลือ · Rabbit Hunt</button>';
+        if(p.rabbit)h+='<small class="pkghosttext">ไพ่กรอบม่วงเปิดดูเล่นเท่านั้น ผลเดิมไม่เปลี่ยน</small>';
+      }
+    }
+    h+='<div class="pkendbuttons">';
+    if(mp.host){
+      h+='<button class="pill" data-pkstart="1">แจกตาใหม่</button>';
+      if(pkEmpty(p).length)h+='<button class="pill" data-panel="tools">เติมชิป</button>';
+    }
+    h+='<button class="pill" data-panel="awards">รางวัล</button><button class="pill" data-panel="chips">ยอดชิป</button></div>';
+    return h+'</div>';
+  }
+  function pkDesk(p,nm){
+    var me=mp.me,mine=p.hands[me],myTurn=p.toAct===me,away=p.away.includes(me),info=pkResultInfo(p);
+    var winners=info?info.ids:p.res?p.res.win:[],five=[],focus=info&&p.res.pay[mp.focusId]?mp.focusId:winners[0];
+    if(info)pkBest(p.board.concat(p.hands[focus]),five);
+    var prev=mp.pkSeen&&mp.pkSeen.h===p.h?mp.pkSeen.b:0;
+    var board='<div class="pkboard">';
+    for(var i=0;i<5;i++){
+      var c=p.board[i],extra=!c&&p.rabbit&&p.rabbit[i-p.board.length];
+      board+=pkCardHtml(c||extra,"mini"+(extra?" rabbit":pkCardClass(c,five))+(c&&i>=prev?" flip":""));
+    }
+    board+='<div class="pkpot">กองกลาง <b>'+pkPot(p).toLocaleString()+'</b></div></div>';
+    var street=["ก่อน Flop","Flop","Turn","River","จบตา"][p.street];
+    var h='<div class="pkdesk"><div class="pkfield"><div class="pkhead"><span>มือ '+p.h+' · '+street+'</span><span>Blind '+p.sbAmt+' / '+p.bbAmt+'</span>';
+    if(p.clock.min)h+='<button class="pkclock" id="pkClock" data-panel="tools"><strong id="pkLeft"></strong><i id="pkFill"></i></button>';
+    if(p.res&&p.remaining!=null&&!away)h+='<span>แจกใน <b id="pkSec"></b></span>';
+    h+='</div>'+pkArena(p,nm,board,five)+'</div><div class="pkdock">';
+    var status=p.res?(p.remaining!=null?"แจกมือใหม่":"จบมือ "+p.h):p.toAct?(myTurn?"ตาคุณ":nm(p.toAct)):p.ready==="show"?"เปิดไพ่":"เปิดใบต่อไป";
+    if(!p.res||away)h+='<div class="pkstrip"><span>'+esc(status)+'</span>'+(p.remaining!=null?'<strong id="pkSec"></strong>':'')+
+      (myTurn&&p.seconds&&!p.bank[me]?'<button type="button" class="pill" data-table="bank">+15 วิ</button>':'')+
+      (away?'<button class="pill" data-return>กลับมาเล่น</button>':'')+'</div>';
+    if(p.res)h+=pkResultDesk(p,nm,winners,focus);
+    else{
+      if(p.open)h+='<p class="pkline">ALL-IN · โอกาสชนะโดยประมาณ</p>';
+      if((!p.open||p.folded.includes(me))&&!mp.pkRaise&&mine)h+=pkPeekHtml(p);
+      if(!mine)h+='<p class="pkline">'+(away?'พักอยู่ · เก็บชิปให้แล้ว':'รอเข้ามือถัดไป')+'</p>';
+      if(myTurn&&!away)h+=pkBetChoices(p,true);
+      else if(mp.host&&!p.open&&p.ready)h+='<button class="pill pkdeal" data-pk'+(p.ready==="show"?'show':'deal')+'>เปิด'+(p.ready==="show"?'ไพ่ทุกคน':[' Flop',' Turn',' River'][p.street])+'</button>';
+      if(!mp.pkRaise&&p.last){
+        var last=p.last;
+        h+='<p class="pkline">'+esc(nm(last.p))+' · '+pkVerbs[last.a]+(last.amt?' '+p.bets[last.p]:'')+(last.timeout?' (หมดเวลา)':'')+'</p>';
+      }else if(!mp.pkRaise&&p.ev)h+='<p class="pkline">'+esc(p.ev)+'</p>';
+    }
+    return h+'<div class="pkquick"><button class="pill" data-panel="gif">แซว GIF</button><button class="pill" data-panel="fx">ปุ่มเสียง</button><button class="pill" data-panel="tools">เมนูโต๊ะ</button></div></div></div>';
+  }
+  function pkBetChoices(p,compact){
+    var h="",me=mp.me,pot=pkPot(p),money=function(v){return (+v||0).toLocaleString()};
+    var call=pkToCall(p,me), stack=p.stacks[me], maxTo=(p.bets[me]||0)+stack, minTo=Math.min(pkMinRaiseTo(p),maxTo);
+    if(mp.pkTo==null||mp.pkToKey!==p.h+"|"+p.street+"|"+p.cur){ mp.pkTo=minTo; mp.pkToKey=p.h+"|"+p.street+"|"+p.cur; mp.pkRaise=false; }
+    mp.pkTo=Math.max(minTo,Math.min(mp.pkTo,maxTo));
+    if(!compact)h+='<div class="box" style="text-align:center"><small>ตาคุณ · ชิปของคุณ '+money(stack)+'</small>'+(call>0?'ต้องตามอีก <b>'+money(call)+'</b>':'ยังไม่มีใครเดิมพันเพิ่ม')+'</div>';
+    if(stack<=call) h+='<div class="pkact"><button class="btn" style="background:var(--line);color:var(--text)" type="button" data-pkact="fold">หมอบ</button><button class="btn" style="background:var(--vote)" type="button" data-pkact="allin">ALL-IN '+money(stack)+'</button></div>';
+    else {
+      h+='<div class="pkact"><button class="btn" style="background:var(--line);color:var(--text)" type="button" data-pkact="fold">หมอบ</button>'+
+         '<button class="btn" style="background:var(--dare)" type="button" data-pkact="'+(call>0?'call':'check')+'">'+(call>0?'ตาม '+money(call):'เช็ก')+'</button>'+
+         '<button class="btn" style="background:var(--never)" type="button" data-pkraisebox="1">'+(mp.pkRaise?'ปิด':'เพิ่ม…')+'</button></div>';
+      if(mp.pkRaise){
+        var potTo=Math.min(maxTo,p.cur+pot+call);
+        h+='<div class="pkraise"><div class="pkamt"><button type="button" data-pkstep="-1" aria-label="ลด">−</button><b>'+money(mp.pkTo)+'</b><button type="button" data-pkstep="1" aria-label="เพิ่ม">+</button></div>'+
+           '<div class="pkopts"><button type="button" class="pkopt" data-pkto="'+minTo+'">ขั้นต่ำ</button><button type="button" class="pkopt" data-pkto="'+Math.min(maxTo,Math.max(minTo,p.cur+Math.round(pot/2)))+'">½ กอง</button><button type="button" class="pkopt" data-pkto="'+Math.max(minTo,potTo)+'">เต็มกอง</button><button type="button" class="pkopt" data-pkto="'+maxTo+'">ALL-IN</button></div>'+
+           '<button class="btn big" style="background:var(--never)" type="button" data-pkact="'+(mp.pkTo>=maxTo?'allin':'raise')+'" data-amt="'+mp.pkTo+'">'+(mp.pkTo>=maxTo?'ALL-IN '+money(maxTo):'เพิ่มเป็น '+money(mp.pkTo))+'</button></div>';
+      }
+    }
+    return h;
+  }
+  function pkTotals(p,nm){
+    var h="",pot=pkPot(p),money=function(v){return (+v||0).toLocaleString()};
+      var ids=Object.keys(p.stacks).sort(function(a,b){return (p.stacks[b]-p.buy[b])-(p.stacks[a]-p.buy[a])});
+      var inPlay=ids.reduce(function(a,id){return a+p.stacks[id]},0)+(p.res?0:pot), bought=ids.reduce(function(a,id){return a+p.buy[id]},0);
+      h+='<div class="pksum"><div class="hd"><span>ชื่อ</span><span>ชิปตอนนี้</span><span>ซื้อเข้า</span><span>ได้/เสีย</span></div>'+ids.map(function(id){var n=p.stacks[id]-p.buy[id];
+        return '<div><span>'+esc(nm(id))+'</span><span>'+money(p.stacks[id])+'</span><span>'+money(p.buy[id])+'</span><span class="'+(n>0?'plus':n<0?'minus':'')+'">'+(n>0?'+':'')+money(n)+'</span></div>'}).join("")+
+        '<p class="hint">ชิปบนโต๊ะรวม '+money(inPlay)+' จากที่ซื้อเข้า '+money(bought)+(p.res?'':' (รวมกองกลางตานี้)')+'</p></div>';
+    return h;
+  }
   function mpPkHtml(p,nm){
     if(!mp.pkSeen||mp.pkSeen.h!==p.h){mp.pkPeek=false;mp.pkRaise=false;mp.pkWarn="";}
     if(!p.stacks) return '<div class="box">เกมนี้เริ่มจากเวอร์ชันเก่า ให้เจ้าของห้องกด เปลี่ยนเกม แล้วเริ่มใหม่</div>'+(mp.host?'<button class="btn ghost" type="button" data-mplobby="1">เปลี่ยนเกม</button>':'');
+    if(p.party){
+      if(!mp.pkSeen||mp.pkSeen.h!==p.h){mp.focusId=null;mp.joked=false;}
+      if(p.folded.includes(mp.me)&&mp.pkSeen&&!mp.pkSeen.folded)mp.pkPeek=false;
+      if(p.toAct!==mp.me)mp.pkRaise=false;
+      return pkDesk(p,nm);
+    }
     var h='', me=mp.me, mine=p.hands[me], inHand=p.seat.indexOf(me)>-1, folded=p.folded.indexOf(me)>-1, pot=pkPot(p), money=function(v){return (+v||0).toLocaleString()};
     var STREET=["ก่อน Flop","Flop","Turn","River","จบตา"];
-    h+='<div class="pkhead'+(p.party?' partyhead':'')+'"><span>ตาที่ '+p.h+' · '+STREET[p.street]+'</span><span>Blind '+p.sbAmt+' / '+p.bbAmt+'</span>'+
-      (p.party?'<div class="pkmenu"><button type="button" class="pill" data-panel="gif">แซว GIF</button><button type="button" class="pill" data-panel="fx">ปุ่มเสียง</button></div>':'')+'</div>';
+    h+='<div class="pkhead"><span>ตาที่ '+p.h+' · '+STREET[p.street]+'</span><span>Blind '+p.sbAmt+' / '+p.bbAmt+'</span></div>';
     if(p.clock&&p.clock.min) h+=mpClockHtml(p.clock);
     if(p.ev) h+='<div class="box" style="border-color:var(--special)"><small>การ์ดเหตุการณ์ตานี้</small>'+esc(p.ev)+'</div>';
     var seenB=(mp.pkSeen&&mp.pkSeen.h===p.h)?mp.pkSeen.b:0;
     var board='<div class="pkboard">'; for(var i=0;i<5;i++)board+=pkCardHtml(p.board[i],"mini"+(i<p.board.length&&i>=seenB?" flip":""));
     board+='<div class="pkpot">กองกลาง <b>'+money(pot)+'</b></div></div>';
-    h+=p.party?pkArena(p,nm,board):board;
-    if(p.party){
-      if(p.open&&!p.res)h+='<p class="hint">ALL-IN · โอกาสชนะโดยประมาณ แบ่งส่วนที่เสมอกัน</p>';
-      if(p.remaining!=null)h+='<div class="pkstrip"><span>'+esc(p.res?"แจกมือถัดไป":p.toAct?(p.toAct===me?"ตาคุณ":nm(p.toAct)):p.ready==="show"?"เปิดไพ่":"เปิดใบต่อไป")+'</span><strong id="pkSec"></strong>'+
-        (p.toAct===me&&p.seconds&&!p.bank[me]?'<button class="pill" type="button" data-table="bank">+15 วิ</button>':'')+'</div>';
-    }
+    h+=board;
     // table of stacks
     var tbl='<div class="pktable">'+p.seat.map(function(id){
       var tags=(id===p.dealer?'<i>D</i>':'')+(id===p.sb?'<i>SB</i>':'')+(id===p.bb?'<i>BB</i>':'');
@@ -2416,7 +2762,7 @@ h2.title{font-family:var(--display);font-weight:800;font-size:38px;line-height:1
         '<span class="bt">'+(!p.res&&p.bets[id]?'ลง '+money(p.bets[id]):'')+'</span><span class="sk">'+money(p.stacks[id])+pay+'</span><span class="ss">'+st_+'</span></div>';
     }).join("")+'</div>';
     if(p.res){
-      if(!p.party)h+=tbl;
+      h+=tbl;
       if(p.res.cancel) h+='<div class="box">ยกเลิกตานี้แล้ว คืนชิปให้ทุกคน</div>';
       else {
         var result=pkResultInfo(p), winners=result?result.ids:p.res.win;
@@ -2438,40 +2784,19 @@ h2.title{font-family:var(--display);font-weight:800;font-size:38px;line-height:1
       } else if(!inHand)h+='<div class="box">คุณไม่ได้อยู่ในตานี้ รอตาถัดไปนะ</div>';
       if(p.last){ var L=p.last; h+='<p class="hint" style="text-align:center">'+esc(nm(L.p))+' '+({fold:"หมอบ",check:"เช็ก",call:"ตาม "+money(L.amt),raise:"เพิ่มเป็น "+money(p.bets[L.p]),allin:"ALL-IN "+money(p.bets[L.p])}[L.a]||"")+'</p>'; }
       if(p.toAct===me){
-        var call=pkToCall(p,me), stack=p.stacks[me], maxTo=(p.bets[me]||0)+stack, minTo=Math.min(pkMinRaiseTo(p),maxTo);
-        if(mp.pkTo==null||mp.pkToKey!==p.h+"|"+p.street+"|"+p.cur){ mp.pkTo=minTo; mp.pkToKey=p.h+"|"+p.street+"|"+p.cur; mp.pkRaise=false; }
-        mp.pkTo=Math.max(minTo,Math.min(mp.pkTo,maxTo));
-        h+='<div class="box" style="text-align:center"><small>ตาคุณ · ชิปของคุณ '+money(stack)+'</small>'+(call>0?'ต้องตามอีก <b>'+money(call)+'</b>':'ยังไม่มีใครเดิมพันเพิ่ม')+'</div>';
-        if(stack<=call) h+='<div class="pkact"><button class="btn" style="background:var(--line);color:var(--text)" type="button" data-pkact="fold">หมอบ</button><button class="btn" style="background:var(--vote)" type="button" data-pkact="allin">ALL-IN '+money(stack)+'</button></div>';
-        else {
-          h+='<div class="pkact"><button class="btn" style="background:var(--line);color:var(--text)" type="button" data-pkact="fold">หมอบ</button>'+
-             '<button class="btn" style="background:var(--dare)" type="button" data-pkact="'+(call>0?'call':'check')+'">'+(call>0?'ตาม '+money(call):'เช็ก')+'</button>'+
-             '<button class="btn" style="background:var(--never)" type="button" data-pkraisebox="1">'+(mp.pkRaise?'ปิด':'เพิ่ม…')+'</button></div>';
-          if(mp.pkRaise){
-            var potTo=Math.min(maxTo,p.cur+pot+call);
-            h+='<div class="pkraise"><div class="pkamt"><button type="button" data-pkstep="-1" aria-label="ลด">−</button><b>'+money(mp.pkTo)+'</b><button type="button" data-pkstep="1" aria-label="เพิ่ม">+</button></div>'+
-               '<div class="pkopts"><button type="button" class="pkopt" data-pkto="'+minTo+'">ขั้นต่ำ</button><button type="button" class="pkopt" data-pkto="'+Math.min(maxTo,Math.max(minTo,p.cur+Math.round(pot/2)))+'">½ กอง</button><button type="button" class="pkopt" data-pkto="'+Math.max(minTo,potTo)+'">เต็มกอง</button><button type="button" class="pkopt" data-pkto="'+maxTo+'">ALL-IN</button></div>'+
-               '<button class="btn big" style="background:var(--never)" type="button" data-pkact="'+(mp.pkTo>=maxTo?'allin':'raise')+'" data-amt="'+mp.pkTo+'">'+(mp.pkTo>=maxTo?'ALL-IN '+money(maxTo):'เพิ่มเป็น '+money(mp.pkTo))+'</button></div>';
-          }
-        }
-      } else if(p.toAct&&(!p.party||p.remaining==null)) h+='<div class="box" style="text-align:center"><small>ตอนนี้ตาของ</small>'+esc(nm(p.toAct))+'</div>';
+        h+=pkBetChoices(p,false);
+      } else if(p.toAct) h+='<div class="box" style="text-align:center"><small>ตอนนี้ตาของ</small>'+esc(nm(p.toAct))+'</div>';
       else if(!p.open&&(p.ready==="deal"||p.ready==="show")){
         if(mp.host) h+='<button class="btn big" style="background:var(--never)" type="button" data-pk'+(p.ready==="show"?'show':'deal')+'="1">'+(p.ready==="show"?'เปิดไพ่ทุกคน':'เปิด '+["Flop","Turn","River"][p.street])+'</button>';
-        else if(!p.party)h+='<div class="box" style="text-align:center">เดิมพันรอบนี้ครบแล้ว รอเจ้าของห้องเปิดไพ่</div>';
+        else h+='<div class="box" style="text-align:center">เดิมพันรอบนี้ครบแล้ว รอเจ้าของห้องเปิดไพ่</div>';
       }
-      if(!p.party)h+=tbl;
+      h+=tbl;
       if(mp.host&&!p.open) h+='<button class="btn ghost" type="button" data-pkcancel="1" style="font-size:14px;padding:10px">ยกเลิกตานี้ คืนชิปทุกคน</button>';
     }
-    if(p.party)h+='<div class="pkmenu"><button class="pill" type="button" data-panel="stats">สถิติวง</button><button class="pill" type="button" data-panel="history">ย้อนหลัง</button>'+
-      (mp.host?'<button type="button" class="pill" data-table="auto">แจกอัตโนมัติ · '+(p.auto?'เปิด':'ปิด')+'</button>':'')+'</div>';
     // whole-table totals, for everyone
     h+='<button class="btn ghost" type="button" data-pksum="1">'+(mp.pkSum?'ซ่อนยอดทั้งวง':'ดูยอดชิปทั้งวง')+'</button>';
     if(mp.pkSum){
-      var ids=Object.keys(p.stacks).sort(function(a,b){return (p.stacks[b]-p.buy[b])-(p.stacks[a]-p.buy[a])});
-      var inPlay=ids.reduce(function(a,id){return a+p.stacks[id]},0)+(p.res?0:pot), bought=ids.reduce(function(a,id){return a+p.buy[id]},0);
-      h+='<div class="pksum"><div class="hd"><span>ชื่อ</span><span>ชิปตอนนี้</span><span>ซื้อเข้า</span><span>ได้/เสีย</span></div>'+ids.map(function(id){var n=p.stacks[id]-p.buy[id];
-        return '<div><span>'+esc(nm(id))+'</span><span>'+money(p.stacks[id])+'</span><span>'+money(p.buy[id])+'</span><span class="'+(n>0?'plus':n<0?'minus':'')+'">'+(n>0?'+':'')+money(n)+'</span></div>'}).join("")+
-        '<p class="hint">ชิปบนโต๊ะรวม '+money(inPlay)+' จากที่ซื้อเข้า '+money(bought)+(p.res?'':' (รวมกองกลางตานี้)')+'</p></div>';
+      h+=pkTotals(p,nm);
     }
     return h;
   }
@@ -2571,7 +2896,36 @@ h2.title{font-family:var(--display);font-weight:800;font-size:38px;line-height:1
       beep(880,.12);try{navigator.vibrate&&navigator.vibrate(150)}catch(e){}
       cue("turn");
     }
+    if(p.party&&pkJokes&&!late&&!fresh&&p.res&&!p.res.cancel){
+      var joke="",rank=pkResultInfo(p),winner=rank?rank.ids[0]:p.res.win[0];
+      if(!k.res){
+        if(p.upset)joke="roastRiver";
+        else if(rank&&rank.ids.length===2&&!rank.side)joke="roastSplit";
+        else if(p.last&&p.last.timeout)joke="roastTimeout";
+        else if(p.stats[winner]&&p.stats[winner].streak>=3)joke="roastStreak";
+        else if(p.seat.some(function(id){return p.stacks[id]===0}))joke="roastBust";
+        else if(!rank&&p.h%2)joke="roastFold";
+        else if(rank&&rank.score[0]===0&&rank.ids.length===1)joke="roastHigh";
+      }else if(paid>k.paid)joke="roastRebuy";
+      else if(p.flash&&!k.flash)joke="roastShow";
+      else if(p.rabbit&&!k.rabbit)joke="roastRabbit";
+      if(joke&&PK_CUES[joke]&&!mp.joked&&mixer.voiceOn){
+        mp.joked=true;
+        var list=PK_CUES[joke],line=list[(p.h+(mp.code|0))%list.length];
+        if(words.length)words.push(line);
+        else {
+          var quip=function(){
+            var live=mp.room&&mp.room.table;
+            if(!live||live.h!==p.h||!live.res||!pkJokes||document.hidden)return;
+            if(Date.now()<talkUntil){afterFx(220,quip);return;}
+            tableSay([line],{idle:true});
+          };
+          afterFx(200,quip);
+        }
+      }
+    }
     mp.pkSeen={h:p.h,b:p.board.length,last:last,seq:seq,res:!!p.res,turn:turn,paid:paid,
+      flash:p.flash,rabbit:!!p.rabbit,folded:p.folded.includes(mp.me),
       host:mp.hostPeer,open:p.open,bank:Object.keys(p.bank||{}).length,paused:c&&c.paused,left:c&&c.left,level:c&&c.i};
     if(words.length)tableSay(words,opts);
   }
@@ -2584,6 +2938,7 @@ h2.title{font-family:var(--display);font-weight:800;font-size:38px;line-height:1
     ps.forEach(function(p){names_[p.peer]=String(p.presence.nm).slice(0,14)});
     function nm(id){return names_[id]||(st&&st.poker&&st.poker.names&&st.poker.names[id])||"คนที่ออกไปแล้ว"}
     var order=st?st.order.filter(function(id){return names_[id]}):ps.map(function(p){return p.peer});
+    $("mpRoom").classList.toggle("atPoker",!!(st&&st.g==="poker"&&st.poker&&st.poker.party));
     $("mpPlayers").innerHTML=order.map(function(id){
       var p=ps.filter(function(x){return x.peer===id})[0], cls="chip"+(id===mp.me?" me":"")+(st&&((st.g==="story"&&st.turn===id)||(st.g==="poker"&&st.poker&&st.poker.toAct===id))?" turn":"")+(st&&st.g==="poker"&&st.poker&&st.poker.folded.indexOf(id)>-1&&!st.poker.res?" out":"");
       var edit=id===mp.me&&rmDirectory;
@@ -2596,6 +2951,7 @@ h2.title{font-family:var(--display);font-weight:800;font-size:38px;line-height:1
     } else if(typeof LEVELNAME==="undefined"||typeof wlS!=="function"||(st.g==="poker"&&!mpPokerReady())){
       h+=mpDataNotice("ข้อมูลเกมไม่ครบ ลองโหลดอีกครั้งโดยไม่ต้องออกจากห้อง");
     } else if(st.g==="lobby"){
+      if(mp.room.resting)h+='<button class="pill" data-pkreturn>กำลังพักโป๊กเกอร์ · กลับมาร่วมโต๊ะเดิม</button>';
       if(mp.host){
         h+='<div class="box"><small>'+(mp.room.locked?'🔒 ห้องล็อก · บอกรหัสผ่านเพื่อนแยกจากลิงก์':'บอกเลขห้องนี้ให้เพื่อน')+'</small><span class="mpcode" style="font-size:48px">'+esc(mp.code.toUpperCase())+'</span></div>'+mpLinkHtml()+mpSugHtml(st,order,nm);
         h+='<p class="hint">มีคนในห้อง '+order.length+' คน เลือกเกมที่จะเล่น</p><div class="mpbtns">'+
@@ -2713,8 +3069,25 @@ h2.title{font-family:var(--display);font-weight:800;font-size:38px;line-height:1
     body.querySelectorAll("[data-mpwhonext]").forEach(function(b){b.onclick=mpWhoNext});
     body.querySelectorAll("[data-mpans]").forEach(function(b){b.onclick=function(){var t=($("mpAns").value||"").trim().slice(0,80); if(!t) return; mp.myAns=t; mpAct("ans:"+t); mpRender(mpPeers());}});
     body.querySelectorAll("[data-mpfast]").forEach(function(b){b.onclick=mpStartFast});
+    if(st&&st.poker&&st.poker.party&&st.g==="poker"){
+      var p=st.poker,panel=$("pkPanel");
+      if(panel.open&&+panel.dataset.hand!==p.h&&panel.dataset.kind!=="fx")panel.close();
+      pkPlacePop();
+      body.querySelectorAll("[data-seat]").forEach(function(b){b.onclick=function(){
+        var id=b.dataset.seat;
+        if(id===mp.me)pkPanelOpen("tools",mp.room.table,nm);else pkPanelOpen("gif",mp.room.table,nm,id);
+      }});
+      body.querySelectorAll("[data-flash]").forEach(function(b){b.onclick=function(){mp.room.play("flash",{mask:+b.dataset.flash,h:p.h})}});
+      body.querySelectorAll("[data-hunt]").forEach(function(b){b.onclick=function(){mp.room.play("rabbit",{h:p.h})}});
+      body.querySelectorAll("[data-return]").forEach(function(b){b.onclick=function(){mp.room.play("away",{value:false})}});
+      body.querySelectorAll("[data-focuswin]").forEach(function(b){b.onclick=function(){
+        var ids=Object.keys(p.res.pay).filter(function(id){return p.res.pay[id]>0});
+        mp.focusId=ids[(ids.indexOf(mp.focusId||pkResultInfo(p).ids[0])+1)%ids.length];mpRender(mpPeers());
+      }});
+    }
     body.querySelectorAll("[data-table]").forEach(function(b){b.onclick=function(){mp.room.play(b.dataset.table)}});
     body.querySelectorAll("[data-panel]").forEach(function(b){b.onclick=function(){pkPanelOpen(b.dataset.panel,mp.room.table,nm)}});
+    body.querySelectorAll("[data-pkreturn]").forEach(function(b){b.onclick=function(){mp.room.play("away",{value:false})}});
     body.querySelectorAll("[data-pkcfg]").forEach(function(b){b.onclick=function(){
       var k=b.dataset.pkcfg;pkCfg[k]=k==="style"?b.dataset.value:+b.dataset.value;pkSaveCfg();mpRender(mpPeers());
     }});

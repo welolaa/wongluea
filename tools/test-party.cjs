@@ -131,6 +131,9 @@ test("real sockets, resume, privacy, GIF and sound stop, host handover", {timeou
   assert.equal((await (await fetch(base+"/rooms.json")).json()).rooms[0].playing,true);
   b.send({t:"table",cmd:"cancel",rev:second.table.rev});
   assert.equal((await b.wait("tableError")).code,"stale");
+  b.send({t:"reaction",index:4,target:"not-a-seat"});
+  b.send({t:"reaction",index:4,target:a.id,id:a.id});
+  for(const peer of [a,b])assert.deepEqual(await peer.wait("reaction"),{t:"reaction",id:b.id,index:4,target:a.id});
   a.send({t:"reaction",index:15});
   a.send({t:"reaction",index:2,id:b.id});a.send({t:"reaction",index:1});
   assert.deepEqual(await b.wait("reaction"),{t:"reaction",index:2,id:a.id});
@@ -147,6 +150,11 @@ test("real sockets, resume, privacy, GIF and sound stop, host handover", {timeou
   b.send({t:"table",cmd:"cancel",rev:promoted.table.rev});
   const end=await b.wait("all",m=>m.table.res);
   assert.ok(end.table.res.cancel);
-  b.send({t:"table",cmd:"lobby",rev:end.table.rev});
-  assert.ok((await b.wait("all",m=>!!m.saved)).saved);
+  b.send({t:"table",cmd:"away",value:true,rev:end.table.rev});
+  const paused=await b.wait("all",m=>m.table.away.includes(b.id));
+  b.send({t:"table",cmd:"lobby",rev:paused.table.rev});
+  const lobby=await b.wait("all",m=>!!m.saved);
+  assert.deepEqual(lobby.away,[b.id]);
+  b.send({t:"table",cmd:"away",value:false});
+  assert.deepEqual((await b.wait("all",m=>!!m.saved)).away,[]);
 });

@@ -89,7 +89,7 @@ function broadcast(room) {
     for(const m of room.members.values())if(m.ws)send(m.ws,{t:"all",pres,table:room.table.view(m.id)});
     return;
   }
-  const msg = JSON.stringify({ t: "all", pres, saved:!!room.table });
+  const msg = JSON.stringify({ t: "all", pres, saved:!!room.table, away:room.table?[...room.table.away]:[] });
   for (const m of room.members.values()) if (m.ws && m.ws.readyState === 1) m.ws.send(msg);
 }
 function promote(room){
@@ -103,6 +103,10 @@ function promote(room){
 function poker(room,member,d){
   if(!member?.party)return;
   const fail=code=>send(member.ws,{t:"tableError",code});
+  if(d.cmd==="away"&&d.value===false&&room.table&&!room.table.active){
+    if(room.table.away.delete(member.id))broadcast(room);
+    return;
+  }
   if(d.cmd==="start"){
     if(room.owner!==member||room.table?.active||playing(room))return fail("stale");
     if([...room.members.values()].some(m=>m.ws&&!m.party))return fail("version");
@@ -242,9 +246,11 @@ wss.on("connection", ws => {
     if(d.t==="reaction"&&ws.room){
       const room=rooms.get(ws.room),member=room?.members.get(ws.id),now=Date.now();
       if(!room?.table?.active||member?.ws!==ws||!Number.isInteger(d.index)||d.index<0||d.index>10)return;
+      const target=d.target;
+      if(target!=null&&(!room.table.p.seat.includes(target)||target===member.id))return;
       if(now<member.reactAt)return;
       member.reactAt=now+2500;room.speaker=member.id;
-      for(const m of room.members.values())if(m.ws)send(m.ws,{t:"reaction",id:member.id,index:d.index});
+      for(const m of room.members.values())if(m.ws)send(m.ws,{t:"reaction",id:member.id,index:d.index,...(target?{target}:{})});
       return;
     }
     if(d.t==="table"&&ws.room){
