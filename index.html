@@ -1,0 +1,1030 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>เกมวงเหล้า</title>
+<meta name="claude:search" content="รวมเกมวงเหล้าภาษาไทย เล่นด้วยมือถือเครื่องเดียว มีห้าเกม คือ การ์ดกลางวง เล่าหรือดื่ม ไพ่กฎสำหรับไพ่จริง ทายคำใบ้แบบแนบหน้าผาก และคนโกหก มีชุดการ์ดตามโอกาส เพิ่มการ์ดเองได้ ตัวจับเวลา โหมดไม่ดื่มแอลกอฮอล์ และอ่านการ์ดออกเสียงภาษาไทย ธีมมืด คล้าย drinking game, Kings Cup, Heads Up, Undercover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Prompt:wght@500;700;800&family=Noto+Sans+Thai:wght@400;600&display=swap" rel="stylesheet">
+<style>
+/* Layout idea: one dark bar-table screen, one big colored card per round. Color = card type / game. */
+:root{
+  --bg:#17130f; --panel:#251e18; --line:#3a3027; --text:#f4ede0; --muted:#a99e8d;
+  --vote:#ff5a3c; --never:#ffc233; --dare:#2ec4b6; --rule:#f4ede0; --story:#c58bff; --special:#ff7ab8; --ink:#17130f;
+  --display:'Prompt','Noto Sans Thai',system-ui,sans-serif;
+  --body:'Noto Sans Thai','Prompt',system-ui,sans-serif;
+  color-scheme:dark;
+}
+*{box-sizing:border-box}
+html,body{height:100%;margin:0}
+body{background:var(--bg);color:var(--text);font-family:var(--body);line-height:1.5;-webkit-tap-highlight-color:transparent}
+button,select,input{font:inherit;color:inherit}
+[hidden]{display:none!important}
+:focus-visible{outline:3px solid var(--never);outline-offset:3px}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+
+<style>
+#app{height:100%;display:flex;flex-direction:column;padding:max(16px,env(safe-area-inset-top)) max(16px,env(safe-area-inset-right)) max(16px,env(safe-area-inset-bottom)) max(16px,env(safe-area-inset-left));max-width:560px;margin:0 auto}
+.screen{display:none;flex:1;min-height:0;flex-direction:column;gap:12px}
+.screen.on{display:flex}
+.scroll{overflow-y:auto}
+.btn{border:0;border-radius:12px;padding:14px 18px;font-family:var(--display);font-weight:700;font-size:17px;cursor:pointer;background:var(--text);color:var(--ink)}
+.btn:active,.dark:active{transform:scale(.97)}
+.bar{display:flex;align-items:center;justify-content:space-between;gap:8px;min-height:44px}
+.pill{background:var(--panel);border:2px solid var(--line);border-radius:999px;padding:8px 16px;cursor:pointer;font-size:15px}
+.count{color:var(--muted);font-size:15px;font-variant-numeric:tabular-nums;text-align:right}
+.hint{color:var(--muted);font-size:14px;margin:0}
+h2.title{font-family:var(--display);font-weight:800;font-size:38px;line-height:1.2;margin:4px 0 0}
+.dark{background:var(--ink);color:var(--text);border:0;border-radius:14px;padding:14px 16px;font-family:var(--display);font-weight:700;font-size:17px;cursor:pointer;width:100%}
+.ghost{background:var(--panel);color:var(--text);border:2px solid var(--line)}
+.row2{display:flex;gap:10px}
+.row2 > *{flex:1}
+.row2 > .narrow{flex:0 0 auto;width:auto}
+.big{width:100%;padding:20px;font-size:22px}
+.box{background:var(--panel);border:2px dashed var(--muted);border-radius:16px;padding:12px 14px;font-size:18px;line-height:1.45}
+.box small{display:block;color:var(--muted);font-size:14px;margin-bottom:2px}
+.toggle{display:flex;align-items:center;justify-content:space-between;gap:12px;background:var(--panel);border:2px solid var(--line);border-radius:14px;padding:12px 14px;cursor:pointer;width:100%;text-align:left}
+.toggle small{display:block;color:var(--muted);font-size:13px}
+.sw{flex:none;width:52px;height:30px;border-radius:15px;background:var(--line);position:relative;transition:background .15s}
+.sw::after{content:"";position:absolute;top:3px;left:3px;width:24px;height:24px;border-radius:50%;background:var(--text);transition:transform .15s}
+[aria-checked=true] > .sw{background:var(--dare)}
+[aria-checked=true] > .sw::after{transform:translateX(22px)}
+.seg{display:flex;gap:6px}
+.seg button{flex:1;border-radius:10px;border:2px solid var(--line);background:var(--panel);padding:8px;cursor:pointer;font-size:15px}
+.seg button[aria-pressed=true]{background:var(--text);color:var(--ink);border-color:var(--text);font-weight:600}
+</style>
+<div id="app">
+
+  <style>
+  .brand h1{font-family:var(--display);font-weight:800;font-size:clamp(52px,18vw,84px);line-height:1.05;margin:0}
+  .brand h1 span{color:var(--vote)}
+  .brand p{margin:4px 0 0;color:var(--muted);font-size:16px}
+  .field label{display:block;font-weight:600;margin-bottom:8px}
+  .addrow{display:flex;gap:8px}
+  .addrow input,.addrow select{flex:1;min-width:0;font-size:17px;padding:12px 14px;border-radius:12px;border:2px solid var(--line);background:var(--panel);color:var(--text)}
+  .addrow select{flex:0 0 auto}
+  .addrow input::placeholder{color:#7c7164}
+  .chips{display:flex;flex-wrap:wrap;gap:8px;margin-top:10px}
+  .chip{display:inline-flex;align-items:center;gap:8px;background:var(--panel);border:2px solid var(--line);border-radius:999px;padding:4px 6px 4px 14px;font-size:17px}
+  .chip button{width:30px;height:30px;border-radius:50%;border:0;background:var(--line);cursor:pointer;font-size:18px;line-height:1}
+  .settings{display:grid;gap:8px}
+  .games{display:grid;gap:10px}
+  .game{border:0;border-radius:20px;padding:14px 18px;text-align:left;cursor:pointer;color:var(--ink);display:grid;gap:0}
+  .game:active{transform:scale(.98)}
+  .game b{font-family:var(--display);font-weight:800;font-size:26px;line-height:1.25}
+  .game span{font-size:14px;font-weight:600}
+  .libbtn{background:transparent;border:2px dashed var(--muted);color:var(--text);width:100%}
+  .safe{color:var(--muted);font-size:13px;text-align:center;margin:0}
+  </style>
+  <section id="menu" class="screen scroll on" aria-label="เมนูเกม">
+    <div class="brand">
+      <h1>วง<span>เหล้า</span></h1>
+      <p>ใส่ชื่อคนในวงครั้งเดียว ใช้ได้ทุกเกม</p>
+    </div>
+    <div class="field">
+      <label for="nameInput">ใครอยู่ในวงบ้าง (เรียงตามที่นั่ง)</label>
+      <div class="addrow">
+        <input id="nameInput" type="text" placeholder="พิมพ์ชื่อเล่น" maxlength="14" autocomplete="off" enterkeyhint="done">
+        <button class="btn" id="addBtn" type="button">เพิ่ม</button>
+      </div>
+      <div class="chips" id="chips" aria-live="polite"></div>
+      <p class="hint" id="nameHint" style="margin-top:8px"></p>
+    </div>
+    <div class="settings">
+      <button class="toggle" id="ttsToggle" type="button" role="switch" aria-checked="false">
+        <span>อ่านการ์ดออกเสียง<small id="ttsNote"></small></span><span class="sw" aria-hidden="true"></span>
+      </button>
+      <div class="seg" id="voiceSeg" aria-label="เสียงที่ใช้อ่าน">
+        <button type="button" data-voice="model">เสียงไทยชัด</button><button type="button" data-voice="claude">เสียง Claude อ่านชื่อด้วย</button>
+      </div>
+      <div class="seg" id="rateSeg" aria-label="ความเร็วเสียงอ่าน">
+        <button type="button" data-rate="0.85">อ่านช้า</button><button type="button" data-rate="1">ปกติ</button><button type="button" data-rate="1.2">อ่านเร็ว</button>
+      </div>
+      <button class="toggle" id="soberToggle" type="button" role="switch" aria-checked="false">
+        <span>โหมดไม่ดื่มแอลกอฮอล์<small>เปลี่ยนการดื่มเป็นบทลงโทษ และซ่อนการ์ดที่เกี่ยวกับเหล้า</small></span><span class="sw" aria-hidden="true"></span>
+      </button>
+    </div>
+    <div class="games">
+      <button class="game" style="background:var(--vote)" data-go="partySetup" type="button"><b>การ์ดกลางวง</b><span>วางมือถือกลางโต๊ะ แตะเปิดทีละใบ ทุกคนเล่นพร้อมกัน</span></button>
+      <button class="game" style="background:var(--story)" data-go="storySetup" type="button"><b>เล่าหรือดื่ม</b><span>ส่งมือถือวนรอบวง เจอหัวข้อต้องเล่า ไม่เล่าก็ดื่ม</span></button>
+      <button class="game" style="background:var(--rule)" data-go="kings" type="button"><b>ไพ่กฎ</b><span>ใช้กับไพ่จริง เปิดไพ่แล้วแตะเลขเพื่อดูกฎ</span></button>
+      <button class="game" style="background:var(--never)" data-go="guessSetup" type="button"><b>ทายคำใบ้</b><span>แนบมือถือที่หน้าผาก เพื่อนใบ้ให้ทายทันเวลา</span></button>
+      <button class="game" style="background:var(--dare)" data-go="spySetup" type="button"><b>คนโกหก</b><span>ทุกคนได้คำเดียวกัน ยกเว้นหนึ่งคน จับให้ได้ว่าใคร</span></button>
+    </div>
+    <button class="game" style="background:var(--panel);color:var(--text);border:2px solid var(--story)" data-go="mpJoin" type="button"><b>เล่นหลายเครื่อง</b><span>ทุกคนใช้มือถือตัวเอง ถึงตาใครก็ขึ้นบนเครื่องคนนั้น ไม่ต้องส่งมือถือ</span></button>
+    <button class="btn libbtn" data-go="lib" type="button">คลังการ์ด: ดู ปิด หรือเพิ่มการ์ดของวงเอง</button>
+    <p class="safe">ดื่มแต่พอดี ใครไม่ไหวขอท้าทายแทนได้เสมอ และไม่ขับรถหลังดื่ม</p>
+  </section>
+
+  <style>
+  .packs{display:grid;gap:8px}
+  .pack{display:flex;justify-content:space-between;align-items:center;gap:10px;text-align:left;border:2px solid var(--line);background:var(--panel);border-radius:16px;padding:12px 16px;cursor:pointer}
+  .pack b{font-family:var(--display);font-size:20px;display:block}
+  .pack small{color:var(--muted);font-size:14px}
+  .pack .tick{flex:none;width:28px;height:28px;border-radius:8px;border:2px solid var(--muted);display:grid;place-items:center;font-weight:800;color:var(--ink)}
+  .pack[aria-pressed=true]{border-color:var(--vote)}
+  .pack[aria-pressed=true] .tick{background:var(--vote);border-color:var(--vote)}
+  </style>
+  <section id="partySetup" class="screen scroll" aria-label="เลือกชุดการ์ด">
+    <div class="bar"><button type="button" class="pill" data-back>&larr; เมนู</button></div>
+    <h2 class="title" style="color:var(--vote)">การ์ดกลางวง</h2>
+    <p class="hint">เลือกชุดการ์ดที่จะผสมกัน เลือกได้หลายชุด</p>
+    <div class="packs" id="packs"></div>
+    <button class="btn big" style="background:var(--vote);margin-top:auto" id="partyStart" type="button">เริ่มเล่น</button>
+  </section>
+
+  <style>
+  .rulebar{display:none;background:var(--rule);color:var(--ink);border-radius:14px;padding:10px 14px;font-size:16px;line-height:1.4}
+  .rulebar.on{display:block}
+  .rulebar b{font-family:var(--display);font-weight:800;margin-right:6px}
+  .stage{flex:1;min-height:0;display:flex;flex-direction:column;gap:10px}
+  .card{flex:1;min-height:0;border-radius:28px;padding:22px 22px 18px;color:var(--ink);display:flex;flex-direction:column;cursor:pointer;user-select:none;-webkit-user-select:none;animation:deal .26s ease-out;overflow:hidden;border:0;text-align:left;width:100%}
+  .card[data-type=vote]{background:var(--vote)} .card[data-type=never]{background:var(--never)}
+  .card[data-type=dare]{background:var(--dare)} .card[data-type=rule]{background:var(--rule)}
+  .card[data-type=special]{background:var(--special)} .card[data-type=story]{background:var(--story);cursor:default}
+  .card[data-type=empty]{background:var(--panel);color:var(--text)}
+  @keyframes deal{from{transform:translateY(28px) rotate(1.5deg);opacity:.2}to{transform:none;opacity:1}}
+  .tag{align-self:flex-start;font-family:var(--display);font-weight:700;font-size:15px;border:2px solid currentColor;border-radius:999px;padding:2px 14px}
+  .main{flex:1;display:flex;align-items:center;font-family:var(--display);font-weight:800;font-size:clamp(28px,8.8vw,48px);line-height:1.38;text-wrap:balance;overflow-wrap:break-word;padding:12px 0;min-height:0;overflow-y:auto}
+  .main b{background:var(--ink);color:var(--text);border-radius:10px;padding:0 10px;margin:0 2px;white-space:nowrap;font-weight:800}
+  .how{font-size:17px;line-height:1.45;font-weight:600;margin:0}
+  .tap{font-size:14px;opacity:.7;margin:8px 0 0}
+  </style>
+  <section id="play" class="screen" aria-label="การ์ดกลางวง">
+    <div class="bar">
+      <button type="button" class="pill" data-back>&larr; เมนู</button>
+      <div class="count" id="count"></div>
+    </div>
+    <div class="rulebar" id="rulebar"></div>
+    <div class="stage">
+      <button class="card" id="card" type="button" aria-live="polite"></button>
+      <div class="row2">
+        <button class="dark narrow" id="speakBtn" type="button" aria-label="อ่านการ์ดนี้ออกเสียง">🔊</button>
+        <button class="dark narrow" id="timerBtn" type="button" hidden></button>
+        <button class="dark" id="swapBtn" type="button">ขอท้าทายแทนการดื่ม</button>
+      </div>
+      <div class="box" id="swapbox" hidden></div>
+    </div>
+  </section>
+
+  <style>
+  .level{border:2px solid var(--line);background:var(--panel);border-radius:18px;padding:14px 18px;text-align:left;cursor:pointer;display:grid;gap:2px}
+  .level b{font-family:var(--display);font-weight:800;font-size:24px}
+  .level span{color:var(--muted);font-size:15px}
+  .level:active{transform:scale(.98)}
+  .level .dots{color:var(--story);letter-spacing:4px}
+  </style>
+  <section id="storySetup" class="screen scroll" aria-label="เลือกระดับ">
+    <div class="bar"><button type="button" class="pill" data-back>&larr; เมนู</button></div>
+    <h2 class="title" style="color:var(--story)">เล่าหรือดื่ม</h2>
+    <p class="hint">เลือกระดับความลึกของหัวข้อ</p>
+    <button class="level" type="button" data-level="1"><b>เบาๆ <span class="dots">●○○</span></b><span>เรื่องขำๆ ทั่วไป เหมาะกับวงที่เพิ่งรู้จักกัน</span></button>
+    <button class="level" type="button" data-level="2"><b>กลาง <span class="dots">●●○</span></b><span>เรื่องเสียหน้า เรื่องเมา เรื่องที่ยังรู้สึกผิด</span></button>
+    <button class="level" type="button" data-level="3"><b>ลึก <span class="dots">●●●</span></b><span>ความรัก ความลับ และเรื่องในใจ สำหรับเพื่อนสนิท</span></button>
+    <button class="level" type="button" data-level="0"><b>ผสมทุกระดับ</b><span>สุ่มคละกันทั้งหมด</span></button>
+  </section>
+
+  <style>
+  .passcard{flex:1;border-radius:28px;background:var(--panel);border:2px solid var(--line);display:flex;flex-direction:column;justify-content:center;align-items:center;gap:10px;text-align:center;padding:24px}
+  .passcard small{color:var(--muted);font-size:17px}
+  .passcard strong{font-family:var(--display);font-weight:800;font-size:clamp(44px,15vw,72px);line-height:1.15;overflow-wrap:anywhere}
+  .passcard p{margin:0;color:var(--muted)}
+  .drink{background:var(--vote);color:var(--ink)}
+  </style>
+  <section id="story" class="screen" aria-label="เล่าหรือดื่ม">
+    <div class="bar">
+      <button type="button" class="pill" data-back>&larr; เมนู</button>
+      <div class="count" id="storyCount"></div>
+    </div>
+    <div class="stage" id="passView">
+      <div class="passcard">
+        <small id="passLead">ส่งมือถือให้</small>
+        <strong id="passName" style="color:var(--story)"></strong>
+        <p>คนอื่นห้ามแอบดูก่อนหยิบ</p>
+      </div>
+      <button class="btn big" style="background:var(--story)" id="drawBtn" type="button">หยิบการ์ด</button>
+    </div>
+    <div class="stage" id="storyView" hidden>
+      <div class="card" id="storyCard" data-type="story" aria-live="polite"></div>
+      <div class="box" id="storyPenalty" hidden></div>
+      <div class="row2">
+        <button class="dark narrow" id="storySpeak" type="button" aria-label="อ่านการ์ดนี้ออกเสียง">🔊</button>
+        <button class="dark" id="tellBtn" type="button">เล่าแล้ว</button>
+        <button class="btn drink" id="drinkBtn" type="button">ไม่เล่า ดื่ม</button>
+      </div>
+    </div>
+  </section>
+
+  <style>
+  .kbar{display:flex;align-items:center;gap:10px;background:var(--panel);border:2px solid var(--line);border-radius:14px;padding:8px 12px}
+  .kbar span{flex:1;font-size:16px}
+  .kbar b{font-family:var(--display);font-size:22px;font-variant-numeric:tabular-nums}
+  .ranks{display:grid;grid-template-columns:repeat(5,1fr);gap:8px}
+  .rank{aspect-ratio:5/7;border-radius:10px;border:0;background:#fbf7ef;color:#1d1a17;font-family:var(--display);font-weight:800;font-size:clamp(20px,6.5vw,30px);cursor:pointer;display:grid;place-items:center;box-shadow:0 2px 0 #00000055}
+  .rank:nth-child(even){color:#c8102e}
+  .rank[aria-pressed=true]{outline:4px solid var(--never);outline-offset:2px}
+  .rank:active{transform:scale(.94)}
+  .kpanel{flex:1;min-height:150px;border-radius:22px;background:var(--rule);color:var(--ink);padding:16px 18px;display:flex;flex-direction:column;gap:4px;overflow-y:auto}
+  .kpanel .kr{font-family:var(--display);font-weight:800;font-size:15px;opacity:.7}
+  .kpanel h3{font-family:var(--display);font-weight:800;font-size:30px;line-height:1.25;margin:0}
+  .kpanel p{margin:0;font-size:18px;line-height:1.45;font-weight:600}
+  </style>
+  <section id="kings" class="screen scroll" aria-label="ไพ่กฎ">
+    <div class="bar">
+      <button type="button" class="pill" data-back>&larr; เมนู</button>
+      <div class="count" id="vdeckCount"></div>
+    </div>
+    <div class="kbar"><span>K ที่เปิดไปแล้ว</span><b id="kCount">0/4</b><button class="pill" id="kReset" type="button">เริ่มเกมใหม่</button></div>
+    <p class="hint">เปิดไพ่จริงจากกองกลาง แล้วแตะเลขที่ได้</p>
+    <div class="ranks" id="ranks"></div>
+    <div class="kpanel" id="kpanel" aria-live="polite"><span class="kr">ยังไม่ได้เปิดไพ่</span><h3>แตะเลขไพ่ที่เปิดได้</h3><p>กฎของไพ่ใบนั้นจะขึ้นตรงนี้ และอ่านออกเสียงถ้าเปิดเสียงไว้</p></div>
+    <div class="row2">
+      <button class="dark narrow" id="kSpeak" type="button" aria-label="อ่านกฎนี้ออกเสียง">🔊</button>
+      <button class="dark" id="vDraw" type="button">ไม่มีไพ่? สุ่มไพ่ในเครื่อง</button>
+    </div>
+  </section>
+
+  <style>
+  .cats{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+  .cat{border:2px solid var(--line);background:var(--panel);border-radius:16px;padding:14px;cursor:pointer;font-family:var(--display);font-weight:700;font-size:18px;text-align:left}
+  .cat[aria-pressed=true]{background:var(--never);color:var(--ink);border-color:var(--never)}
+  </style>
+  <section id="guessSetup" class="screen scroll" aria-label="ตั้งค่าทายคำใบ้">
+    <div class="bar"><button type="button" class="pill" data-back>&larr; เมนู</button></div>
+    <h2 class="title" style="color:var(--never)">ทายคำใบ้</h2>
+    <p class="hint">คนทายแนบมือถือไว้ที่หน้าผาก หันจอออก เพื่อนช่วยกันใบ้ด้วยคำพูดหรือท่าทาง ห้ามพูดคำบนจอ</p>
+    <div class="cats" id="cats"></div>
+    <p class="hint">เวลาต่อรอบ</p>
+    <div class="seg" id="timeSeg"><button type="button" data-sec="30">30 วิ</button><button type="button" data-sec="60">60 วิ</button><button type="button" data-sec="90">90 วิ</button></div>
+    <button class="btn big" style="background:var(--never);margin-top:auto" id="guessStart" type="button">พร้อมแล้ว</button>
+  </section>
+
+  <style>
+  #guess{gap:10px}
+  .gtime{font-family:var(--display);font-weight:800;font-size:28px;text-align:center;font-variant-numeric:tabular-nums}
+  .gword{flex:1;border-radius:28px;background:var(--never);color:var(--ink);display:flex;align-items:center;justify-content:center;text-align:center;padding:20px;font-family:var(--display);font-weight:800;font-size:clamp(44px,15vw,84px);line-height:1.2;overflow-wrap:anywhere}
+  .gword.wait{background:var(--panel);color:var(--text);font-size:clamp(28px,8vw,40px)}
+  .gbtns{display:flex;gap:10px;height:26%}
+  .gbtns button{flex:1;border:0;border-radius:22px;font-family:var(--display);font-weight:800;font-size:28px;cursor:pointer}
+  .gskip{background:var(--line);color:var(--text)} .gok{background:var(--dare);color:var(--ink)}
+  .glist{display:flex;flex-wrap:wrap;gap:6px}
+  .glist span{border-radius:999px;padding:4px 12px;font-size:16px}
+  .glist .ok{background:var(--dare);color:var(--ink)} .glist .no{background:var(--panel);color:var(--muted);text-decoration:line-through}
+  </style>
+  <section id="guess" class="screen" aria-label="ทายคำใบ้">
+    <div class="bar">
+      <button type="button" class="pill" data-back>&larr; เมนู</button>
+      <div class="count" id="gScore"></div>
+    </div>
+    <div class="gtime" id="gTime"></div>
+    <div class="gword wait" id="gWord" aria-live="polite"></div>
+    <div class="gbtns" id="gBtns" hidden>
+      <button class="gskip" id="gSkip" type="button">ข้าม</button>
+      <button class="gok" id="gOk" type="button">ถูก!</button>
+    </div>
+    <div id="gResult" class="scroll" hidden style="display:grid;gap:10px">
+      <div class="box" id="gRule"></div>
+      <div class="glist" id="gList"></div>
+    </div>
+    <button class="btn big" style="background:var(--never)" id="gGo" type="button">เริ่มนับถอยหลัง</button>
+  </section>
+
+  <style>
+  .stepper{display:flex;align-items:center;gap:12px}
+  .stepper b{font-family:var(--display);font-size:36px;min-width:2ch;text-align:center;font-variant-numeric:tabular-nums}
+  .stepper button{width:52px;height:52px;border-radius:50%;border:2px solid var(--line);background:var(--panel);font-size:26px;cursor:pointer}
+  .rules{margin:0;padding-left:20px;display:grid;gap:6px;font-size:16px}
+  </style>
+  <section id="spySetup" class="screen scroll" aria-label="ตั้งค่าคนโกหก">
+    <div class="bar"><button type="button" class="pill" data-back>&larr; เมนู</button></div>
+    <h2 class="title" style="color:var(--dare)">คนโกหก</h2>
+    <ol class="rules">
+      <li>ส่งมือถือวนให้ทุกคนดูคำของตัวเองแบบลับๆ</li>
+      <li>ทุกคนได้คำเดียวกัน ยกเว้นคนโกหกหนึ่งคนที่ได้คำคล้ายๆ กัน และเขาจะไม่รู้ตัวว่าคำต่าง</li>
+      <li>วนพูดใบ้ถึงคำของตัวเองคนละประโยค ห้ามพูดคำนั้นตรงๆ</li>
+      <li>โหวตชี้คนโกหกพร้อมกัน แล้วกดเฉลย</li>
+    </ol>
+    <div id="spyCountBox">
+      <p class="hint" id="spyCountHint">ใส่ชื่อในเมนูไม่ถึง 3 คน เลือกจำนวนผู้เล่นแทน</p>
+      <div class="stepper"><button type="button" id="spyMinus" aria-label="ลดจำนวนผู้เล่น">−</button><b id="spyN">4</b><button type="button" id="spyPlus" aria-label="เพิ่มจำนวนผู้เล่น">+</button><span class="hint">คน</span></div>
+    </div>
+    <button class="btn big" style="background:var(--dare);margin-top:auto" id="spyStart" type="button">แจกคำ</button>
+  </section>
+
+  <section id="spy" class="screen" aria-label="คนโกหก">
+    <div class="bar">
+      <button type="button" class="pill" data-back>&larr; เมนู</button>
+      <div class="count" id="spyCount"></div>
+    </div>
+    <div class="passcard" id="spyCard">
+      <small id="spyLead"></small>
+      <strong id="spyMain" style="color:var(--dare)"></strong>
+      <p id="spySub"></p>
+    </div>
+    <button class="btn big" style="background:var(--dare)" id="spyBtn" type="button"></button>
+  </section>
+
+  <style>
+  .mpcode{font-family:var(--display);font-weight:800;letter-spacing:.15em;color:var(--story)}
+  .mphead{display:flex;align-items:baseline;gap:8px;font-size:15px;color:var(--muted)}
+  .mphead .mpcode{font-size:28px}
+  .mpbody{flex:1;min-height:0;display:flex;flex-direction:column;gap:10px;overflow-y:auto}
+  .mpbtns{display:grid;gap:8px}
+  .chip.me{border-color:var(--story)}
+  .chip.turn{background:var(--story);color:var(--ink);border-color:var(--story)}
+  .chip small{color:inherit;opacity:.7;font-size:13px;margin-left:4px}
+  .mpword{flex:1;min-height:180px;border-radius:28px;border:0;background:var(--dare);color:var(--ink);font-family:var(--display);font-weight:800;font-size:clamp(40px,13vw,72px);cursor:pointer;padding:20px;overflow-wrap:anywhere}
+  .mpword.hid{background:var(--panel);color:var(--muted);font-size:24px;border:2px dashed var(--muted)}
+  </style>
+  <section id="mpJoin" class="screen scroll" aria-label="เล่นหลายเครื่อง">
+    <div class="bar"><button type="button" class="pill" data-back>&larr; เมนู</button></div>
+    <h2 class="title" style="color:var(--story)">เล่นหลายเครื่อง</h2>
+    <p class="hint">ทุกคนเปิดเว็บนี้ในมือถือของตัวเอง คนหนึ่งสร้างห้อง แล้วบอกรหัสห้องให้คนอื่นใส่ ตอนนี้เล่นได้สองเกม คือ เล่าหรือดื่ม กับ คนโกหก</p>
+    <div class="field">
+      <label for="mpName">ชื่อของคุณ</label>
+      <div class="addrow"><input id="mpName" type="text" maxlength="14" placeholder="ชื่อเล่นที่เพื่อนจะเห็น" autocomplete="off"></div>
+    </div>
+    <button class="btn big" style="background:var(--story)" id="mpCreate" type="button">สร้างห้องใหม่</button>
+    <div class="addrow">
+      <input id="mpCodeIn" type="text" inputmode="numeric" pattern="[0-9]*" maxlength="4" placeholder="รหัสห้อง 4 หลัก" autocomplete="off" aria-label="รหัสห้อง">
+      <button class="btn" id="mpJoinBtn" type="button">เข้าห้อง</button>
+    </div>
+    <p class="hint" id="mpStatus" aria-live="polite"></p>
+    <div class="box" id="mpClaudeNote"><small>เพื่อนจะเข้าห้องได้เมื่อ</small>ล็อกอิน Claude แล้ว และเจ้าของเว็บแชร์หน้านี้ให้เขาแล้ว (ปุ่มแชร์ของหน้าเว็บ) ลิงก์สาธารณะแบบไม่ล็อกอินเข้าห้องไม่ได้</div>
+  </section>
+
+  <section id="mpRoom" class="screen" aria-label="ห้องเล่นหลายเครื่อง">
+    <div class="bar">
+      <button type="button" class="pill" id="mpLeave">ออกจากห้อง</button>
+      <div class="mphead">ห้อง <span class="mpcode" id="mpCodeTxt"></span></div>
+    </div>
+    <div class="chips" id="mpPlayers" style="margin-top:0"></div>
+    <div class="mpbody" id="mpBody" aria-live="polite"></div>
+    <p class="hint" id="mpDiag" style="font-size:12px"></p>
+  </section>
+
+  <style>
+  .tabs{display:flex;gap:8px}
+  .tabs button{flex:1;border-radius:12px;border:2px solid var(--line);background:var(--panel);padding:10px;cursor:pointer;font-family:var(--display);font-weight:700}
+  .tabs button[aria-selected=true]{background:var(--text);color:var(--ink);border-color:var(--text)}
+  .addcard{display:grid;gap:6px;background:var(--panel);border:2px solid var(--line);border-radius:14px;padding:10px}
+  .addcard .pre{font-size:14px;color:var(--muted)}
+  .liblist{flex:1;min-height:0;overflow-y:auto;display:grid;gap:18px;align-content:start;padding-bottom:12px}
+  .grp h3{font-family:var(--display);font-size:18px;margin:0 0 8px;display:flex;align-items:center;gap:10px}
+  .grp h3 em{font-style:normal;color:var(--muted);font-weight:500;font-size:14px;margin-left:auto;font-variant-numeric:tabular-nums}
+  .itemrow{display:flex;gap:6px;margin-bottom:6px}
+  .item{flex:1;display:flex;align-items:center;gap:12px;text-align:left;background:var(--panel);border:2px solid var(--line);border-radius:12px;padding:10px 12px;cursor:pointer;font-size:16px;line-height:1.4}
+  .item .tk{flex:none;width:26px;height:26px;border-radius:8px;border:2px solid var(--muted);display:grid;place-items:center;font-weight:800;color:var(--ink)}
+  .item[aria-checked=true] .tk{background:var(--dare);border-color:var(--dare)}
+  .item[aria-checked=false]{opacity:.45}
+  .item[aria-checked=false] .txt{text-decoration:line-through}
+  .dot{display:inline-block;width:10px;height:10px;border-radius:3px;margin-right:6px;vertical-align:middle}
+  .del{flex:none;width:44px;border-radius:12px;border:2px solid var(--line);background:var(--panel);cursor:pointer;font-size:18px}
+  </style>
+  <section id="lib" class="screen" aria-label="คลังการ์ด">
+    <div class="bar">
+      <button type="button" class="pill" data-back>&larr; เมนู</button>
+      <div class="count" id="libCount"></div>
+    </div>
+    <div class="tabs" role="tablist">
+      <button type="button" role="tab" id="tabParty" aria-selected="true">การ์ดกลางวง</button>
+      <button type="button" role="tab" id="tabStory" aria-selected="false">เล่าหรือดื่ม</button>
+    </div>
+    <div class="addcard">
+      <div class="addrow">
+        <select id="addType" aria-label="ประเภทการ์ดที่จะเพิ่ม"></select>
+      </div>
+      <span class="pre" id="addPre"></span>
+      <div class="addrow">
+        <input id="addText" type="text" maxlength="90" placeholder="พิมพ์การ์ดของวงเรา" autocomplete="off" enterkeyhint="done" aria-label="ข้อความการ์ด">
+        <button class="btn" id="addCardBtn" type="button">เพิ่ม</button>
+      </div>
+    </div>
+    <p class="hint">แตะการ์ดเพื่อปิดหรือเปิด ใบที่ปิดจะไม่ถูกสุ่มมา</p>
+    <div class="liblist" id="libList"></div>
+    <button class="btn ghost" id="allOn" type="button">เปิดทุกใบในแท็บนี้</button>
+  </section>
+
+</div>
+
+<style>
+.timer{position:fixed;inset:0;background:#17130fee;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:16px;z-index:9;padding:24px}
+.timer b{font-family:var(--display);font-weight:800;font-size:clamp(120px,45vw,220px);line-height:1;font-variant-numeric:tabular-nums}
+.timer p{margin:0;font-size:22px;font-family:var(--display);font-weight:700}
+</style>
+<div class="timer" id="timer" hidden role="dialog" aria-label="ตัวจับเวลา">
+  <p id="timerMsg">กำลังจับเวลา</p>
+  <b id="timerNum">0</b>
+  <button class="btn" id="timerClose" type="button">ปิด</button>
+</div>
+
+<script src="data.js"></script>
+<script src="voice.js"></script>
+<script>
+(function(){
+  /* ================= HELPERS ================= */
+  var $=function(id){return document.getElementById(id)};
+  function esc(s){return String(s).replace(/[&<>"']/g,function(c){return {"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]})}
+  function shuffle(a){for(var i=a.length-1;i>0;i--){var j=Math.floor(Math.random()*(i+1));var t=a[i];a[i]=a[j];a[j]=t}return a}
+  function rnd(a){return a[Math.floor(Math.random()*a.length)]}
+  function load(k,d){try{var v=JSON.parse(localStorage.getItem(k));return v==null?d:v}catch(e){return d}}
+  function save(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}}
+  function plain(h){return String(h).replace(/<[^>]+>/g,"").replace(/&quot;/g,"").replace(/&amp;/g,"และ").replace(/&#39;/g,"'").replace(/&lt;|&gt;/g,"").replace(/"/g,"")}
+
+  var names=load("wongluea-names",[]); if(!Array.isArray(names)) names=[];
+  names=names.filter(function(n){return typeof n==="string"}).slice(0,16);
+  var off={}; (load("wongluea-off",[])||[]).forEach(function(k){if(typeof k==="string") off[k]=1});
+  var custom=load("wongluea-custom",{party:[],story:[]}); if(!custom||!Array.isArray(custom.party)||!Array.isArray(custom.story)) custom={party:[],story:[]};
+  var ttsOn=load("wongluea-tts",false)===true;
+  var rate=+load("wongluea-rate",1)||1;
+  var sober=load("wongluea-sober",false)===true;
+  var packSel=load("wongluea-packs",{gen:true}); if(typeof packSel!=="object"||!packSel) packSel={gen:true};
+  function saveOff(){save("wongluea-off",Object.keys(off))}
+  function saveCustom(){save("wongluea-custom",custom)}
+
+  // sober mode text: "ดื่ม" -> "รับโทษ" (keeps เครื่องดื่ม)
+  function S(t){ return wlS(t,sober); }
+
+  /* ================= SCREENS ================= */
+  function show(id){
+    stopSpeak(); stopTimer(); if(gInt){clearInterval(gInt);gInt=null}
+    document.querySelectorAll(".screen").forEach(function(s){s.classList.toggle("on",s.id===id)});
+    if(SHOW[id]) SHOW[id]();
+    var need={menu:["base"],partySetup:[sober?"partysober":"party"],play:[sober?"partysober":"party"],storySetup:["story"],story:["story","partysober"],kings:["kings"],guessSetup:["base"],guess:["base"],spySetup:["base"],spy:["base"],mpRoom:["story","partysober"]}[id];
+    if(need&&(ttsOn||id!=="menu")) loadVoice(need);
+  }
+  var SHOW={};
+  document.querySelectorAll("[data-back]").forEach(function(b){b.onclick=function(){show("menu")}});
+  document.querySelectorAll("[data-go]").forEach(function(b){b.onclick=function(){flushName(); show(b.dataset.go)}});
+
+  /* ================= NAMES ================= */
+  function renderChips(){
+    var box=$("chips"); box.innerHTML="";
+    names.forEach(function(n,i){
+      var c=document.createElement("span"); c.className="chip";
+      var t=document.createElement("span"); t.textContent=n;
+      var b=document.createElement("button"); b.type="button"; b.textContent="×"; b.setAttribute("aria-label","ลบ "+n);
+      b.onclick=function(){names.splice(i,1);save("wongluea-names",names);renderChips()};
+      c.appendChild(t); c.appendChild(b); box.appendChild(c);
+    });
+    $("nameHint").textContent=names.length===0?"ไม่ใส่ชื่อก็เล่นได้ แต่เกมจะเรียกชื่อคนไม่ได้":names.length===1?"ใส่เพิ่มอีกอย่างน้อยหนึ่งคน":"พร้อมแล้ว "+names.length+" คน";
+  }
+  function addName(){
+    var v=$("nameInput").value.trim(); if(!v) return;
+    if(names.indexOf(v)===-1&&names.length<16){names.push(v);save("wongluea-names",names);renderChips()}
+    $("nameInput").value=""; $("nameInput").focus();
+  }
+  $("addBtn").onclick=addName;
+  $("nameInput").addEventListener("keydown",function(e){if(e.key==="Enter"){e.preventDefault();addName()}});
+  function flushName(){ if($("nameInput").value.trim()) addName(); }
+
+  /* ================= VOICE ================= */
+  // Claude voice when the viewer offers it, else the phone's own Thai voice
+  var cTTS=null, thVoice=null, voicesChecked=false;
+  var hasDev=!!(window.speechSynthesis&&window.SpeechSynthesisUtterance);
+  try{ if(window.claude&&window.claude.use) window.claude.use("tts").then(function(t){cTTS=t;renderTts()},function(){}); }catch(e){}
+  function pickVoice(){
+    try{ var vs=speechSynthesis.getVoices(); if(!vs.length) return; voicesChecked=true;
+      var th=vs.filter(function(v){return /^th/i.test(v.lang)});
+      thVoice=th.filter(function(v){return /premium|enhanced|google|neural/i.test(v.name)})[0]||th[0]||null; renderTts(); }catch(e){}
+  }
+  if(hasDev){pickVoice(); try{speechSynthesis.onvoiceschanged=pickVoice}catch(e){}}
+  function devSpeak(text){
+    if(!hasDev) return;
+    try{ speechSynthesis.cancel(); var u=new SpeechSynthesisUtterance(text); u.lang="th-TH"; if(thVoice) u.voice=thVoice; u.rate=rate*0.95; speechSynthesis.speak(u); }catch(e){}
+  }
+  function speak(text){
+    text=plain(text).slice(0,1900); if(!text) return;
+    if(cTTS){
+      cTTS.speak(text,{language:"th",rate:rate}).catch(function(e){
+        if(e&&(e.code==="not_granted")){cTTS=null;renderTts();devSpeak(text)}
+        else if(e&&e.code!=="viewer_stopped"&&e.code!=="interrupted") devSpeak(text);
+      });
+    } else devSpeak(text);
+  }
+  // pre-made Thai voice clips (MakHamTTS Paradee); anything without a clip goes to speak()
+  var voiceMode=load("wongluea-voice","model"); if(voiceMode!=="claude") voiceMode="model";
+  var AUD=(typeof WL_AUDIO==="object"&&WL_AUDIO)||{};
+  var au=new Audio(); au.preload="auto"; try{au.preservesPitch=true}catch(e){}
+  function say(key,fallback){
+    key=wlNorm(key);
+    var ref=AUD[key], clip=ref&&window.WL_CLIPS&&WL_CLIPS[ref[0]]&&WL_CLIPS[ref[0]][ref[1]];
+    if(ref&&!clip) loadChunk(ref[0]);
+    if(voiceMode==="model"&&clip){
+      stopSpeak(); au.src=clip; au.playbackRate=rate;
+      var p=au.play(); if(p&&p.catch) p.catch(function(){speak(fallback||key)});
+      return;
+    }
+    speak(fallback||key);
+  }
+  // voice clips come in per-game files, loaded only when that game is opened
+  var loadedChunks={};
+  function loadChunk(name){
+    if(loadedChunks[name]) return; loadedChunks[name]=1;
+    var sc=document.createElement("script"); sc.src="voice-"+name+".js"; sc.async=true;
+    sc.onerror=function(){loadedChunks[name]=0}; document.head.appendChild(sc);
+  }
+  function loadVoice(groups){ if(voiceMode!=="model"||typeof WL_CHUNKS!=="object") return; groups.forEach(function(g){(WL_CHUNKS[g]||[]).forEach(loadChunk)}); }
+  function autoSay(key,fallback){ if(ttsOn) say(key,fallback); }
+  function stopSpeak(){ try{au.pause()}catch(e){} try{cTTS&&cTTS.stop()}catch(e){} try{hasDev&&speechSynthesis.cancel()}catch(e){} }
+  function renderTts(){
+    $("ttsToggle").setAttribute("aria-checked",ttsOn?"true":"false");
+    var src=cTTS?"ใช้เสียง Claude":(hasDev?(voicesChecked&&!thVoice?"เครื่องนี้อาจไม่มีเสียงไทย ลองเปิดในตั้งค่ามือถือ":"ใช้เสียงในเครื่อง"):"อ่านออกเสียงไม่ได้ในเบราว์เซอร์นี้");
+    $("ttsNote").textContent=(ttsOn?"อ่านทุกใบอัตโนมัติ":"ปิดอยู่ กด 🔊 เพื่อฟังทีละใบ")+" · "+src;
+    $("rateSeg").querySelectorAll("button").forEach(function(b){b.setAttribute("aria-pressed",+b.dataset.rate===rate?"true":"false")});
+    $("voiceSeg").querySelectorAll("button").forEach(function(b){b.setAttribute("aria-pressed",b.dataset.voice===voiceMode?"true":"false")});
+    if(voiceMode==="model") $("ttsNote").textContent=(ttsOn?"อ่านทุกใบอัตโนมัติ":"ปิดอยู่ กด 🔊 เพื่อฟังทีละใบ")+" · เสียงไทยชัด ไม่อ่านชื่อคน";
+  }
+  $("ttsToggle").onclick=function(){ttsOn=!ttsOn;save("wongluea-tts",ttsOn);renderTts();if(ttsOn) say("เปิดเสียงอ่านการ์ดแล้ว")};
+  $("voiceSeg").querySelectorAll("button").forEach(function(b){b.onclick=function(){voiceMode=b.dataset.voice;save("wongluea-voice",voiceMode);renderTts();loadVoice(["base"]);say(voiceMode==="model"?"นี่คือเสียงไทยที่ใช้อ่านการ์ด":"นี่คือเสียง Claude อ่านชื่อเพื่อนในวงได้ด้วย")}});
+  $("rateSeg").querySelectorAll("button").forEach(function(b){b.onclick=function(){rate=+b.dataset.rate;save("wongluea-rate",rate);renderTts();say("ความเร็วเสียงแบบนี้")}});
+  function auto(text){ if(ttsOn) speak(text); }
+
+  $("soberToggle").onclick=function(){sober=!sober;save("wongluea-sober",sober);renderSober()};
+  function renderSober(){
+    $("soberToggle").setAttribute("aria-checked",sober?"true":"false");
+    $("drinkBtn").textContent=sober?"ไม่เล่า รับโทษ":"ไม่เล่า ดื่ม";
+  }
+
+  /* ================= SOUND + TIMER ================= */
+  var ac=null;
+  function beep(f,d){try{ac=ac||new(window.AudioContext||window.webkitAudioContext)();var o=ac.createOscillator(),g=ac.createGain();o.frequency.value=f;g.gain.setValueAtTime(.25,ac.currentTime);g.gain.exponentialRampToValueAtTime(.001,ac.currentTime+d);o.connect(g);g.connect(ac.destination);o.start();o.stop(ac.currentTime+d)}catch(e){}}
+  var tInt=null;
+  function startTimer(sec){
+    stopTimer(); var left=sec; $("timer").hidden=false; $("timerNum").textContent=left; $("timerMsg").textContent="กำลังจับเวลา"; beep(660,.15);
+    tInt=setInterval(function(){
+      left--; $("timerNum").textContent=Math.max(left,0);
+      if(left>0&&left<=3) beep(880,.1);
+      if(left<=0){clearInterval(tInt);tInt=null;$("timerMsg").textContent="หมดเวลา!";beep(440,.7);say("หมดเวลา")}
+    },1000);
+  }
+  function stopTimer(){ if(tInt){clearInterval(tInt);tInt=null} $("timer").hidden=true; }
+  $("timerClose").onclick=stopTimer;
+
+  /* ================= PARTY ================= */
+  function allParty(){
+    var out=[];
+    Object.keys(GEN).forEach(function(type){GEN[type].forEach(function(t){out.push({pack:"gen",type:type,text:t,id:"p|"+type+"|"+t})})});
+    Object.keys(PACKDATA).forEach(function(pk){PACKDATA[pk].forEach(function(a){out.push({pack:pk,type:a[0],text:a[1],id:"p|"+pk+"|"+a[0]+"|"+a[1]})})});
+    custom.party.forEach(function(c){out.push({pack:"mine",type:c.type,text:c.text,id:c.id,custom:true})});
+    return out;
+  }
+  function packCount(pk){return allParty().filter(function(c){return c.pack===pk&&!off[c.id]}).length}
+  SHOW.partySetup=function(){
+    if(custom.party.length&&packSel.mine===undefined) packSel.mine=true;
+    var box=$("packs"); box.innerHTML="";
+    Object.keys(PACKS).forEach(function(pk){
+      var n=packCount(pk); if(pk==="mine"&&!custom.party.length) return;
+      var b=document.createElement("button"); b.type="button"; b.className="pack"; b.setAttribute("aria-pressed",packSel[pk]?"true":"false");
+      b.innerHTML='<span><b>'+PACKS[pk]+'</b><small>'+PACKNOTE[pk]+' · '+n+' ใบ</small></span><span class="tick">'+(packSel[pk]?"✓":"")+'</span>';
+      b.onclick=function(){packSel[pk]=!packSel[pk];save("wongluea-packs",packSel);SHOW.partySetup()};
+      box.appendChild(b);
+    });
+  };
+  var deck=[],seen=0,rule=null,current=null,lastSwap=-1;
+  function buildDeck(){
+    return shuffle(allParty().filter(function(c){
+      if(!packSel[c.pack]||off[c.id]) return false;
+      if(sober&&ALC[c.text]) return false;
+      if(c.text.indexOf("{Q}")>-1&&names.length<2) return false;
+      return true;
+    }).map(function(c){return {type:c.type,text:TYPES[c.type].lead+c.text,raw:c.text}}));
+  }
+  function fillNames(text){
+    var html=esc(text), pool=shuffle(names.slice());
+    if(pool.length) return html.replace(/\{P\}/g,"<b>"+esc(pool[0])+"</b>").replace(/\{Q\}/g,pool[1]?"<b>"+esc(pool[1])+"</b>":"คนทางขวา");
+    return html.replace(/\{P\}/g,"<b>คนทางซ้ายของคนกด</b>").replace(/\{Q\}/g,"คนทางขวา");
+  }
+  function nextCard(){
+    if(!deck.length) deck=buildDeck();
+    if(!deck.length){current={type:"empty",html:"ไม่มีการ์ดให้เล่น เลือกชุดการ์ดหรือเปิดการ์ดในคลังก่อนนะ"};draw();return}
+    var c=deck.pop(); seen++;
+    current={type:c.type,html:fillNames(S(c.text)),raw:c.raw};
+    if(c.type==="rule") rule=S(c.text);
+    draw(); autoSay(cardKey(),cardSpeech());
+  }
+  function cardSpeech(){return current.html+". "+S(TYPES[current.type].how)}
+  function cardKey(){return wlPartySpeech(current.type,current.raw,sober)}
+  function draw(){
+    var t=TYPES[current.type]||{tag:"ยังไม่มีการ์ด",how:"",swap:false}, el=$("card");
+    var fresh=el.cloneNode(false); fresh.id="card"; fresh.dataset.type=current.type;
+    fresh.innerHTML='<span class="tag">'+t.tag+'</span><div class="main">'+current.html+'</div><p class="how">'+S(t.how)+'</p><p class="tap">แตะการ์ดเพื่อไปใบถัดไป</p>';
+    fresh.onclick=nextCard; el.parentNode.replaceChild(fresh,el);
+    $("count").textContent="ใบที่ "+seen+" · เหลือ "+deck.length;
+    var rb=$("rulebar");
+    if(rule&&current.type!=="rule"){rb.className="rulebar on";rb.innerHTML="<b>กฎตอนนี้</b>"+fillNames(rule)} else {rb.className="rulebar";rb.innerHTML=""}
+    var showSwap=current.type!=="empty"&&(t.swap||(sober&&current.type!=="rule"));
+    $("swapBtn").hidden=!showSwap; $("swapBtn").textContent=sober?"สุ่มบทลงโทษ":"ขอท้าทายแทนการดื่ม";
+    $("speakBtn").hidden=current.type==="empty";
+    var m=plain(current.html).match(/(\d+)\s*วินาที/);
+    $("timerBtn").hidden=!m; if(m){$("timerBtn").textContent="⏱ "+m[1]+" วิ";$("timerBtn").dataset.sec=m[1]}
+    $("swapbox").hidden=true;
+  }
+  $("timerBtn").onclick=function(){startTimer(+this.dataset.sec)};
+  function penaltyText(){var i;do{i=Math.floor(Math.random()*SWAPS.length)}while(i===lastSwap&&SWAPS.length>1);lastSwap=i;return SWAPS[i]}
+  $("swapBtn").onclick=function(){
+    var p=penaltyText(), box=$("swapbox"); box.hidden=false;
+    box.innerHTML="<small>"+(sober?"บทลงโทษ":"ทำสิ่งนี้แทนการดื่ม")+" (กดอีกครั้งเพื่อเปลี่ยน)</small>"+esc(p);
+    autoSay(wlSwapSpeech(p,sober));
+  };
+  $("speakBtn").onclick=function(){if(current&&current.type!=="empty") say(cardKey(),cardSpeech())};
+  $("partyStart").onclick=function(){deck=buildDeck();seen=0;rule=null;show("play");nextCard()};
+
+  /* ================= STORY ================= */
+  var sDeck=[],sLevel=0,turn=0,sCount=0,sCurrent=null,penaltyShown=false;
+  function allStory(){
+    var out=[];
+    [1,2,3].forEach(function(lv){STORY[lv].forEach(function(t){out.push({lv:lv,text:t,id:"s|"+lv+"|"+t})})});
+    custom.story.forEach(function(c){out.push({lv:c.lv,text:c.text,id:c.id,custom:true})});
+    return out;
+  }
+  function buildStory(){return shuffle(allStory().filter(function(c){return (!sLevel||c.lv===sLevel)&&!off[c.id]}))}
+  function currentName(){return names.length?names[turn%names.length]:""}
+  function showPass(first){
+    $("passView").hidden=false; $("storyView").hidden=true;
+    var n=currentName();
+    $("passLead").textContent=first?"เริ่มที่":"ส่งมือถือให้";
+    $("passName").textContent=n||(first?"ใครก็ได้":"คนถัดไป");
+    $("drawBtn").textContent=n?n+" หยิบการ์ด":"หยิบการ์ด";
+    $("storyCount").textContent=(sLevel?"ระดับ"+LEVELNAME[sLevel]:"ผสมทุกระดับ")+" · เล่าไปแล้ว "+sCount;
+    if(!first) autoSay("ส่งมือถือให้คนถัดไป","ส่งมือถือให้ "+(n||"คนถัดไป"));
+  }
+  function drawStory(){
+    if(!sDeck.length) sDeck=buildStory();
+    var card=$("storyCard"); $("passView").hidden=true; $("storyView").hidden=false; $("storyPenalty").hidden=true; penaltyShown=false;
+    renderSober(); $("tellBtn").hidden=false;
+    if(!sDeck.length){
+      sCurrent=null; card.dataset.type="empty";
+      card.innerHTML='<span class="tag">ไม่มีการ์ด</span><div class="main">ปิดการ์ดระดับนี้ไว้หมดแล้ว เปิดบางใบในคลังการ์ดก่อนนะ</div>';
+      $("tellBtn").hidden=$("drinkBtn").hidden=$("storySpeak").hidden=true; return;
+    }
+    $("drinkBtn").hidden=$("storySpeak").hidden=false;
+    sCurrent=sDeck.pop(); var n=currentName();
+    var fresh=card.cloneNode(false); fresh.id="storyCard"; fresh.dataset.type="story";
+    fresh.innerHTML='<span class="tag">ระดับ'+LEVELNAME[sCurrent.lv]+'</span><div class="main">'+esc(sCurrent.text)+'</div><p class="how">'+(n?esc(n)+" ":"")+S("เล่าให้วงฟัง หรือไม่เล่าแล้วดื่มแทน")+'</p><p class="tap">เล่าแค่เท่าที่สบายใจ</p>';
+    card.parentNode.replaceChild(fresh,card);
+    autoSay(sCurrent.text,storySpeech());
+  }
+  function storySpeech(){var n=currentName();return (n?"ตาของ "+n+". ":"")+sCurrent.text}
+  function endTurn(){sCount++;turn++;showPass(false)}
+  $("drawBtn").onclick=drawStory;
+  $("tellBtn").onclick=endTurn;
+  $("drinkBtn").onclick=function(){
+    if(!sober||penaltyShown){endTurn();return}
+    var p=penaltyText(); penaltyShown=true;
+    $("storyPenalty").hidden=false; $("storyPenalty").innerHTML="<small>บทลงโทษ</small>"+esc(p);
+    $("drinkBtn").textContent="ทำแล้ว ส่งต่อ"; $("tellBtn").hidden=true; autoSay(wlSwapSpeech(p,true));
+  };
+  $("storySpeak").onclick=function(){if(sCurrent) say(sCurrent.text,storySpeech())};
+  document.querySelectorAll(".level").forEach(function(b){
+    b.onclick=function(){sLevel=+b.dataset.level;sDeck=buildStory();turn=0;sCount=0;show("story");showPass(true)};
+  });
+
+  /* ================= KINGS (real cards) ================= */
+  var kCount=0, vDeck=[], lastRank=null;
+  function rankDesc(r){ return r[0]==="K"&&sober ? K_SOBER : S(r[3]); }
+  function showRank(i,suit){
+    var r=RANKS[i]; lastRank=i;
+    if(r[0]==="K") kCount=Math.min(kCount+1,4);
+    $("kCount").textContent=kCount+"/4";
+    var extra=r[0]==="K"?(kCount>=4?" นี่คือคิงใบสุดท้าย!":" (คิงใบที่ "+kCount+")"):"";
+    $("kpanel").innerHTML='<span class="kr">ไพ่ '+(suit||"")+r[0]+'</span><h3>'+esc(S(r[2]))+esc(extra)+'</h3><p>'+esc(rankDesc(r))+'</p>';
+    $("ranks").querySelectorAll(".rank").forEach(function(b,j){b.setAttribute("aria-pressed",j===i?"true":"false")});
+    autoSay(wlKingSpeech(i,sober),kSpeech());
+  }
+  function kSpeech(){ if(lastRank==null) return ""; var r=RANKS[lastRank]; return "ไพ่"+r[1]+". "+S(r[2])+". "+rankDesc(r); }
+  SHOW.kings=function(){
+    var box=$("ranks"); box.innerHTML="";
+    RANKS.forEach(function(r,i){var b=document.createElement("button");b.type="button";b.className="rank";b.textContent=r[0];b.setAttribute("aria-label","ไพ่ "+r[0]+" "+S(r[2]));b.setAttribute("aria-pressed","false");b.onclick=function(){showRank(i)};box.appendChild(b)});
+    $("kCount").textContent=kCount+"/4"; vCountText();
+  };
+  function vCountText(){$("vdeckCount").textContent=vDeck.length?"ไพ่ในเครื่องเหลือ "+vDeck.length:""}
+  $("vDraw").onclick=function(){
+    if(!vDeck.length){ ["♠","♥","♦","♣"].forEach(function(s){RANKS.forEach(function(r,i){vDeck.push([i,s])})}); shuffle(vDeck); }
+    var c=vDeck.pop(); showRank(c[0],c[1]); vCountText();
+  };
+  $("kReset").onclick=function(){kCount=0;vDeck=[];lastRank=null;SHOW.kings();$("kpanel").innerHTML='<span class="kr">เริ่มเกมใหม่แล้ว</span><h3>แตะเลขไพ่ที่เปิดได้</h3><p>สับไพ่จริงแล้ววางคว่ำเป็นวงกลมรอบแก้วกลาง</p>'};
+  $("kSpeak").onclick=function(){if(lastRank!=null) say(wlKingSpeech(lastRank,sober),kSpeech())};
+
+  /* ================= GUESS (forehead) ================= */
+  var gCat="ผสม", gSec=load("wongluea-gsec",60), gWords=[], gIdx=0, gRes=[], gInt=null, gLeft=0, gState="ready";
+  SHOW.guessSetup=function(){
+    var box=$("cats"); box.innerHTML="";
+    Object.keys(CATS).concat(["ผสม"]).forEach(function(c){
+      var b=document.createElement("button");b.type="button";b.className="cat";b.textContent=c;b.setAttribute("aria-pressed",c===gCat?"true":"false");
+      b.onclick=function(){gCat=c;SHOW.guessSetup()}; box.appendChild(b);
+    });
+    $("timeSeg").querySelectorAll("button").forEach(function(b){b.setAttribute("aria-pressed",+b.dataset.sec===gSec?"true":"false");b.onclick=function(){gSec=+b.dataset.sec;save("wongluea-gsec",gSec);SHOW.guessSetup()}});
+  };
+  $("guessStart").onclick=function(){show("guess");gReady()};
+  function gReady(){
+    gState="ready"; gRes=[];
+    gWords=shuffle(gCat==="ผสม"?[].concat.apply([],Object.values(CATS)):CATS[gCat].slice());
+    gIdx=0; $("gBtns").hidden=true; $("gResult").hidden=true; $("gGo").hidden=false; $("gGo").textContent="เริ่มนับถอยหลัง";
+    $("gWord").className="gword wait"; $("gWord").hidden=false; $("gWord").textContent="แนบมือถือที่หน้าผาก หันจอออกให้เพื่อนเห็น แล้วให้เพื่อนกดเริ่ม";
+    $("gTime").textContent=gSec+" วินาที"; $("gScore").textContent="หมวด"+gCat;
+  }
+  function gCountdown(){
+    gState="count"; $("gGo").hidden=true; var n=3; $("gWord").className="gword wait"; $("gWord").textContent=n; beep(660,.12);
+    var iv=setInterval(function(){n--; if(n>0){$("gWord").textContent=n;beep(660,.12)} else {clearInterval(iv); gPlay()}},800);
+  }
+  function gPlay(){
+    gState="play"; gLeft=gSec; beep(990,.2); $("gBtns").hidden=false; gShow();
+    gInt=setInterval(function(){gLeft--; $("gTime").textContent=gLeft; if(gLeft<=5&&gLeft>0) beep(880,.08); if(gLeft<=0) gEnd()},1000);
+    $("gTime").textContent=gLeft;
+  }
+  function gShow(){ if(gIdx>=gWords.length){gEnd();return} $("gWord").className="gword"; $("gWord").textContent=gWords[gIdx]; $("gScore").textContent="ถูก "+gRes.filter(function(r){return r[1]}).length; }
+  function gMark(ok){ if(gState!=="play") return; gRes.push([gWords[gIdx],ok]); gIdx++; beep(ok?1200:300,.15); gShow(); }
+  $("gOk").onclick=function(){gMark(true)}; $("gSkip").onclick=function(){gMark(false)};
+  function gEnd(){
+    if(gState!=="play") return; gState="done"; clearInterval(gInt); gInt=null; beep(440,.7);
+    var ok=gRes.filter(function(r){return r[1]}).length;
+    $("gBtns").hidden=true; $("gWord").hidden=true; $("gResult").hidden=false; $("gTime").textContent="หมดเวลา";
+    $("gRule").innerHTML="<small>ทายถูก "+ok+" คำ</small>"+esc(ok<5?S("ทายได้น้อยกว่า 5 คำ คนทายดื่ม"):"ผ่าน! คนใบ้ที่ช่วยน้อยที่สุดดื่ม".replace(/ดื่ม$/,sober?"รับโทษ":"ดื่ม"));
+    $("gList").innerHTML=gRes.map(function(r){return '<span class="'+(r[1]?"ok":"no")+'">'+esc(r[0])+'</span>'}).join("");
+    $("gGo").hidden=false; $("gGo").textContent="รอบต่อไป";
+    say(wlGuessEnd(ok));
+  }
+  $("gGo").onclick=function(){ if(gState==="done") gReady(); else gCountdown(); };
+
+  /* ================= SPY (undercover) ================= */
+  var spyN=load("wongluea-spyn",4), spy={};
+  SHOW.spySetup=function(){
+    var useNames=names.length>=3; $("spyCountBox").hidden=useNames; $("spyN").textContent=spyN;
+    $("spyStart").textContent=useNames?"แจกคำให้ "+names.length+" คน":"แจกคำให้ "+spyN+" คน";
+  };
+  $("spyMinus").onclick=function(){spyN=Math.max(3,spyN-1);save("wongluea-spyn",spyN);SHOW.spySetup()};
+  $("spyPlus").onclick=function(){spyN=Math.min(12,spyN+1);save("wongluea-spyn",spyN);SHOW.spySetup()};
+  $("spyStart").onclick=function(){
+    var players=names.length>=3?names.slice():Array.from({length:spyN},function(_,i){return "คนที่ "+(i+1)});
+    var pair=shuffle(rnd(SPYPAIRS).slice());
+    spy={players:players,liar:Math.floor(Math.random()*players.length),word:pair[0],liarWord:pair[1],idx:0,step:"pass"};
+    show("spy"); spyRender();
+  };
+  function spyRender(){
+    var p=spy.players, s=spy.step; $("spyCount").textContent=s==="pass"||s==="see"?"ดูคำแล้ว "+spy.idx+"/"+p.length:"";
+    if(s==="pass"){ $("spyLead").textContent="ส่งมือถือให้"; $("spyMain").textContent=p[spy.idx]; $("spySub").textContent="คนอื่นหลบตาก่อน"; $("spyBtn").textContent="ดูคำของฉัน"; autoSay("ส่งมือถือให้คนถัดไป","ส่งมือถือให้ "+p[spy.idx]); }
+    else if(s==="see"){ $("spyLead").textContent="คำของ "+p[spy.idx]; $("spyMain").textContent=spy.idx===spy.liar?spy.liarWord:spy.word; $("spySub").textContent="จำไว้ แล้วกดซ่อนก่อนส่งต่อ"; $("spyBtn").textContent="จำแล้ว ซ่อนคำ"; }
+    else if(s==="talk"){ $("spyLead").textContent="ทุกคนดูคำครบแล้ว เริ่มพูดที่"; $("spyMain").textContent=rnd(p); $("spySub").textContent="วนพูดใบ้คนละประโยคสองรอบ ห้ามพูดคำตรงๆ แล้วนับ 3-2-1 ชี้คนที่คิดว่าโกหก"; $("spyBtn").textContent="เฉลย"; autoSay("ทุกคนดูคำครบแล้ว เริ่มพูดใบ้ได้เลย","ทุกคนดูคำครบแล้ว เริ่มพูดที่ "+$("spyMain").textContent); }
+    else { $("spyLead").textContent="คนโกหกคือ"; $("spyMain").textContent=p[spy.liar]; $("spySub").textContent="คำของวง: "+spy.word+" · คำของคนโกหก: "+spy.liarWord+" — "+S("จับถูกคน คนโกหกดื่ม จับผิดคน ทุกคนยกเว้นคนโกหกดื่ม"); $("spyBtn").textContent="เล่นรอบใหม่"; autoSay(wlSpyReveal(spy.word,spy.liarWord),"คนโกหกคือ "+p[spy.liar]+". คำของวงคือ "+spy.word+". คำของคนโกหกคือ "+spy.liarWord); }
+  }
+  $("spyBtn").onclick=function(){
+    if(spy.step==="pass") spy.step="see";
+    else if(spy.step==="see"){ spy.idx++; spy.step=spy.idx>=spy.players.length?"talk":"pass"; }
+    else if(spy.step==="talk") spy.step="reveal";
+    else { $("spyStart").onclick(); return; }
+    spyRender();
+  };
+
+  /* ================= LIBRARY ================= */
+  var libTab="party";
+  var PRE={vote:"ใครมีโอกาสมากที่สุด…",never:"ฉันไม่เคย…",dare:"[ชื่อคนที่ถูกสุ่ม] …  (ชื่อจะขึ้นต้นการ์ดให้เอง)",rule:"กฎที่ใช้จนกว่าจะมีกฎใหม่ เช่น ห้ามพูดคำว่า…",special:"ทุกคนทำตามทันที"};
+  function fillAddType(){
+    var sel=$("addType"); sel.innerHTML="";
+    if(libTab==="party") Object.keys(TYPES).forEach(function(k){var o=document.createElement("option");o.value=k;o.textContent="การ์ด "+TYPES[k].name;sel.appendChild(o)});
+    else [1,2,3].forEach(function(lv){var o=document.createElement("option");o.value=lv;o.textContent="เล่าหรือดื่ม ระดับ"+LEVELNAME[lv];sel.appendChild(o)});
+    updatePre();
+  }
+  function updatePre(){ $("addPre").textContent=libTab==="party"?PRE[$("addType").value]:"หัวข้อให้เล่า เช่น เล่าเรื่อง…"; }
+  $("addType").onchange=updatePre;
+  function addCard(){
+    var v=$("addText").value.trim(); if(!v) return;
+    var id="c|"+Date.now().toString(36)+Math.random().toString(36).slice(2,6);
+    if(libTab==="party"){
+      var type=$("addType").value;
+      if(type==="vote") v=v.replace(/^ใครมีโอกาสมากที่สุด\s*/,"");
+      if(type==="never") v=v.replace(/^ฉันไม่เคย\s*/,"");
+      if(type==="dare"&&v.indexOf("{P}")===-1) v="{P} "+v;
+      custom.party.push({id:id,type:type,text:v}); packSel.mine=true; save("wongluea-packs",packSel);
+    } else custom.story.push({id:id,lv:+$("addType").value,text:v});
+    saveCustom(); $("addText").value=""; renderLib();
+  }
+  $("addCardBtn").onclick=addCard;
+  $("addText").addEventListener("keydown",function(e){if(e.key==="Enter"){e.preventDefault();addCard()}});
+  function label(c){
+    if(c.lv) return esc(c.text);
+    var dot='<span class="dot" style="background:'+TYPES[c.type].color+'"></span>';
+    return dot+esc(TYPES[c.type].lead+c.text).replace(/\{P\}/g,"<u>[คนที่ถูกสุ่ม]</u>").replace(/\{Q\}/g,"<u>[อีกคน]</u>");
+  }
+  function libGroups(){
+    if(libTab==="party"){
+      var all=allParty();
+      return Object.keys(PACKS).map(function(pk){return {title:PACKS[pk],items:all.filter(function(c){return c.pack===pk})}}).filter(function(g){return g.items.length});
+    }
+    var st=allStory();
+    return [1,2,3].map(function(lv){return {title:"ระดับ"+LEVELNAME[lv],items:st.filter(function(c){return c.lv===lv})}});
+  }
+  function renderLib(){
+    var list=$("libList"), top=list.scrollTop; list.innerHTML=""; var total=0,onc=0;
+    libGroups().forEach(function(g){
+      var on=g.items.filter(function(it){return !off[it.id]}).length; total+=g.items.length; onc+=on;
+      var d=document.createElement("div"); d.className="grp";
+      d.innerHTML='<h3>'+esc(g.title)+'<em>เปิด '+on+'/'+g.items.length+'</em></h3>';
+      g.items.forEach(function(it){
+        var row=document.createElement("div"); row.className="itemrow";
+        var b=document.createElement("button"); b.type="button"; b.className="item"; b.setAttribute("role","switch"); b.setAttribute("aria-checked",off[it.id]?"false":"true");
+        b.innerHTML='<span class="tk">'+(off[it.id]?"":"✓")+'</span><span class="txt">'+label(it)+'</span>';
+        b.onclick=function(){if(off[it.id]) delete off[it.id]; else off[it.id]=1; saveOff(); renderLib()};
+        row.appendChild(b);
+        if(it.custom){
+          var x=document.createElement("button"); x.type="button"; x.className="del"; x.textContent="×"; x.setAttribute("aria-label","ลบการ์ดนี้");
+          x.onclick=function(){var arr=custom[libTab];for(var i=0;i<arr.length;i++) if(arr[i].id===it.id){arr.splice(i,1);break} delete off[it.id]; saveOff(); saveCustom(); renderLib()};
+          row.appendChild(x);
+        }
+        d.appendChild(row);
+      });
+      list.appendChild(d);
+    });
+    list.scrollTop=top;
+    $("libCount").textContent="เปิดอยู่ "+onc+" จาก "+total+" ใบ";
+    $("tabParty").setAttribute("aria-selected",libTab==="party"); $("tabStory").setAttribute("aria-selected",libTab==="story");
+  }
+  SHOW.lib=function(){fillAddType();renderLib()};
+  $("tabParty").onclick=function(){libTab="party";$("libList").scrollTop=0;SHOW.lib()};
+  $("tabStory").onclick=function(){libTab="story";$("libList").scrollTop=0;SHOW.lib()};
+  $("allOn").onclick=function(){libGroups().forEach(function(g){g.items.forEach(function(it){delete off[it.id]})});saveOff();renderLib()};
+
+
+  /* ================= MULTI-PHONE (room capability) =================
+     The host phone keeps the game state in its own presence; players send
+     actions through their presence (a counter + action). No event topics. */
+  var RM=null, rmState="wait", rmP=null, rmT0=Date.now();
+  function loadJs(src){return new Promise(function(ok,no){var sc=document.createElement("script");sc.src=src;sc.onload=ok;sc.onerror=no;document.head.appendChild(sc)})}
+  try{
+    if(window.claude&&window.claude.use) rmP=window.claude.use("room").then(function(r){RM=r;rmState=r?"ok":"no";mpStatus();return r},function(){rmState="no";mpStatus();return null});
+    else // stand-alone site: phones connect directly, no accounts
+      rmP=loadJs("https://cdn.jsdelivr.net/npm/peerjs@1.5.4/dist/peerjs.min.js").then(function(){return loadJs("net.js")}).then(function(){RM=window.WLNet;rmState="ok";$("mpClaudeNote").hidden=true;mpStatus();return RM},function(){rmState="no";mpStatus();return null});
+  }catch(e){rmState="no"}
+  setInterval(function(){ if(rmState==="wait"&&$("mpJoin").classList.contains("on")) mpStatus(); },1000);
+  var mp={room:null,code:"",host:false,me:null,act:0,lastA:"",st:null,seen:{},deck:[],liar:null,showWord:false,spoken:"",turnSeen:"",unsub:null,err:""};
+  function mpStatus(){
+    $("mpStatus").textContent = mp.err || (rmState==="ok"?"✓ พร้อมเชื่อมต่อ":rmState==="wait"?"กำลังเชื่อมต่อระบบห้อง… "+Math.round((Date.now()-rmT0)/1000)+" วินาที (อาจนานถึง 1 นาที กดปุ่มรอไว้ได้เลย)":"✗ หน้านี้เชื่อมต่อระบบห้องไม่ได้ เปิดหน้าเว็บผ่าน claude.ai โดยล็อกอินบัญชีที่ได้รับเชิญ (ลิงก์สาธารณะใช้ไม่ได้)");
+    $("mpCreate").disabled=$("mpJoinBtn").disabled=(rmState==="no"||mp.busy);
+  }
+  SHOW.mpJoin=function(){ $("mpName").value=load("wongluea-myname","")||names[0]||""; mp.err=""; mpStatus(); };
+  function mpName(){ var v=$("mpName").value.trim().slice(0,14); if(!v){ mp.err="ใส่ชื่อของคุณก่อน"; mpStatus(); $("mpName").focus(); return ""; } save("wongluea-myname",v); return v; }
+  function mpNewCode(){var c="";for(var i=0;i<4;i++)c+=Math.floor(Math.random()*10);return c}
+  $("mpCreate").onclick=function(){ var n=mpName(); if(n) mpEnter(mpNewCode(),true,n); };
+  $("mpJoinBtn").onclick=function(){ var n=mpName(); if(!n) return; var c=$("mpCodeIn").value.replace(/\D/g,""); if(c.length!==4){mp.err="รหัสห้องเป็นตัวเลข 4 หลัก";mpStatus();return} mpEnter(c,false,n); };
+  $("mpCodeIn").addEventListener("keydown",function(e){if(e.key==="Enter"){e.preventDefault();$("mpJoinBtn").onclick()}});
+
+  function mpEnter(code,host,name){
+    if(!RM){ if(rmState==="wait"&&rmP){ mp.busy=true; mp.err="รอระบบห้องเชื่อมต่อ แล้วจะเข้าห้องให้อัตโนมัติ…"; mpStatus(); rmP.then(function(r){ mp.busy=false; mp.err=r?"":""; mpStatus(); if(r) mpEnter(code,host,name); }); } return; }
+    mp.code=code; mp.host=host; mp.name=name; mp.act=0; mp.lastA=""; mp.seen={}; mp.deck=[]; mp.showWord=false; mp.spoken=""; mp.turnSeen=""; mp.err="";
+    mp.st=host?{v:1,g:"lobby",order:[],lv:0,turn:null,ph:"draw",card:null,last:null,sb:sober,n:0,spy:null}:null;
+    $("mpCreate").disabled=$("mpJoinBtn").disabled=true; $("mpStatus").textContent="กำลังเข้าห้อง…";
+    mp.joinErr=""; mp.t0=Date.now();
+    RM.join("wl-"+code,{host:host,name:name}).then(function(r){mp.lobby=false;return r},function(e){
+      var c=(e&&e.code)||"error";
+      if(!RM.isPeer){ mp.lobby=true; mp.joinErr=c; return RM; }
+      if(c==="room_taken"&&host){ mpEnter(mpNewCode(),true,name); return null; }
+      mp.err={name_taken:"ชื่อนี้มีคนในห้องใช้แล้ว เปลี่ยนชื่อแล้วลองใหม่",no_room:"ไม่เจอห้องนี้ เช็กรหัส และให้เจ้าของห้องเปิดหน้าเว็บค้างไว้",timeout:"เชื่อมต่อไม่ทัน ลองใหม่อีกครั้ง (ถ้าใช้เน็ตมือถือ ลองต่อ Wi-Fi เดียวกัน)"}[c]||("เชื่อมต่อไม่ได้ ("+c+") ลองใหม่อีกครั้ง");
+      mpStatus(); return null;
+    }).then(function(r){
+      if(!r) return;
+      mp.room=r;
+      mp.unsub=r.onPeers(mpTick,function(e){ mp.err=(e&&e.code==="name_taken")?"ชื่อนี้มีคนในห้องใช้แล้ว ออกแล้วเข้าใหม่ด้วยชื่ออื่น":(e&&e.code==="not_granted")?"บัญชีนี้เข้าห้องไม่ได้ ต้องได้รับเชิญเข้าหน้าเว็บนี้ก่อน":"การเชื่อมต่อหลุด ลองออกแล้วเข้าห้องใหม่"; mpRender(mpPeers()); });
+      mpPub(); show("mpRoom"); $("mpCodeTxt").textContent=code.toUpperCase(); mpTick();
+    });
+  }
+  setInterval(function(){ if(mp.room&&$("mpRoom").classList.contains("on")&&!mp.st) mpRender(mpPeers()); },2000);
+  function mpPub(){
+    if(!mp.room) return;
+    mp.room.presence({c:mp.code,r:mp.host?"host":"p",nm:mp.name,act:{n:mp.act,a:mp.lastA},st:mp.host?mp.st:null}).catch(function(){});
+  }
+  function mpPeers(){
+    if(!mp.room) return [];
+    return mp.room.peers().filter(function(p){return p.kind==="viewer"&&p.presence&&p.presence.c===mp.code&&typeof p.presence.nm==="string"});
+  }
+  function mpTick(){
+    if(!mp.room) return;
+    var ps=mpPeers(), me=mp.room.peers().filter(function(p){return p.sameTab})[0]; if(me) mp.me=me.peer;
+    if(mp.host){ mpHostSync(ps); }
+    else { var h=ps.filter(function(p){return p.presence.r==="host"})[0]; var st=h&&h.presence.st; mp.st=(st&&typeof st==="object"&&Array.isArray(st.order))?st:null; mp.hostPeer=h?h.peer:null; }
+    mpRender(ps);
+  }
+  function mpHostSync(ps){
+    var st=mp.st, changed=false, ids=ps.map(function(p){return p.peer});
+    ps.forEach(function(p){
+      if(p.sameTab) return; var a=p.presence.act; if(!a||typeof a.n!=="number") return;
+      if(mp.seen[p.peer]===undefined){ mp.seen[p.peer]=a.n; return; }   // don't replay what was sent before we saw them
+      if(a.n>mp.seen[p.peer]){ mp.seen[p.peer]=a.n; if(mpHandle(p.peer,String(a.a))) changed=true; }
+    });
+    var order=st.order.filter(function(id){return ids.indexOf(id)>-1});
+    ps.forEach(function(p){ if(order.indexOf(p.peer)<0) order.push(p.peer) });
+    if(order.join()!==st.order.join()){ st.order=order; changed=true; }
+    if(st.g==="story"&&order.length&&order.indexOf(st.turn)<0){ st.turn=order[0]; st.ph="draw"; st.card=null; changed=true; }
+    if(changed){ st.v++; mpPub(); }
+  }
+  function mpDraw(){
+    var st=mp.st;
+    if(!mp.deck.length) mp.deck=shuffle(allStory().filter(function(c){return (!st.lv||c.lv===st.lv)&&!off[c.id]}));
+    var c=mp.deck.pop(); return c?{lv:c.lv,t:c.text}:null;
+  }
+  function mpHandle(peer,a){
+    var st=mp.st;
+    if(st.g==="story"&&peer===st.turn){
+      if(a==="draw"&&st.ph==="draw"){ st.card=mpDraw(); if(!st.card) return false; st.ph="card"; return true; }
+      if((a==="tell"||a==="drink")&&st.ph==="card"){
+        st.last={p:peer,a:a,pen:(a==="drink"&&st.sb)?penaltyText():null};
+        var i=st.order.indexOf(peer); st.turn=st.order[(i+1)%st.order.length]; st.ph="draw"; st.card=null; st.n++; return true;
+      }
+    }
+    return false;
+  }
+  function mpAct(a){
+    if(mp.host){ if(mpHandle(mp.me,a)){ mp.st.v++; mpPub(); mpTick(); } }
+    else { mp.act++; mp.lastA=a; mpPub(); }
+  }
+  function mpHostDo(fn){ if(!mp.host) return; fn(mp.st); mp.st.v++; mpPub(); mpTick(); }
+  function mpStartStory(lv){ mpHostDo(function(st){ st.g="story"; st.lv=lv; st.turn=st.order[0]||null; st.ph="draw"; st.card=null; st.last=null; st.sb=sober; st.n=0; mp.deck=[]; }); }
+  function mpStartSpy(){ mpHostDo(function(st){
+    var pair=shuffle(rnd(SPYPAIRS).slice()), liar=rnd(st.order), w={};
+    st.order.forEach(function(id){ w[id]= id===liar?pair[1]:pair[0]; });
+    mp.liar=liar; st.g="spy"; st.spy={w:w,start:rnd(st.order),rev:false,r:(st.spy&&st.spy.r||0)+1};
+  }); }
+  function mpReveal(){ mpHostDo(function(st){ var w=st.spy.w, words={}; Object.keys(w).forEach(function(k){words[w[k]]=(words[w[k]]||0)+1});
+    st.spy.rev=true; st.spy.liar=mp.liar; st.spy.lw=w[mp.liar]; st.spy.word=Object.keys(words).filter(function(x){return x!==w[mp.liar]})[0]||""; }); }
+  function mpLobby(){ mpHostDo(function(st){ st.g="lobby"; st.card=null; }); }
+  $("mpLeave").onclick=function(){
+    if(mp.room){ try{mp.unsub&&mp.unsub()}catch(e){} mp.room.presence({c:null,st:null,act:null,r:null,nm:null}).catch(function(){}); if(!mp.lobby) mp.room.leave().catch(function(){}); }
+    mp.room=null; show("menu");
+  };
+
+  function mpRender(ps){
+    if(!$("mpRoom").classList.contains("on")) return;
+    var st=mp.st, body=$("mpBody"), names_={};
+    if(st&&st.g==="spy"&&st.spy&&mp.spyRound!==st.spy.r){ mp.spyRound=st.spy.r; mp.showWord=false; }
+    ps.forEach(function(p){names_[p.peer]=String(p.presence.nm).slice(0,14)});
+    function nm(id){return names_[id]||"คนที่ออกไปแล้ว"}
+    var order=st?st.order.filter(function(id){return names_[id]}):ps.map(function(p){return p.peer});
+    $("mpPlayers").innerHTML=order.map(function(id){
+      var p=ps.filter(function(x){return x.peer===id})[0], cls="chip"+(id===mp.me?" me":"")+(st&&st.g==="story"&&st.turn===id?" turn":"");
+      return '<span class="'+cls+'" style="padding:4px 14px">'+esc(nm(id))+(id===mp.me?'<small>คุณ</small>':'')+(p&&p.presence.r==="host"?'<small>เจ้าของห้อง</small>':'')+'</span>';
+    }).join("");
+    var h="";
+    if(mp.err) h+='<div class="box">'+esc(mp.err)+'</div>';
+    if(!st){
+      h+='<div class="passcard"><small>ห้อง '+esc(mp.code.toUpperCase())+'</small><strong style="font-size:30px">รอเจ้าของห้อง…</strong><p>'+((Date.now()-(mp.t0||0))>8000?'ยังไม่เจอเจ้าของห้อง เช็กว่า 1) รหัสตรงกับบนจอเจ้าของห้อง 2) มือถือเจ้าของห้องยังเปิดหน้านี้ค้างไว้ 3) ทั้งสองเครื่องเปิดเว็บเวอร์ชันล่าสุด (รีเฟรชหน้า)':'กำลังหาเจ้าของห้อง')+'</p></div>';
+    } else if(st.g==="lobby"){
+      if(mp.host){
+        h+='<div class="box"><small>บอกรหัสนี้ให้เพื่อน</small><span class="mpcode" style="font-size:48px">'+esc(mp.code.toUpperCase())+'</span></div>';
+        h+='<p class="hint">มีคนในห้อง '+order.length+' คน เลือกเกมที่จะเล่น</p><div class="mpbtns">'+
+          [1,2,3,0].map(function(lv){return '<button class="level" type="button" data-mpstory="'+lv+'"><b>เล่าหรือดื่ม · '+(lv?LEVELNAME[lv]:"ผสมทุกระดับ")+'</b></button>'}).join("")+
+          '<button class="level" type="button" data-mpspy="1"'+(order.length<3?' disabled':'')+'><b>คนโกหก</b><span>'+(order.length<3?'ต้องมีอย่างน้อย 3 คน':'แจกคำลับให้ทุกเครื่อง')+'</span></button></div>';
+      } else h+='<div class="passcard"><small>เข้าห้องแล้ว</small><strong style="font-size:30px">รอเจ้าของห้องเลือกเกม</strong><p>ชื่อคุณขึ้นด้านบนแล้ว</p></div>';
+    } else if(st.g==="story"){
+      var mine=st.turn===mp.me;
+      if(st.last){ var lp=nm(st.last.p); h+='<div class="box"><small>ตาที่แล้ว</small>'+esc(lp)+(st.last.a==="tell"?' เล่าแล้ว':(st.sb?' ไม่เล่า รับโทษ: '+esc(st.last.pen||""):' ไม่เล่า ดื่ม'))+'</div>'; }
+      if(st.ph==="draw"){
+        h+='<div class="passcard"><small>'+(mine?'ถึงตาแล้ว':'ตอนนี้ตาของ')+'</small><strong style="color:var(--story)">'+(mine?'ตาคุณ!':esc(nm(st.turn)))+'</strong><p>'+(mine?'กดหยิบการ์ดได้เลย':'รอเขาหยิบการ์ด')+'</p></div>';
+        if(mine) h+='<button class="btn big" style="background:var(--story)" type="button" data-mpact="draw">หยิบการ์ด</button>';
+      } else if(st.card){
+        h+='<div class="card" data-type="story" style="min-height:220px"><span class="tag">ระดับ'+LEVELNAME[st.card.lv]+' · '+esc(nm(st.turn))+'</span><div class="main">'+esc(st.card.t)+'</div><p class="how">'+(mine?S("เล่าให้วงฟัง หรือไม่เล่าแล้วดื่มแทน"):esc(nm(st.turn))+' กำลังเลือก')+'</p></div>';
+        if(mine) h+='<div class="row2"><button class="dark narrow" type="button" data-mpspeak="1" aria-label="อ่านออกเสียง">🔊</button><button class="dark" type="button" data-mpact="tell">เล่าแล้ว</button><button class="btn drink" type="button" data-mpact="drink">'+(st.sb?'ไม่เล่า รับโทษ':'ไม่เล่า ดื่ม')+'</button></div>';
+      }
+      if(mp.host) h+='<button class="btn ghost" type="button" data-mplobby="1">เปลี่ยนเกม</button>';
+    } else if(st.g==="spy"&&st.spy){
+      var sp=st.spy, w=sp.w&&sp.w[mp.me];
+      if(!sp.rev){
+        if(w) h+='<button class="mpword'+(mp.showWord?'':' hid')+'" type="button" data-mpword="1">'+(mp.showWord?esc(w):'แตะเพื่อดูคำของคุณ')+'</button>';
+        else h+='<div class="box">คุณเข้ามากลางรอบ รอรอบถัดไปนะ</div>';
+        h+='<div class="box"><small>เริ่มพูดที่</small>'+esc(nm(sp.start))+'</div><p class="hint">วนพูดใบ้ถึงคำของตัวเองคนละประโยคสองรอบ ห้ามพูดคำตรงๆ แล้วนับ 3-2-1 ชี้คนที่คิดว่าโกหก</p>';
+        if(mp.host) h+='<button class="btn big" style="background:var(--dare)" type="button" data-mpreveal="1">เฉลย</button>';
+      } else {
+        h+='<div class="passcard"><small>คนโกหกคือ</small><strong style="color:var(--dare)">'+esc(nm(sp.liar))+'</strong><p>คำของวง: '+esc(sp.word)+' · คำของคนโกหก: '+esc(sp.lw)+'</p><p>'+esc(S("จับถูกคน คนโกหกดื่ม จับผิดคน ทุกคนยกเว้นคนโกหกดื่ม"))+'</p></div>';
+        if(mp.host) h+='<div class="row2"><button class="btn" style="background:var(--dare)" type="button" data-mpspy="1"'+(order.length<3?' disabled':'')+'>รอบใหม่</button><button class="btn ghost" type="button" data-mplobby="1">เปลี่ยนเกม</button></div>';
+      }
+    }
+    body.innerHTML=h;
+    var conn=mp.room&&mp.room.connected?mp.room.connected():false;
+    if(mp.room&&mp.room.isPeer&&!mp.host&&!conn) body.insertAdjacentHTML("afterbegin",'<div class="box">หลุดจากเจ้าของห้อง กำลังต่อใหม่…</div>');
+    $("mpDiag").textContent="สถานะ: "+(conn?"เชื่อมต่อแล้ว":"ยังไม่เชื่อมต่อ")+" · เห็นคนในห้อง "+ps.length+" คน · "+(mp.host?"คุณเป็นเจ้าของห้อง":(mp.hostPeer?"เจอเจ้าของห้องแล้ว":"ยังไม่เจอเจ้าของห้อง"))+" · "+(mp.lobby?"ห้องรวม ("+mp.joinErr+")":"ห้องแยก");
+    body.querySelectorAll("[data-mpact]").forEach(function(b){b.onclick=function(){b.disabled=true;mpAct(b.dataset.mpact)}});
+    body.querySelectorAll("[data-mpstory]").forEach(function(b){b.onclick=function(){mpStartStory(+b.dataset.mpstory)}});
+    body.querySelectorAll("[data-mpspy]").forEach(function(b){b.onclick=mpStartSpy});
+    body.querySelectorAll("[data-mpreveal]").forEach(function(b){b.onclick=mpReveal});
+    body.querySelectorAll("[data-mplobby]").forEach(function(b){b.onclick=mpLobby});
+    body.querySelectorAll("[data-mpword]").forEach(function(b){b.onclick=function(){mp.showWord=!mp.showWord;mpRender(mpPeers())}});
+    body.querySelectorAll("[data-mpspeak]").forEach(function(b){b.onclick=function(){if(mp.st&&mp.st.card) say(mp.st.card.t)}});
+    // notify + read aloud on the phone whose turn it is
+    if(st&&st.g==="story"&&st.turn===mp.me){
+      var tk=st.n+"|"+st.ph;
+      if(st.ph==="draw"&&mp.turnSeen!==tk){ mp.turnSeen=tk; beep(880,.15); try{navigator.vibrate&&navigator.vibrate(200)}catch(e){} }
+      if(st.ph==="card"&&st.card&&mp.spoken!==tk){ mp.spoken=tk; autoSay(st.card.t); }
+    }
+  }
+
+  document.addEventListener("keydown",function(e){
+    if($("play").classList.contains("on")&&(e.key===" "||e.key==="ArrowRight")&&document.activeElement.tagName!=="BUTTON"){e.preventDefault();nextCard()}
+  });
+  renderChips(); renderTts(); renderSober(); loadVoice(["base"]);
+})();
+</script>
+</body>
+</html>
