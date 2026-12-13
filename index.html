@@ -773,6 +773,80 @@ h2.title{font-family:var(--display);font-weight:800;font-size:38px;line-height:1
   .roompick .enter{flex:none;font-weight:700;color:var(--dare)}
   .roompick .locked{color:var(--never)}
   @media(max-width:370px){.roompick{gap:8px;padding:10px}.roompick .mpAvatar{display:none}.roompick .enter{font-size:15px}}
+  /* The waiting room uses the same felt, seats and avatars as the live table. */
+  #pkOpenLobby{display:flex;align-items:center;gap:16px;padding:10px 16px;border:1px solid #428478;background:linear-gradient(112deg,#105342,#0c2a2d);border-radius:16px;color:#ffdf94;cursor:pointer;text-align:left}
+  #pkOpenLobby .cupLogo{transform:rotate(-6deg) scale(.84)}
+  #pkOpenLobby b{display:block;font:700 19px/1.4 var(--display)}
+  #pkOpenLobby small{display:block;color:#c3e7db;font-size:14px}
+  #pkOpenLobby>span:last-child{margin-left:auto;font-size:24px}
+  #mpJoin .pokerPick{background:#102d30;border-color:#32625b}
+  .pokerPick .roominfo small{display:block;color:#b9d9d5;overflow-wrap:anywhere}
+  .pokerPick .roominfo b{color:#ffe4ad;font-size:17px}
+  #mpJoin .pokerPick:disabled{opacity:.75}
+  .pokerPick:disabled .enter{color:#c4bed6}
+  #mpPokerFilter{display:flex;align-items:center;gap:9px;color:#ffe4ad;cursor:pointer;min-height:42px}
+  #mpPokerFilter input,#pkLobbyForm input[type=checkbox]{width:20px;height:20px;accent-color:#72dbba;flex:none;margin:0}
+  #pkLobbyDialog{width:min(94vw,470px);max-height:94dvh;margin:auto;padding:clamp(14px,4vw,22px);border-radius:24px;overflow:auto;
+    border:1px solid #437265;background:radial-gradient(ellipse at 0 0,#174237,transparent 55%),#0b1b1c;color:#f3f9ed;overscroll-behavior:contain}
+  #pkLobbyDialog::backdrop{background:#070813cf;backdrop-filter:blur(6px)}
+  #pkLobbyForm{display:grid;gap:14px;font:500 15px/1.5 var(--body)}
+  #pkLobbyTitle{margin:0;color:#ffe5a1;font:700 clamp(21px,6vw,28px)/1.4 var(--display)}
+  #pkLobbyDismiss{font-size:23px;line-height:1;width:44px;height:44px;background:#173530;border-color:#376259}
+  #pkLobbyForm select,#pkPass{display:block;width:100%;min-height:46px;border:1px solid #42645c;border-radius:11px;background:#1b3533;color:#f6fffa;font:600 16px var(--body);padding:8px;margin-top:4px}
+  .waitFields{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:9px}
+  #pkLobbyForm fieldset{padding:0;margin:0;border:0;min-width:0}
+  #pkLobbyForm legend{margin:0 0 5px}
+  #pkLobbyForm fieldset label{position:relative;display:grid;place-items:center;cursor:pointer;min-height:48px;padding:4px;border-radius:11px;border:1px solid #42645c;color:#c2e3db;text-align:center}
+  #pkLobbyForm input[type=radio]{position:absolute;inset:0;width:100%;height:100%;opacity:0;cursor:pointer;margin:0}
+  #pkLobbyForm fieldset label:has(:checked){color:#062820;background:#7ce3be;border-color:#7ce3be;font-weight:700}
+  #pkLobbyForm fieldset label:has(:focus-visible){outline:2px solid #ffe8af;outline-offset:2px}
+  #pkPlanNote{display:block;margin-top:8px;color:#b3d7cc;font-size:14px}
+  #pkExtra{border-block:1px solid #34504c;padding:2px 0}
+  #pkExtra summary{cursor:pointer;padding:11px 0;color:#ffe5a1}
+  #pkExtra[open] .waitFields{margin-bottom:10px}
+  #pkLobbyForm .waitCheck{display:flex;align-items:center;gap:10px;min-height:44px;cursor:pointer}
+  #pkPlanError{margin:0;color:#ffc2ae}
+  #pkCreateLobby,.pkwActions .btn,[data-pkwait]{background:#ffda84;color:#142925}
+  #mpRoom:has(.pkWaiting) #mpPlayers,#mpRoom:has(.pkWaiting) #mpDiag{display:none}
+  body:has(#mpRoom.on .pkWaiting){background:radial-gradient(ellipse at 50% 35%,#173535,#081718 73%)}
+  #app:has(#mpRoom.on .pkWaiting){max-width:920px}
+  #mpRoom:has(.pkWaiting){--line:#31514d;--panel:#1a3332;--muted:#badbd2;gap:6px}
+  .pkWaiting{width:100%;flex:1 0 auto;display:flex;flex-direction:column;align-items:center;gap:10px;padding:3px 0 12px;text-align:center}
+  .pkWaiting h2{font:700 clamp(21px,5vw,29px)/1.3 var(--display);color:#ffda84;margin:0}
+  .pkWaiting p{margin:0;color:#c1dcd5;line-height:1.5;font-size:15px;text-wrap:balance}
+  .pkWaiting .pkfelt{width:100%;flex:1 0 300px;max-height:530px}
+  .pkWaiting .pkspot{cursor:default;padding:5px 6px;min-width:0}
+  .pkWaiting .pkspot.me{border:2px solid #8df2cf;cursor:pointer}
+  .pkWaiting .pkspot.free{color:#b0d4c7;background:#10352feb;border:1px dashed #9ac9b8;font-size:14px;box-shadow:none}
+  .pkWaiting .pkspot em{font:500 12px/1.5 var(--body);color:#a3dbce}
+  .pkWaiting .pkspot.offline{opacity:.7}
+  .pkWaiting .pkspot b{line-height:1.4}
+  .pkWaiting .pkavatar .catFace{width:100%}
+  .pkwMiddle{position:absolute;top:50%;left:50%;transform:translate(-50%,-50%);display:grid;justify-items:center;color:#c3f3e3;font-size:clamp(13px,4cqw,18px);white-space:nowrap}
+  .pkwMiddle b{font:800 clamp(30px,10cqw,54px)/1.15 var(--display);color:#fff1c7;font-variant-numeric:tabular-nums}
+  .pkwMiddle .cupLogo{transform:scale(.72) rotate(-7deg);height:48px}
+  .pkwActions{display:flex;align-items:center;justify-content:center;flex-wrap:wrap;gap:8px;width:min(100%,510px)}
+  .pkwActions .btn{flex:1 0 100%;min-height:49px;padding:11px}
+  .pkwActions .pill{display:flex;align-items:center;justify-content:center;gap:6px;min-height:44px}
+  .pkwActions svg{width:17px;height:17px}
+  .pkwActions [data-mpshare]{color:#8ae9c8}
+  .pkwActions .btn:disabled{opacity:.55}
+  .pkWaiting .pkwStatus{color:#ffdf94;font-size:17px;font-weight:600}
+  @media(max-width:410px){
+    .pkwActions .pill{font-size:14px;padding:7px 10px}
+    #mpRoom:has(.pkWaiting)>.bar{gap:4px}
+    #mpRoom:has(.pkWaiting)>.bar .pill{font-size:13px;padding:7px}
+    #mpRoom:has(.pkWaiting) .mpcode{font-size:19px}
+  }
+  @media(max-width:350px){
+    #pkLobbyForm{font-size:14px}
+    .pkWaiting .pkspot .pkavatar{width:20px}
+    .pkWaiting .pkspot{padding:3px;gap:2px}
+    .pkWaiting p{font-size:13px}
+    #mpRoom:has(.pkWaiting)>.bar .pill{font-size:12px;padding:6px}
+    #mpRoom:has(.pkWaiting) .mphead{font-size:12px;gap:3px}
+    .pkwActions .pill{font-size:13px;padding:6px 8px}
+  }
   #mpCodeRow{border-top:1px solid var(--line);padding-top:12px}
   #mpOnlineLink{color:var(--story)}
   .mpbody{flex:1;min-height:0;display:flex;flex-direction:column;gap:10px;overflow-y:auto}
@@ -1778,6 +1852,10 @@ h2.title{font-family:var(--display);font-weight:800;font-size:38px;line-height:1
       <div class="addrow"><input id="mpName" type="text" maxlength="14" placeholder="ใส่ชื่อเล่นเพื่อเข้าเล่น" autocomplete="nickname" enterkeyhint="done"><button class="btn" id="mpSaveName" type="button" hidden>ใช้ชื่อนี้</button></div>
     </div>
     <p id="mpJoinError" role="alert" hidden></p>
+    <button type="button" id="pkOpenLobby" hidden aria-haspopup="dialog">
+      <span class="cupLogo" aria-hidden="true"><i>♥</i><i>♠</i></span>
+      <span><b>สร้างล็อบบี้โป๊กเกอร์</b><small>รอคนครบ หรือโฮสต์กดเริ่ม</small></span><span aria-hidden="true">＋</span>
+    </button>
     <div id="mpCreateArea" class="mpstack">
       <div class="addrow" id="mpNewPinRow" hidden><input type="password" inputmode="numeric" maxlength="8" autocomplete="new-password" id="mpNewPin" placeholder="ตั้งรหัสผ่าน 4–8 หลัก" aria-label="ตั้งรหัสผ่านห้อง"></div>
       <div class="addrow">
@@ -1805,6 +1883,7 @@ h2.title{font-family:var(--display);font-weight:800;font-size:38px;line-height:1
     </div>
     <div id="mpDirectory" class="mpstack" hidden>
       <div class="bar"><h3 id="mpRoomCount">ห้องที่เปิดอยู่</h3><button class="pill" type="button" id="mpRefresh">รีเฟรช</button></div>
+      <label id="mpPokerFilter" hidden><input type="checkbox" id="mpPokerOnly">ดูเฉพาะล็อบบี้โป๊กเกอร์</label>
       <div id="mpFilter" hidden>
         <div class="addrow"><input type="search" id="mpSearch" placeholder="ค้นหาชื่อโฮสต์หรือเลขห้อง" aria-label="ค้นหาชื่อโฮสต์หรือเลขห้อง" autocomplete="off" maxlength="32"></div>
         <label><input type="checkbox" id="mpUnlocked"> เฉพาะห้องไม่ล็อก</label>
@@ -1817,6 +1896,42 @@ h2.title{font-family:var(--display);font-weight:800;font-size:38px;line-height:1
   </section>
 
   <section id="deskRemote" class="screen scroll" aria-label="รีโมตไพ่"><div id="padWrap" class="padWrap"></div></section>
+  <dialog id="pkLobbyDialog" aria-labelledby="pkLobbyTitle">
+    <form id="pkLobbyForm" novalidate>
+      <div class="bar"><h2 id="pkLobbyTitle">สร้างล็อบบี้โป๊กเกอร์</h2><button type="button" class="pill" id="pkLobbyDismiss" aria-label="ปิด">×</button></div>
+      <div class="waitFields">
+        <label>คนจริงรวมโฮสต์<select id="pkPeople"></select></label>
+        <label>เพิ่มบอท<select id="pkRobots"></select></label>
+      </div>
+      <fieldset><legend>เริ่มมือแรกเมื่อไหร่</legend>
+        <div class="waitFields">
+          <label><input name="opening" type="radio" value="host" checked>โฮสต์กดเริ่ม</label>
+          <label><input name="opening" type="radio" value="full">เริ่มเมื่อคนครบ</label>
+        </div>
+        <small id="pkPlanNote" role="status"></small>
+      </fieldset>
+      <div class="waitFields">
+        <label>ชิปเริ่มต้นต่อคน<select id="pkStack"></select></label>
+        <label>บลายด์เริ่มต้น<select id="pkBlinds"></select></label>
+      </div>
+      <details id="pkExtra">
+        <summary>เวลา บอท และเสียงพากย์</summary>
+        <div class="waitFields">
+          <label>ขึ้นบลายด์ทุก<select id="pkInterval"></select></label>
+          <label>เวลาคิดต่อตา<select id="pkTurnTime"></select></label>
+        </div>
+        <label id="pkRobotRow">สไตล์บอท<select id="pkRobotStyle"></select></label>
+        <label class="waitCheck"><input type="checkbox" id="pkMoreHands">แจกมือถัดไปอัตโนมัติหลัง 12 วินาที</label>
+        <label class="waitCheck"><input type="checkbox" id="pkVoiceHost">เปิดเสียงพากย์เฉพาะเครื่องโฮสต์</label>
+      </details>
+      <div id="pkPrivate">
+        <label class="waitCheck"><input type="checkbox" id="pkNeedPin">ล็อกห้องด้วยรหัสผ่าน</label>
+        <input type="password" inputmode="numeric" id="pkPass" autocomplete="new-password" minlength="4" maxlength="8" pattern="[0-9]{4,8}" placeholder="รหัสผ่าน 4–8 หลัก" aria-label="รหัสผ่านล็อบบี้" hidden>
+      </div>
+      <p role="alert" id="pkPlanError" hidden></p>
+      <button class="btn" id="pkCreateLobby">เปิดโต๊ะรอเพื่อน</button>
+    </form>
+  </dialog>
   <dialog id="cupDialog" aria-labelledby="cupTitle">
     <div class="cupTop"><span>♠ &nbsp; เมียวเล่า</span><button type="button" id="cupBack" aria-label="ปิด">×</button></div>
     <h2 id="cupTitle">ศึกแมวชิงแชมป์</h2>
@@ -2073,7 +2188,7 @@ h2.title{font-family:var(--display);font-weight:800;font-size:38px;line-height:1
 </dialog>
 <script defer src="card-scan.js"></script>
 <script src="tabletop.js?v=8d63276b6b74"></script>
-<script src="poker-cup.js?v=4ddc15da7b0e"></script>
+<script src="poker-cup.js?v=be5b8dbf5d20"></script>
 <link rel="stylesheet" href="night.css?v=6c6cc863a6ad">
 <script src="night.js?v=fe6b58a2ea5c"></script>
 <script id="gameData" src="data.js?v=1ab7f50cea81"></script>
@@ -3481,9 +3596,9 @@ h2.title{font-family:var(--display);font-weight:800;font-size:38px;line-height:1
         rmDirectory=info.directory===true;
         rmPhone=info.phone===true&&typeof window.RTCPeerConnection==="function";
         rmCanLan=rmPhone||info.lan===true;rmLanOnly=info.lanOnly===true;rmGoogle=info.google===true;
-        return loadJs("net-ws.js?v=9c53bfbd3214").then(async function(){
+        return loadJs("net-ws.js?v=af42b3d0bf62").then(async function(){
           if(!rmPhone)return;
-          try{await loadJs("net-phone.js?v=f3aff7725d88")}
+          try{await loadJs("net-phone.js?v=035b621b4122")}
           catch{rmPhone=false;rmCanLan=info.lan===true}
         });
       },function(){
@@ -3604,6 +3719,7 @@ h2.title{font-family:var(--display);font-weight:800;font-size:38px;line-height:1
     $("mpOnlineLink").hidden=rmDirectory||rmState==="wait"||location.hostname==="wongluea.rikaworks.com";
     $("mpCreateArea").hidden=$("mpCreate").hidden=!!pc;
     $("mpLockRow").hidden=!rmDirectory; $("mpNewPinRow").hidden=!rmDirectory||!$("mpLock").checked;
+    $("pkOpenLobby").hidden=rmLan||!!pc||!rmDirectory;
     $("onlineDesk").hidden=rmLan||!!pc||!window.MeowTable;
     $("mpDirectory").hidden=!rmDirectory||!!pc;
     $("mpBackMode").textContent=pc?"← กลับหน้าห้อง":"← เปลี่ยนโหมด";
@@ -3611,8 +3727,8 @@ h2.title{font-family:var(--display);font-weight:800;font-size:38px;line-height:1
     $("mpCodeIn").hidden=!!pc;
     $("mpJoinBtn").textContent=pc?"เข้าห้อง "+pc:"เข้าห้อง";
     $("mpJoinBtn").style.flex=pc?"1":"";
-    $("mpJoin").querySelectorAll("button,input").forEach(function(b){ b.disabled=busy; });
-    $("mpCreate").disabled=$("mpJoinBtn").disabled=busy||rmState==="no";
+    $("mpJoin").querySelectorAll("button,input").forEach(function(b){ b.disabled=busy||b.hasAttribute("data-closed"); });
+    $("pkOpenLobby").disabled=$("mpCreate").disabled=$("mpJoinBtn").disabled=busy||rmState==="no";
   }
   function mpInitial(name){ return Array.from(name.replace(/^[เแโใไ](?=[ก-ฮ])/,""))[0]||""; }
   function mpNamed(d){
@@ -3648,9 +3764,18 @@ h2.title{font-family:var(--display);font-weight:800;font-size:38px;line-height:1
     const search=$("mpSearch"),query=search.value.trim().normalize("NFC").toLowerCase();
     const open=$("mpUnlocked").checked;
     $("mpFilter").hidden=mpRooms.length<4&&!search.value&&!open&&document.activeElement!==search;
-    const matches=mpRooms.filter(r=>(!open||!r.locked)&&(!query||r.code.includes(query)||r.host.toLowerCase().includes(query)));
-    $("mpMatch").textContent=open||query?"พบ "+matches.length+" ห้อง":"";
+    const only=$("mpPokerOnly").checked;
+    $("mpPokerFilter").hidden=rmLan||(!only&&!mpRooms.some(r=>r.pokerLobby));
+    const matches=mpRooms.filter(r=>(!only||r.pokerLobby)&&(!open||!r.locked)&&(!query||r.code.includes(query)||r.host.toLowerCase().includes(query)||r.pokerLobby&&"โป๊กเกอร์ poker".includes(query)));
+    $("mpMatch").textContent=open||query||only?"พบ "+matches.length+" ห้อง":"";
     $("mpRooms").innerHTML=matches.map(function(r){
+      if(r.pokerLobby){
+        const l=r.pokerLobby,closed=r.playing?"กำลังเล่น":l.full?"เต็มแล้ว":"";
+        return '<button type="button" class="roompick pokerPick" data-room="'+esc(r.code)+'"'+(closed?' disabled data-closed':'')+'>'+
+          '<span class="mpAvatar" aria-hidden="true">'+(validCat(r.avatar)?catIcon(r.avatar):"♠")+'</span>'+
+          '<span class="roominfo"><b>โป๊กเกอร์ · '+esc(r.host)+'</b><small>'+esc(r.code)+' · '+esc(r.count)+'/'+l.seats+' คน'+(l.bots?' + '+l.bots+' บอท':'')+'</small>'+
+          '<small>'+(l.onFull?'เริ่มเมื่อครบ':'โฮสต์กดเริ่ม')+' · '+l.sb+'/'+(2*l.sb)+'</small></span><span class="enter'+(r.locked?' locked':'')+'">'+(closed||(r.locked?'🔒 ใส่รหัส':'ร่วมโต๊ะ →'))+'</span></button>';
+      }
       return '<button type="button" class="roompick'+(r.locked?' pin':'')+'" data-room="'+esc(r.code)+'">'+
         '<span class="mpAvatar" aria-hidden="true">'+(validCat(r.avatar)?catIcon(r.avatar):esc(mpInitial(r.host)))+'</span><span class="roominfo"><b>'+esc(r.host)+'</b>'+
         '<small><span class="mpcode">'+esc(r.code)+'</span> · '+esc(r.count)+(r.monitor?' เครื่อง · จอไพ่จริง':' คน · '+(r.playing?'กำลังเล่น':'รอเพื่อน'))+'</small></span>'+
@@ -3659,7 +3784,7 @@ h2.title{font-family:var(--display);font-weight:800;font-size:38px;line-height:1
       (rmLan?(rmPhone?"ยังไม่พบห้องใน Wi-Fi นี้":"ยังไม่มีห้อง LAN บนเครื่องกลางนี้"):"ยังไม่มีห้องออนไลน์")+"<br>กดสร้างห้องใหม่แล้วส่งลิงก์ให้เพื่อน")+'</p>';
   }
   $("mpSearch").oninput=mpRenderList;
-  $("mpUnlocked").onchange=mpRenderList;
+  $("mpUnlocked").onchange=$("mpPokerOnly").onchange=mpRenderList;
   function mpStopWatch(){
     clearTimeout(mpRetry);
     if(mpWatch) mpWatch.close();
@@ -3684,7 +3809,7 @@ h2.title{font-family:var(--display);font-weight:800;font-size:38px;line-height:1
     mpNick=""; mpEditing=false;
     mp.err=""; mp.busy=false; mpClearPins();
     $("mpCodeIn").value=mp.pending||""; $("mpJoin").scrollTop=0;
-    $("mpFilter").hidden=true;$("mpSearch").value="";$("mpUnlocked").checked=false;
+    $("mpFilter").hidden=true;$("mpSearch").value="";$("mpUnlocked").checked=false;$("mpPokerOnly").checked=false;$("mpPokerFilter").hidden=true;
     mpRooms=[]; mpListKey=""; $("mpRoomCount").textContent="ห้องที่เปิดอยู่"; $("mpRooms").innerHTML='<p class="hint">กำลังค้นหาห้อง…</p>';
     mpStatus(); mpRefresh();
   };
@@ -3722,7 +3847,7 @@ h2.title{font-family:var(--display);font-weight:800;font-size:38px;line-height:1
     mp.err=""; mpStatus(); $("mpJoin").scrollTop=0;
   }
   $("mpRooms").onclick=function(e){
-    var b=e.target.closest("[data-room]"); if(!b||mp.busy) return;
+    var b=e.target.closest("[data-room]"); if(!b||b.disabled||mp.busy) return;
     var room=mpRooms.find(function(r){return r.code===b.dataset.room}); if(!room) return;
     mpSelectRoom(room.code,room.locked);
     if(!$("mpName").value.trim()) return $("mpName").focus();
@@ -3755,9 +3880,9 @@ h2.title{font-family:var(--display);font-weight:800;font-size:38px;line-height:1
     mp.spyRound=mp.whoR=mp.fastR=mp.voteR=null;
     mp.votes={};mp.answers={};mp.taps={};mp.turnSeen="";mp.lifeAnswers=null;
   }
-  function mpEnter(code,host,name,pin,tries,resume){
+  function mpEnter(code,host,name,pin,tries,resume,pokerLobby){
     if(mp.busy||mp.room) return;
-    if(!RM){ if(rmState==="wait"&&rmP){ mp.busy=true; mpStatus(); rmP.then(function(r){ mp.busy=false; mpStatus(); if(r) mpEnter(code,host,name,pin,tries); }); } return; }
+    if(!RM){ if(rmState==="wait"&&rmP){ mp.busy=true; mpStatus(); rmP.then(function(r){ mp.busy=false; mpStatus(); if(r) mpEnter(code,host,name,pin,tries,resume,pokerLobby); }); } return; }
     mpResetClassic();mp.lastH=""; mp.shelf="all"; mp.playerNames={};
     mp.quiet=false;mp.speakerHost=null;mp.cueMemory=null;mp.aside=null;
     mp.wasTable=false;mp.pkPanel="";mp.pkWarn="";mp.nextReact=0;
@@ -3768,10 +3893,11 @@ h2.title{font-family:var(--display);font-weight:800;font-size:38px;line-height:1
     mp.joinErr=""; mp.t0=Date.now();
     var opts={host:host,name:name,avatar:currentCat(),lan:rmLan&&rmPhone?"phone":rmLan};
     if(rmDirectory){
+      opts.pokerLobby=pokerLobby;
       opts.night=!!festival;opts.alibi=!!festival?.alibi;opts.pin=pin; opts.listed=true; opts.watch=mpWatch; mpWatch=null; clearTimeout(mpRetry);
       opts.onProfile=mpProfileInfo;opts.onName=mpRoomNamed;opts.resume=resume;opts.onReaction=pkReaction;opts.onSound=pkFxPlay;
       opts.onTableError=function(code){
-        mp.err={nightVersion:"มีเครื่องที่เปิดเว็บรุ่นเก่า ให้เครื่องนั้นรีเฟรชก่อนเล่นเกมปาร์ตี้",nightPlayers:"จำนวนคนเล่นเปลี่ยนไป เลือกผู้เล่นแล้วลองใหม่",nightMove:"คำตอบซ้ำหรือใช้ไม่ได้ ลองใหม่อีกครั้ง",setup:"ตรวจชื่อผู้เล่นและบลายด์ แล้วลองใหม่อีกครั้ง",version:"ให้ทุกคนโหลดหน้าเว็บใหม่ก่อนเริ่มโป๊กเกอร์",full:"โต๊ะนี้นั่งได้สูงสุด 8 คน",players:"ต้องมีอย่างน้อย 2 ที่นั่งที่มีชิป เพิ่มบอท เติมชิป หรือเริ่มวงใหม่"}[code]||"สถานะโต๊ะเปลี่ยนแล้ว ลองใหม่อีกครั้ง";
+        mp.err={lobbyVersion:"ให้เพื่อนทุกคนรีเฟรชเว็บก่อนเปิดล็อบบี้โป๊กเกอร์",lobbySeats:"ที่นั่งไม่พอสำหรับคนในห้อง ลองเพิ่มที่นั่งหรือลดบอท",lobbyChanged:"จำนวนคนหรือการตั้งค่าเปลี่ยนแล้ว ลองอีกครั้ง",nightVersion:"มีเครื่องที่เปิดเว็บรุ่นเก่า ให้เครื่องนั้นรีเฟรชก่อนเล่นเกมปาร์ตี้",nightPlayers:"จำนวนคนเล่นเปลี่ยนไป เลือกผู้เล่นแล้วลองใหม่",nightMove:"คำตอบซ้ำหรือใช้ไม่ได้ ลองใหม่อีกครั้ง",setup:"ตรวจชื่อผู้เล่นและบลายด์ แล้วลองใหม่อีกครั้ง",version:"ให้ทุกคนโหลดหน้าเว็บใหม่ก่อนเริ่มโป๊กเกอร์",full:"โต๊ะนี้นั่งได้สูงสุด 8 คน",players:"ต้องมีอย่างน้อย 2 ที่นั่งที่มีชิป เพิ่มบอท เติมชิป หรือเริ่มวงใหม่"}[code]||"สถานะโต๊ะเปลี่ยนแล้ว ลองใหม่อีกครั้ง";
         if(mp.room){mpRender(mpPeers());$("mpBody").scrollTop=0;}
       };
     }
@@ -3779,12 +3905,12 @@ h2.title{font-family:var(--display);font-weight:800;font-size:38px;line-height:1
       mp.busy=false;
       var c=(e&&e.code)||"error";
       if(!RM.isPeer){ mp.lobby=true; mp.joinErr=c; return RM; }
-      if(c==="room_taken"&&host&&(tries||0)<5){mpEnter(mpNewCode(),true,name,pin,(tries||0)+1);return null;}
+      if(c==="room_taken"&&host&&(tries||0)<5){mpEnter(mpNewCode(),true,name,pin,(tries||0)+1,null,pokerLobby);return null;}
       if(c==="name_taken"){mpNick=""; mpEditing=true;}
       mpRefresh();
       if(c==="pin_required"||c==="wrong_pin"||c==="pin_wait") mpSelectRoom(code,true);
       if(c==="pin_required"){ $("mpPin").focus(); return null; }
-      var message={wifi:"ต่อมือถือโฮสต์ไม่ได้ เช็กว่าอยู่ Wi-Fi เดียวกันและอนุญาตเครือข่ายในเครื่อง หรือลองโหมดออนไลน์",host_load:"โหลดเกมสำหรับโฮสต์ไม่ได้ ลองรีเฟรชแล้วสร้างห้องอีกครั้ง",busy:"มีหลายคนกำลังเข้าห้อง ลองอีกครั้งในอีกสักครู่",room_closed:"โฮสต์ปิดห้องแล้ว เลือกห้องอื่นได้เลย",name_taken:rmDirectory?mpTaken:"มีคนใช้ชื่อนี้ในห้องแล้ว ลองเปลี่ยนชื่อเล่น",no_room:"ไม่พบห้องนี้ อาจปิดไปแล้ว ลองเลือกห้องอื่น",timeout:"เชื่อมต่อไม่ทัน ลองใหม่อีกครั้ง",wrong_pin:"รหัสผ่านไม่ถูกต้อง ลองอีกครั้ง",pin_wait:"ใส่รหัสผิดหลายครั้ง รอ 30 วินาทีแล้วลองใหม่",invalid_pin:"รหัสผ่านต้องเป็นตัวเลข 4–8 หลัก",version:"ระบบห้องเพิ่งอัปเดต กรุณาโหลดหน้าใหม่"}[c];
+      var message={lobby_seats:"เลือกจำนวนคนกับบอทรวมกันไม่เกิน 8 ที่",lobby_full:"โต๊ะเต็มแล้ว ลองเลือกโต๊ะอื่น",lobby_playing:"โต๊ะนี้เริ่มเล่นแล้ว ลองเลือกโต๊ะอื่น",wifi:"ต่อมือถือโฮสต์ไม่ได้ เช็กว่าอยู่ Wi-Fi เดียวกันและอนุญาตเครือข่ายในเครื่อง หรือลองโหมดออนไลน์",host_load:"โหลดเกมสำหรับโฮสต์ไม่ได้ ลองรีเฟรชแล้วสร้างห้องอีกครั้ง",busy:"มีหลายคนกำลังเข้าห้อง ลองอีกครั้งในอีกสักครู่",room_closed:"โฮสต์ปิดห้องแล้ว เลือกห้องอื่นได้เลย",name_taken:rmDirectory?mpTaken:"มีคนใช้ชื่อนี้ในห้องแล้ว ลองเปลี่ยนชื่อเล่น",no_room:"ไม่พบห้องนี้ อาจปิดไปแล้ว ลองเลือกห้องอื่น",timeout:"เชื่อมต่อไม่ทัน ลองใหม่อีกครั้ง",wrong_pin:"รหัสผ่านไม่ถูกต้อง ลองอีกครั้ง",pin_wait:"ใส่รหัสผิดหลายครั้ง รอ 30 วินาทีแล้วลองใหม่",invalid_pin:"รหัสผ่านต้องเป็นตัวเลข 4–8 หลัก",version:"ระบบห้องเพิ่งอัปเดต กรุณาโหลดหน้าใหม่"}[c];
       mpInvalid(message||"เชื่อมต่อไม่ได้ ลองใหม่อีกครั้ง",c==="name_taken"?"mpName":c==="wrong_pin"?"mpPin":null);
       return null;
     }).then(function(r){
@@ -3801,7 +3927,7 @@ h2.title{font-family:var(--display);font-weight:800;font-size:38px;line-height:1
   }
   setInterval(function(){ if(mp.room&&$("mpRoom").classList.contains("on")&&!mp.st) mpRender(mpPeers()); },2000);
   function mpPub(){
-    if(!mp.room||mp.room.table) return;
+    if(!mp.room||mp.room.table||mp.room.pokerLobby) return;
     if(mp.host&&mp.st&&mp.st.g==="poker"&&mp.st.poker.clock){
       var c=mp.st.poker.clock;
       c.left=pkClockLeft(c,Date.now());
@@ -3818,7 +3944,16 @@ h2.title{font-family:var(--display);font-weight:800;font-size:38px;line-height:1
     if(!partyReady)MPG=mpClassics;
     else if(MPG===mpClassics)MPG=mpClassics.concat(WL_NIGHT);
     var ps=mpPeers(), me=mp.room.peers().filter(function(p){return p.sameTab})[0]; if(me) mp.me=me.peer;
+    if(mp.room.pokerLobby){
+      const lobby=mp.room.pokerLobby;
+      mp.host=me?.presence.r==="host";
+      mp.wasTable=true;mp.err="";mp.lastA="";
+      mp.st={g:"lobby",v:lobby.rev,order:ps.map(p=>p.peer)};
+      mpRender(ps);return;
+    }
+    if(pkDialog.open&&(mp.room.table||mp.wasTable))pkDialog.close();
     if(mp.room.table){
+      if(mp.wasTable&&mp.st?.g==="lobby")$("mpRename").hidden=true;
       mp.wasTable=true;mp.host=!!me&&me.presence.r==="host";mp.err="";
       var owner=ps.find(function(peer){return peer.presence.r==="host"});
       mp.hostPeer=owner&&owner.peer;
@@ -4220,6 +4355,7 @@ h2.title{font-family:var(--display);font-weight:800;font-size:38px;line-height:1
     st.g="lobby"; st.card=null;
   }); }
   function mpExitRoom(){
+    if(pkDialog.open)pkDialog.close();
     if(cupActive())return cupLeave();
     if(tablet)return leaveDesk();
     if(festival)festival.reset();
@@ -4234,11 +4370,12 @@ h2.title{font-family:var(--display);font-weight:800;font-size:38px;line-height:1
     mp.pkPlan="";mp.room=null; mp.st=null; mp.pending=""; mp.lifeAnswers=null;mp.lastA=""; show("mpJoin");
   }
   $("mpLeave").onclick=mpExitRoom;
-  $("mpPlayers").onclick=function(e){
-    if(!e.target.closest("button.me")||!mp.room) return;
+  $("mpPlayers").onclick=function(e){if(e.target.closest("button.me"))mpEditName()};
+  function mpEditName(){
+    if(!mp.room)return;
     $("mpRename").hidden=false; $("mpRenameError").textContent="";
     $("mpRenameInput").value=mp.name; $("mpRenameInput").focus(); $("mpRenameInput").select();
-  };
+  }
   $("mpRenameCancel").onclick=function(){ $("mpRename").hidden=true; };
   $("mpRenameSave").onclick=function(){
     var n=$("mpRenameInput").value.trim();
@@ -5637,10 +5774,117 @@ h2.title{font-family:var(--display);font-weight:800;font-size:38px;line-height:1
       liveSend(op);
     }});
   }
+  // Poker lobbies count people separately, so adding a bot never starts a game early.
+  var pkDialog=$("pkLobbyDialog"),pkForm=$("pkLobbyForm");
+  function pkOptions(id,values,current,label){
+    const select=$(id);
+    select.replaceChildren(...values.map(v=>new Option(label(v),v,false,v===current)));
+  }
+  function pkPlanUpdate(){
+    const people=+$("pkPeople").value,start=+$("pkStack").value;
+    const botMax=Math.min(5,8-people);
+    pkOptions("pkRobots",Array.from({length:botMax+1},(_,i)=>i),Math.min(botMax,+$("pkRobots").value),n=>n?n+" ตัว":"ไม่เพิ่ม");
+    $("pkRobotRow").hidden=!+$("pkRobots").value;
+    const blinds=[...new Set([1,2,5,10,20,25,50,100,250,500,+$("pkBlinds").value])].filter(v=>v>0&&v*20<=start).sort((a,b)=>a-b);
+    const sb=+$("pkBlinds").value;
+    pkOptions("pkBlinds",blinds,blinds.includes(sb)?sb:5,v=>v+" / "+(v*2));
+    const full=pkForm.elements.opening.value==="full";
+    $("pkPlanNote").textContent=full?"แจกไพ่ทันทีเมื่อคนจริงครบ "+people+" คน":"โฮสต์เริ่มได้ตั้งแต่ 2 คน รับได้ "+people+" คน";
+    const locked=!mp.room&&$("pkNeedPin").checked;
+    $("pkPass").hidden=$("pkPass").disabled=!locked;
+    $("pkPass").required=locked;
+    $("pkPlanError").hidden=true;
+  }
+  function pkOpenPlan(){
+    if(mp.busy||rmLan||(!mp.room&&!mpName()))return;
+    const lobby=mp.room?.pokerLobby,c=lobby?.config||pkCfg;
+    const count=mp.room?mpPeers().length:1;
+    if(count>8)return;
+    $("pkLobbyTitle").textContent=lobby?"ตั้งค่าโต๊ะโป๊กเกอร์":"สร้างล็อบบี้โป๊กเกอร์";
+    $("pkCreateLobby").textContent=lobby?"บันทึกการตั้งค่า":"เปิดโต๊ะรอเพื่อน";
+    $("pkPrivate").hidden=!!mp.room;
+    $("pkNeedPin").checked=!mp.room&&$("mpLock").checked;
+    $("pkPass").value=$("pkNeedPin").checked?$("mpNewPin").value:"";
+    pkForm.elements.opening.value=lobby?.onFull?"full":"host";
+    const bots=mp.room?c.bots:0;
+    pkOptions("pkPeople",[2,3,4,5,6,7,8].filter(n=>n>=count),lobby?.seats||Math.max(count,Math.min(4,8-bots)),n=>n+" คน");
+    pkOptions("pkRobots",[bots],bots,String);
+    pkOptions("pkStack",[500,1000,2000,5000,10000],c.start,n=>n.toLocaleString());
+    pkOptions("pkBlinds",[c.sb],c.sb,String);
+    pkOptions("pkInterval",[...new Set([0,5,10,15,20,c.minutes])].sort((a,b)=>a-b),c.minutes,n=>n?n+" นาที":"คงที่");
+    pkOptions("pkTurnTime",[0,15,30,60],c.seconds,n=>n?n+" วินาที":"ไม่จำกัด");
+    pkOptions("pkRobotStyle",["mixed","tight","bold","bluff"],c.style,s=>({mixed:"คละกัน",tight:"รัดกุม",bold:"บุกหนัก",bluff:"ชอบบลัฟ"})[s]);
+    $("pkMoreHands").checked=!!c.auto;
+    $("pkVoiceHost").checked=lobby?c.around:pkAroundPref();
+    $("pkExtra").open=false;
+    pkPlanUpdate();
+    pkDialog.showModal();pkDialog.scrollTop=0;
+  }
+  $("pkOpenLobby").onclick=pkOpenPlan;
+  $("pkLobbyDismiss").onclick=()=>pkDialog.close();
+  pkDialog.onclose=()=>{$("pkPass").value=""};
+  pkForm.onchange=function(e){
+    if(e.target===$("pkPass"))return;
+    pkPlanUpdate();
+    if(e.target===$("pkNeedPin")&&e.target.checked)$("pkPass").focus();
+  };
+  pkForm.onsubmit=function(e){
+    e.preventDefault();
+    const lobby=mp.room?.pokerLobby;
+    const plan={seats:+$("pkPeople").value,bots:+$("pkRobots").value,onFull:pkForm.elements.opening.value==="full",
+      start:+$("pkStack").value,sb:+$("pkBlinds").value,minutes:+$("pkInterval").value,seconds:+$("pkTurnTime").value,
+      auto:$("pkMoreHands").checked,style:$("pkRobotStyle").value,around:$("pkVoiceHost").checked,sober,
+      denoms:lobby?.config.denoms||pkCfg.denoms};
+    const pin=$("pkNeedPin").checked?$("pkPass").value:"";
+    if(!mp.room&&$("pkNeedPin").checked&&!/^\d{4,8}$/.test(pin)){
+      $("pkPlanError").textContent="ตั้งรหัสผ่านเป็นตัวเลข 4–8 หลัก";
+      $("pkPlanError").hidden=false;$("pkPass").focus();return;
+    }
+    if(mp.room&&(!mp.room.connected()||mpPeers().length>plan.seats)){
+      $("pkPlanError").textContent=mp.room.connected()?"มีเพื่อนเข้ามาเพิ่ม ปรับจำนวนคนให้พอก่อนครับ":"กำลังเชื่อมต่อใหม่ รอสักครู่";
+      $("pkPlanError").hidden=false;return;
+    }
+    pkDialog.close();
+    if(mp.room)mp.room.play("lobbySetup",{plan});
+    else mpEnter(mpNewCode(),true,mpName(),pin,0,null,plan);
+  };
+  function pkWaitingRoom(lobby,peers){
+    const c=lobby.config,online=peers.length-lobby.offline.length;
+    const count=lobby.seats+c.bots,missing=lobby.seats-online;
+    const ready=online>=2&&!lobby.offline.length&&mp.room.connected();
+    const status=lobby.offline.length?"รอเพื่อนเชื่อมต่อใหม่ · เก็บที่นั่งไว้ 15 วินาที":
+      lobby.onFull?"รออีก "+missing+" คน แล้วเริ่มอัตโนมัติ":
+      online<2?"รอเพื่อนอีก 1 คน โฮสต์จึงจะเริ่มได้":!mp.host?"รอโฮสต์กดเริ่มเกม":missing?"เริ่มได้เลย หรือรอเพื่อนเพิ่ม":"คนครบแล้ว กดเริ่มเกมได้เลย";
+    const seats=Array.from({length:lobby.seats},(_,i)=>{
+      const p=peers[i];
+      if(!p)return null;
+      const a=p.presence;
+      return {name:a.nm,me:p.peer===mp.me,host:a.r==="host",avatar:validCat(a.avatar)?catIcon(a.avatar):esc(mpInitial(a.nm)),offline:lobby.offline.includes(p.peer)};
+    }).concat(lobby.botNames.map(name=>({name,bot:true,avatar:"🤖"})));
+    const mine=seats.findIndex(s=>s?.me);
+    if(mine>0)seats.push(...seats.splice(0,mine));
+    const spots=seats.map((s,i)=>{
+      const pos="pkspot s"+pkPortraitSeats[count][i]+" w"+pkWideSeats[count][i];
+      if(!s)return '<span class="'+pos+' free">ที่ว่าง</span>';
+      const role=s.offline?"หลุด":s.host?"โฮสต์":s.bot?"บอท":s.me?"คุณ":"พร้อม";
+      return (s.me?'<button type="button" data-pkrename aria-label="เปลี่ยนชื่อเล่น"':'<span')+' class="'+pos+(s.me?' me':'')+(s.offline?' offline':'')+'" style="--hue:172">'+
+        '<span class="pkavatar">'+s.avatar+'</span><span class="pklabel"><b>'+esc(s.name)+'</b><em>'+role+'</em></span>'+(s.me?'</button>':'</span>');
+    }).join("");
+    return '<section class="pkWaiting"><h2>ล็อบบี้โป๊กเกอร์</h2><p>คนละ '+c.start.toLocaleString()+' ชิป · <span style="white-space:nowrap">บลายด์ '+c.sb+' / '+(2*c.sb)+'</span>'+
+      (c.minutes?' · ขึ้นทุก '+c.minutes+' นาที':' คงที่')+'<br>'+(c.seconds?'คิดตาละ '+c.seconds+' วินาที':'ไม่จำกัดเวลาคิด')+(c.bots?' · เพิ่มบอท '+c.bots+' ตัว':' · คนล้วน')+'</p>'+
+      '<div class="pkfelt seats'+count+'"><div class="pkwMiddle"><span class="cupLogo" aria-hidden="true"><i>♥</i><i>♠</i></span><b>'+online+' / '+lobby.seats+'</b>คนจริง</div>'+spots+'</div>'+
+      '<p class="pkwStatus" role="status">'+esc(status)+'</p>'+
+      (mp.room.locked?'<p>ห้องล็อกอยู่ บอกรหัสผ่านแยกจากลิงก์</p>':'')+
+      '<div class="pkwActions">'+(mp.host&&!lobby.onFull?'<button class="btn" type="button" data-pklobbystart'+(ready?'':' disabled')+'>เริ่มเกม · แจกไพ่</button>':'')+
+      '<button class="pill" type="button" data-mpshare>'+shelfIcon("share")+'ชวนเพื่อน</button><button class="pill" type="button" data-mpcopy>'+shelfIcon("link")+'คัดลอกลิงก์</button>'+
+      (mp.host?'<button class="pill" type="button" data-pkedit>ตั้งค่าโต๊ะ</button><button type="button" class="pill" data-pkcancelwait>กลับไปเลือกเกม</button>':'')+
+      '</div></section>';
+  }
   function mpPkLobbyHtml(st,order){
     if(!mpPokerReady()) return mpDataNotice("โหลดข้อมูลโป๊กเกอร์ไม่ครบ เลือกเกมอื่นได้เลย");
     var c=pkCfg, cont=mp.room.saved||st.poker&&st.poker.stacks, h='<div class="pkcfg"><b>โป๊กเกอร์ Texas Hold\'em</b>';
     var solo=order.length<2&&!mp.room.party;
+    const canWait=!rmLan&&mp.room.lobbies&&order.length<=8;
     if(cont&&!mp.newTable){
       h+='<p class="hint">มียอดชิปจากตาก่อนอยู่ เล่นต่อได้ หรือเริ่มวงใหม่เพื่อรีเซ็ตชิปทุกคน</p><div class="row2"><button class="btn" style="background:var(--never)" type="button" data-pkstart="1"'+(solo?' disabled':'')+'>เล่นต่อ</button><button class="btn ghost" type="button" data-pkreset="1"'+(solo?' disabled':'')+'>เริ่มวงใหม่</button></div></div>';
       return h;
@@ -5674,6 +5918,7 @@ h2.title{font-family:var(--display);font-weight:800;font-size:38px;line-height:1
     }
     var short=order.length<2&&(!mp.room.party||!c.bots);
     h+='<label class="pkjoke"><input type="checkbox" style="width:auto" id="pkAround" '+(pkAroundPref()?'checked':'')+'> เสียงรอบโต๊ะ · พากย์ที่เครื่องโฮสต์</label><small>เครื่องเพื่อนเตือนและสั่นเฉพาะตอนถึงตา เปลี่ยนได้ที่ปุ่มเสียง</small>';
+    if(canWait)h+='<button type="button" class="btn" data-pkwait>เปิดล็อบบี้รอเพื่อน</button>';
     h+='<button class="btn" style="background:var(--never)" type="button" data-pkstart="1"'+(short||!sbs.length?' disabled':'')+'>เริ่มโป๊กเกอร์'+(short?(mp.room.party?' · ชวนเพื่อนหรือเพิ่มบอท':' (ต้องมี 2 คนขึ้นไป)'):'')+'</button></div>';
     return h;
   }
@@ -6557,7 +6802,7 @@ h2.title{font-family:var(--display);font-weight:800;font-size:38px;line-height:1
     }
     if(st&&st.g!=="lobby"&&(mp.shelf==="story"||mp.shelf==="poker"))mp.shelf="all";
     syncTableSpeaker(st);
-    const ruleId=st?.g==="night"?mp.room.table.game:st?.g;
+    const ruleId=mp.room?.pokerLobby?"poker":st?.g==="night"?mp.room.table.game:st?.g;
     $("mpGuide").hidden=!ruleId||ruleId==="lobby"||ruleId==="night"||!!mp.room?.table?.night;
     $("mpGuide").dataset.guide=ruleId||"";
     $("mpCards").hidden=!cardGames.includes(ruleId);
@@ -6583,6 +6828,8 @@ h2.title{font-family:var(--display);font-weight:800;font-size:38px;line-height:1
       h+='<div class="passcard"><small>ห้อง '+esc(mp.code.toUpperCase())+'</small><strong style="font-size:30px">รอเจ้าของห้อง…</strong><p>'+((Date.now()-(mp.t0||0))>8000?'ยังไม่เจอเจ้าของห้อง เช็กว่า 1) รหัสตรงกับบนจอเจ้าของห้อง 2) มือถือเจ้าของห้องยังเปิดหน้านี้ค้างไว้ 3) ทั้งสองเครื่องเปิดเว็บเวอร์ชันล่าสุด (รีเฟรชหน้า)':'กำลังหาเจ้าของห้อง')+'</p></div>';
     } else if(typeof LEVELNAME==="undefined"||typeof wlS!=="function"||(st.g==="poker"&&!mpPokerReady())){
       h+=mpDataNotice("ข้อมูลเกมไม่ครบ ลองโหลดอีกครั้งโดยไม่ต้องออกจากห้อง");
+    } else if(mp.room.pokerLobby){
+      h+=pkWaitingRoom(mp.room.pokerLobby,ps);
     } else if(st.g==="lobby"){
       if(mp.room.resting)h+='<button class="pill" data-pkreturn>กำลังพักโป๊กเกอร์ · กลับมาร่วมโต๊ะเดิม</button>';
       h+=mpCatalogue(st,order,nm);
@@ -6682,6 +6929,10 @@ h2.title{font-family:var(--display);font-weight:800;font-size:38px;line-height:1
     body.innerHTML=h;
     if(st&&st.g==="lobby"){
       mpShelf(body,mp.shelf||"all");
+      body.querySelectorAll("[data-pkwait],[data-pkedit]").forEach(b=>b.onclick=pkOpenPlan);
+      body.querySelector("[data-pklobbystart]")?.addEventListener("click",()=>mp.room.play("lobbyDeal"));
+      body.querySelector("[data-pkcancelwait]")?.addEventListener("click",()=>{mp.shelf="all";mp.room.play("lobbyCancel")});
+      body.querySelector("[data-pkrename]")?.addEventListener("click",mpEditName);
       body.querySelectorAll("[data-shelf]").forEach(function(b){b.onclick=function(){
         mpShelf(body,b.dataset.shelf);
         body.scrollTop=0;

@@ -104,7 +104,11 @@ function roomService(){
       let d;try{d=JSON.parse(raw)}catch{return}
       service.receive(ws,d);
     });
-    ws.on("close",code=>service.leave(ws,!service.rooms.get(ws.room)?.table?.active&&(code===1000||code===1001)));
+    ws.on("close",code=>{
+      const room=service.rooms.get(ws.room);
+      // Reloads also send 1000/1001. Poker seats are released immediately by the explicit leave message.
+      service.leave(ws,!room?.table?.active&&!room?.pokerLobby&&(code===1000||code===1001));
+    });
   });
   return {wss,...service};
 }

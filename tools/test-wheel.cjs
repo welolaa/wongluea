@@ -680,6 +680,9 @@ async function run() {
   assert.equal(host.find('[data-setup="story"]').hidden,false);
   host.click('.shelfTabs [data-shelf="poker"]');
   assert.equal(host.find('[data-setup="poker"]').hidden,false);
+  // PeerJS has no public directory or server-side lobby.
+  assert.ok(host.find("#pkOpenLobby").hidden&&guest.find("#pkOpenLobby").hidden);
+  assert.equal(host.find("[data-pkwait]"),null);
   host.click('.shelfTabs [data-shelf="all"]');
   assert.equal(host.find(".coverGrid").hidden,false);
   assert.equal(covers(host).length,8);

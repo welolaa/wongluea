@@ -46,7 +46,7 @@
     var code = String(roomName).replace(/^wl-/, ""), isHost = !!opts.host, myName = String(opts.name || "");
     var pin = opts.pin || "", resume = opts.resume || null, listed = opts.listed === true;
     var lan=opts.lan, lobby = opts.watch, onName = opts.onName, onSound=opts.onSound, onReaction=opts.onReaction, onTableError=opts.onTableError;
-    var avatar=opts.avatar;
+    var avatar=opts.avatar, pokerLobby=opts.pokerLobby;
     var night=opts.night?1:0, alibi=opts.alibi?1:0, onProfile=opts.onProfile;
     opts = null;
     var me = null, ws = null, pres = {}, mine = { nm: myName, c: code, avatar:avatar }, handlers = [], errHandlers = [];
@@ -67,10 +67,10 @@
 
     var api = {
       name: roomName, isPeer: true, locked: false,
-      party:false, saved:false, table:null,
+      party:false, saved:false, table:null, pokerLobby:null,
       play:function(cmd,args){
         if(!isConnected||ws.readyState!==1)return;
-        send(Object.assign({},args,{t:"table",cmd:cmd,rev:api.table&&api.table.rev}));
+        send(Object.assign({},args,{t:"table",cmd:cmd,rev:api.table?.rev??api.pokerLobby?.rev??0}));
       },
       sound:function(index){if(api.table&&isConnected)send({t:"sound",index:index});},
       react:function(index,target){if(api.table&&isConnected)send({t:"reaction",index:index,target:target});},
@@ -87,7 +87,7 @@
         return function(){ handlers = handlers.filter(function(x){ return x !== h; }); errHandlers = errHandlers.filter(function(x){return x !== onErr;}); };
       },
       presence: function(patch){
-        if(api.table)return Promise.resolve();
+        if(api.table||api.pokerLobby)return Promise.resolve();
         for (var k in patch){ if (patch[k] === null) delete mine[k]; else mine[k] = clone({ v: patch[k] }).v; }
         if (me){ pres[me] = clone(mine); changed(); }
         if (isConnected) send({ t: "pres", p: mine });
@@ -106,7 +106,7 @@
         lobby = null;
         ws.onopen = function(){
           if (closed) return ws.close();
-          send({ t:"join", code:code, name:myName, avatar:avatar, host:isHost, pin:pin, listed:listed, reconnect:true, party:1, night:night, alibi:alibi, resume:resume });
+          send({ t:"join", code:code, name:myName, avatar:avatar, host:isHost, pin:pin, listed:listed, reconnect:true, party:1, night:night, alibi:alibi, resume:resume, lobbies:1, pokerLobby:resume?undefined:pokerLobby });
           pin = "";
         };
         ws.onmessage = function(ev){
@@ -119,6 +119,9 @@
               mine.nm = myName = d.name;
               if (!first && onName) onName(d);
             }
+            api.lobbies=d.lobbies===1;
+            if(pokerLobby&&!api.lobbies){api.leave();done(false,{code:"version"});return}
+            pokerLobby=null;
             api.party=!!d.party;
             if(api.party){isHost=!!d.host;mine.r=isHost?"host":"p";}
             me = d.id; resume = d.resume; api.locked = !!d.locked; isConnected = true; first = false;
@@ -132,16 +135,17 @@
           else if(d.t==="sound"){if(onSound)onSound(d);}
           else if(d.t==="reaction"){if(onReaction)onReaction(d);}
           else if (d.t === "all" && d.pres){
-            var was=api.table;
+            var was=api.table||api.pokerLobby;
+            api.pokerLobby=d.pokerLobby||null;
             pres=d.pres;api.nightScores=d.nightScores||[];api.table=d.table||null;api.saved=!!d.saved;api.deskSaved=!!d.deskSaved;
             api.resting=!!(d.away&&d.away.includes(me));
-            if((was||api.table)&&pres[me]){
+            if((was||api.table||api.pokerLobby)&&pres[me]){
               mine=clone(pres[me]);isHost=mine.r==="host";
             }else if(me){
               if(pres[me]?.avatar)mine.avatar=pres[me].avatar;
               pres[me]=clone(mine);
             }
-            if(api.table){
+            if(api.table||api.pokerLobby){
               api.sync=Date.now();
               remember(lan==="phone"&&isHost?null:{lan:lan,code:code,name:myName,host:isHost,resume:resume});
             }

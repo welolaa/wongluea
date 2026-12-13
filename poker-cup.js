@@ -244,7 +244,7 @@
   else {
     api.prepare=async function(){
       if(api.Cup)return;
-      if(!root.WLPhone?.randomInt)await import("./net-phone.js?v=f3aff7725d88");
+      if(!root.WLPhone?.randomInt)await import("./net-phone.js?v=035b621b4122");
       const base=location.hostname.endsWith(".github.io")?"./server/":"./phone-engine/";
       if(!root.WLPhone.Table)await import(base+"poker.js?v=ac9e83e825a9");
       api.Cup=tournament(root.WLPhone.Table);
