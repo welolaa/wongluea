@@ -243,16 +243,6 @@ h2.title{font-family:var(--display);font-weight:800;font-size:38px;line-height:1
       <div class="entryFace" data-loading>
         <h2 id="welcomeTitle" tabindex="-1">เข้าเล่นเกม</h2>
         <p id="inviteNote" hidden></p>
-        <div class="deskHome">
-          <button type="button" class="deskBegin" data-desk-start>
-            <img src="covers/poker.webp" alt="" width="88" height="73">
-            <span><b>จอกลางโป๊กเกอร์</b><small>ไพ่จริง · จัดที่นั่งและเชื่อมมือถือ</small></span>
-          </button>
-          <button type="button" class="deskJoin" data-desk-join>
-            <svg aria-hidden="true" viewBox="0 0 24 24"><rect x="5" y="2" width="14" height="20" rx="3"/><path d="M10 18h4M8 10h8m-4-4v8"/></svg>
-            รีโมตไพ่
-          </button>
-        </div>
         <div id="entryOptions">
           <button type="button" id="openGoogle" class="foyerBtn white">เข้าสู่ระบบด้วย Google</button>
           <div id="mpGoogle" hidden></div>
@@ -315,16 +305,6 @@ h2.title{font-family:var(--display);font-weight:800;font-size:38px;line-height:1
             </svg>
             <span class="routeText"><b>ออนไลน์</b><span>คนละที่ก็เล่นด้วยกันได้</span></span>
             <span class="routeGo">ดูห้องออนไลน์ <span aria-hidden="true">→</span></span>
-          </button>
-        </div>
-        <div class="deskHome">
-          <button type="button" class="deskBegin" data-desk-start>
-            <img src="covers/poker.webp" alt="" width="88" height="73">
-            <span><b>จอกลางโป๊กเกอร์</b><small>ไพ่จริง · จัดที่นั่งและเชื่อมมือถือ</small></span>
-          </button>
-          <button type="button" class="deskJoin" data-desk-join>
-            <svg aria-hidden="true" viewBox="0 0 24 24"><rect x="5" y="2" width="14" height="20" rx="3"/><path d="M10 18h4M8 10h8m-4-4v8"/></svg>
-            รีโมตไพ่
           </button>
         </div>
         <button type="button" id="modeSolo">
@@ -975,9 +955,9 @@ h2.title{font-family:var(--display);font-weight:800;font-size:38px;line-height:1
   .floorTicker span:last-child{color:#ffda88;font-weight:700}
   .floorTicker i{font:600 1.4em Arial;color:#618678}
   @media(max-width:600px){.floorTicker span:first-child:not(:last-child),.floorTicker i:first-of-type{display:none}}
-  /* A table is usable from either home screen, without a lobby. */
+  /* Physical poker and its remote open from Online without joining a room. */
   .deskHome,.padWrap,#deskPair{--mint:#85efc1;--edge:#365346;--gold:#ffd277}
-  .deskHome{display:flex;align-items:center;gap:8px;border:1px solid #416552;border-radius:21px;background:#133027;padding:8px 12px 8px 8px;margin:14px 0}
+  .deskHome{display:flex;align-items:center;gap:8px;border:1px solid #416552;border-radius:21px;background:#133027;padding:8px 12px 8px 8px}
   .deskHome button{display:flex;align-items:center;border:0;background:none;cursor:pointer;text-align:left;font-family:var(--body);min-height:48px;padding:0}
   .deskHome .deskBegin{flex:1;min-width:0;gap:13px;color:var(--mint)}
   .deskHome img{width:88px;height:73px;object-fit:cover;border-radius:14px}
@@ -988,12 +968,6 @@ h2.title{font-family:var(--display);font-weight:800;font-size:38px;line-height:1
   .deskHome .deskJoin svg{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:1.8}
   .deskHome .deskBegin:hover,.deskHome .deskJoin:hover{filter:brightness(1.15)}
   .deskHome button:focus-visible,.lmBtn:focus-visible{outline:3px solid var(--gold);outline-offset:2px}
-  .entryFace .deskHome{margin:12px 0;gap:4px}
-  .entryFace .deskHome img{width:52px;height:60px}
-  .entryFace .deskHome .deskBegin{gap:9px}
-  .entryFace .deskHome b{font-size:18px}
-  .entryFace .deskHome small{font-size:13px}
-  .entryFace .deskHome .deskJoin{flex-direction:column;gap:2px;font-size:13px;padding:7px 9px}
   @media(max-width:540px){
     .deskHome{padding:7px;gap:4px;border-radius:17px}
     .deskHome .deskBegin{gap:9px}
@@ -1002,10 +976,10 @@ h2.title{font-family:var(--display);font-weight:800;font-size:38px;line-height:1
     .deskHome .deskJoin{flex-direction:column;font-size:13px;gap:2px;padding:8px}
   }
   @media(max-width:379px){
-    .deskHome img,.entryFace .deskHome img{width:42px;height:54px}
-    .deskHome b,.entryFace .deskHome b{font-size:16px}
-    .deskHome small,.entryFace .deskHome small{font-size:12px}
-    .deskHome .deskBegin,.entryFace .deskHome .deskBegin{gap:6px}
+    .deskHome img{width:42px;height:54px}
+    .deskHome b{font-size:16px}
+    .deskHome small{font-size:12px}
+    .deskHome .deskBegin{gap:6px}
   }
   #deskPair{padding:20px;color:var(--text);background:#10231d;border:1px solid #467361;width:min(92vw,420px);margin:auto;border-radius:21px;max-height:93dvh;overflow:auto}
   #deskPair::backdrop{background:#060906bd}
@@ -1477,6 +1451,16 @@ h2.title{font-family:var(--display);font-weight:800;font-size:38px;line-height:1
     <div class="addrow" id="mpCodeRow">
       <input id="mpCodeIn" type="text" inputmode="numeric" pattern="[0-9]*" maxlength="4" placeholder="หรือใส่เลขห้อง 4 หลัก" autocomplete="off" aria-label="เลขห้อง">
       <button class="btn" id="mpJoinBtn" type="button">เข้าห้อง</button>
+    </div>
+    <div class="deskHome" id="onlineDesk" hidden>
+      <button type="button" class="deskBegin" data-desk-start>
+        <img src="covers/poker.webp" alt="" width="88" height="73">
+        <span><b>จอกลางโป๊กเกอร์</b><small>ไพ่จริง · ไม่ต้องสร้างห้อง</small></span>
+      </button>
+      <button type="button" class="deskJoin" data-desk-join>
+        <svg aria-hidden="true" viewBox="0 0 24 24"><rect x="5" y="2" width="14" height="20" rx="3"/><path d="M10 18h4M8 10h8m-4-4v8"/></svg>
+        รีโมตไพ่
+      </button>
     </div>
     <div id="mpDirectory" class="mpstack" hidden>
       <div class="bar"><h3 id="mpRoomCount">ห้องที่เปิดอยู่</h3><button class="pill" type="button" id="mpRefresh">รีเฟรช</button></div>
@@ -2838,7 +2822,7 @@ h2.title{font-family:var(--display);font-weight:800;font-size:38px;line-height:1
   }
   function lockEntry(lock){
     authBusy=lock;
-    $("entry").querySelectorAll("button,input").forEach(function(b){if(!b.closest(".deskHome"))b.disabled=lock});
+    $("entry").querySelectorAll("button,input").forEach(function(b){b.disabled=lock});
     $("entry").setAttribute("aria-busy",String(lock));
   }
   async function authPost(action,data){
@@ -2915,6 +2899,7 @@ h2.title{font-family:var(--display);font-weight:800;font-size:38px;line-height:1
     $("mpOnlineLink").hidden=rmDirectory||rmState==="wait"||location.hostname==="wongluea.rikaworks.com";
     $("mpCreateArea").hidden=$("mpCreate").hidden=!!pc;
     $("mpLockRow").hidden=!rmDirectory; $("mpNewPinRow").hidden=!rmDirectory||!$("mpLock").checked;
+    $("onlineDesk").hidden=rmLan||!!pc||!window.MeowTable;
     $("mpDirectory").hidden=!rmDirectory||!!pc;
     $("mpBackMode").textContent=pc?"← กลับหน้าห้อง":"← เปลี่ยนโหมด";
     $("mpJoinTitle").textContent=pc?"เข้าห้อง "+pc:rmLan?"ห้อง LAN":"ห้องออนไลน์";
@@ -3639,13 +3624,13 @@ h2.title{font-family:var(--display);font-weight:800;font-size:38px;line-height:1
   var pairPanel=$("deskPair"),pairClock=null,padTimeout=null;
   function deskHint(){
     var saved=MeowTable.read("table")?.p;
-    document.querySelectorAll("[data-desk-start] small").forEach(function(s){
-      s.textContent=saved?"เล่นต่อ · มือ "+saved.h:"ไพ่จริง · จัดที่นั่งและเชื่อมมือถือ";
-    });
+    $("onlineDesk").querySelector("small").textContent=saved?"เล่นต่อ · มือ "+saved.h:"ไพ่จริง · ไม่ต้องสร้างห้อง";
   }
   function deskHome(){
-    if(identityReady)pick();else entryForm(false);
     deskHint();
+    if(!identityReady)entryForm(false);
+    else if(rmLanOnly)pick();
+    else goRooms(false);
   }
   function deskSetup(){
     if(mp.room||deskPad)return;
@@ -3685,6 +3670,7 @@ h2.title{font-family:var(--display);font-weight:800;font-size:38px;line-height:1
           deskLink.remember();MeowTable.save("operator",table.operator);
         }
       }
+      mpStopWatch();
       show("mpRoom");table.begin();
       if(!config&&MeowTable.read("tablet")){table.operator=MeowTable.read("operator")===true;openPair("resume")}
       else if(!deskLink)MeowTable.save("tablet",null);
@@ -3697,7 +3683,7 @@ h2.title{font-family:var(--display);font-weight:800;font-size:38px;line-height:1
     if($("pkPanel").parentElement!==$("mpRoom"))$("mpRoom").insertBefore($("pkPanel"),$("mpBody"));
   }
   function leaveDesk(){
-    liveBox("leave","กลับหน้าแรก",'<p>มือ '+tablet.table.h+' · '+tablet.table.count+' มือที่จดผลแล้ว</p>'+
+    liveBox("leave","พักหรือจบโต๊ะ",'<p>มือ '+tablet.table.h+' · '+tablet.table.count+' มือที่จดผลแล้ว</p>'+
       (tablet.stored?liveButton("park","พักโต๊ะไว้ในแท็บนี้","hot"):'<p>เครื่องนี้ไม่อนุญาตให้บันทึก ปิดโต๊ะแล้วจะเล่นต่อไม่ได้</p>')+
       '<p class="hint">เมื่อออก มือถือที่จับคู่จะหยุดเชื่อมต่อ กดจบโต๊ะเพื่อล้างผลการเล่น</p>'+
       liveButton("end","จบโต๊ะและล้างผล"));
@@ -3764,8 +3750,8 @@ h2.title{font-family:var(--display);font-weight:800;font-size:38px;line-height:1
     const loopback=["127.0.0.1","localhost","[::1]"].includes(location.hostname);
     if(link.status==="code"){
       title=loopback?"ทดสอบรีโมตบนเครื่องนี้":"สแกนเพื่อใช้มือถือเป็นรีโมต";
-      body=(loopback?'<p>เว็บทดสอบนี้เปิดได้เฉพาะเครื่องนี้ ลองใช้แท็บที่สองแทนมือถือได้เลย</p><a id="deskLocal" class="lmBtn hot" target="_blank" rel="noopener noreferrer">เปิดรีโมตในแท็บใหม่</a><p>หรือกด <b>รีโมตไพ่</b> ในอีกแท็บ แล้วใส่รหัสนี้</p>':
-        '<canvas id="deskQr" aria-label="คิวอาร์โค้ดจับคู่มือถือ"></canvas><p>หรือเปิดเมียวเล่าบนมือถือ กด <b>รีโมตไพ่</b> แล้วใส่รหัสนี้</p>')+
+      body=(loopback?'<p>เว็บทดสอบนี้เปิดได้เฉพาะเครื่องนี้ ลองใช้แท็บที่สองแทนมือถือได้เลย</p><a id="deskLocal" class="lmBtn hot" target="_blank" rel="noopener noreferrer">เปิดรีโมตในแท็บใหม่</a><p>หรือเปิดอีกแท็บ เข้า <b>ออนไลน์ → รีโมตไพ่</b> แล้วใส่รหัสนี้</p>':
+        '<canvas id="deskQr" aria-label="คิวอาร์โค้ดจับคู่มือถือ"></canvas><p>หรือเปิดเมียวเล่าบนมือถือ เข้า <b>ออนไลน์ → รีโมตไพ่</b> แล้วใส่รหัสนี้</p>')+
         '<b class="pin">'+link.detail+'</b><span class="hint" id="pairClock"></span>'+liveButton("copy","คัดลอกลิงก์จับคู่");
     }else if(link.status==="confirm"){
       title="ใช่มือถือของคุณไหม";
@@ -3914,6 +3900,7 @@ h2.title{font-family:var(--display);font-weight:800;font-size:38px;line-height:1
   function enterPad(code){
     if(mp.room)return;
     deskPad=true;padView=null;padSending=false;padNote="";
+    mpStopWatch();
     show("deskRemote");$("deskRemote").scrollTop=0;
     if(code)joinTablet(code);else drawPad();
   }
@@ -3995,8 +3982,8 @@ h2.title{font-family:var(--display);font-weight:800;font-size:38px;line-height:1
   }
   function initDesk(){
     if(!window.MeowTable)return;
-    document.querySelectorAll("[data-desk-start]").forEach(b=>b.onclick=deskSetup);
-    document.querySelectorAll("[data-desk-join]").forEach(b=>b.onclick=()=>enterPad());
+    $("onlineDesk").querySelector("[data-desk-start]").onclick=deskSetup;
+    $("onlineDesk").querySelector("[data-desk-join]").onclick=()=>enterPad();
     deskHint();
     function linked(){
       const match=/^#pad=(\d{6})$/.exec(location.hash);

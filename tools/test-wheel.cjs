@@ -411,7 +411,13 @@ async function privateDesk(){
   }
   const host=await join("",null,false,false,true,FakeSocket);
   const phone=await join("",null,false,false,false,FakeSocket);
-  host.click("#entry [data-desk-start]");
+  for(const [device,name] of [[host,"จอใหญ่"],[phone,"มือถือ"]]){
+    assert.equal(device.find("#entry .deskHome, #mode .deskHome"),null);
+    device.find("#entryName").value=name;
+    device.click("#enterGame");device.click("#modeOnline");
+    assert.ok(device.find("#mpJoin.on #onlineDesk:not([hidden])"));
+  }
+  host.click("#mpJoin.on [data-desk-start]");
   host.click(".deskCount [data-op='3']");
   const setName=(i,n)=>{
     const input=host.find("#seatName"+i);input.value=n;
@@ -429,7 +435,7 @@ async function privateDesk(){
   assert.equal(sockets,0,"No relay until the user requests a remote");
   host.click("[data-live=pair]");
   await until(()=>host.find("#deskPair .pin"));
-  phone.click("#entry [data-desk-join]");
+  phone.click("#mpJoin.on [data-desk-join]");
   phone.find("#padCode").value=host.find("#deskPair .pin").textContent;
   phone.click("#padJoin button");
   await until(()=>host.find("[data-live=allow]")&&phone.find("#padWrap .pin"));
@@ -448,18 +454,19 @@ async function privateDesk(){
   await until(()=>hub.count()===0);
   assert.ok(host.find(".liveBoard"));
   host.click("#mpLeave");host.click("[data-live=end]");host.click("[data-live=end]");
-  assert.ok(host.find("#entry.on"));
+  assert.ok(host.find("#mpJoin.on"));
+  assert.ok(phone.find("#mpJoin.on"));
   assert.equal(host.w.MeowTable.read("table"),null);
-  console.log("PASS anonymous single tablet, approved card remote, stale edit, disconnect and end");
+  console.log("PASS Online menu, standalone tablet, approved card remote, stale edit, disconnect and end");
   host.calls.length=0;
-  host.click("#entry [data-desk-start]");host.click("[data-live=friends]");
+  host.click("#mpJoin.on [data-desk-start]");host.click("[data-live=friends]");
   host.click(".deskNext");host.click(".deskNext");
   host.click("[data-live=hearNames]");
   await until(()=>host.calls.length>=5);
   assert.deepEqual(host.calls,["ริก","นิว","ฟิมล์","กวาง","โต๊ง"]);
   host.click("[data-live=preparePhone]");
   await until(()=>host.find("#deskPair .pin"));
-  phone.click("#entry [data-desk-join]");
+  phone.click("#mpJoin.on [data-desk-join]");
   phone.find("#padCode").value=host.find("#deskPair .pin").textContent;
   phone.click("#padJoin button");
   await until(()=>host.find("[data-live=staff]"));

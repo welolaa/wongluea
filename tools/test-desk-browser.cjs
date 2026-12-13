@@ -4,7 +4,7 @@ const {test}=require("node:test"),{once}=require("node:events");
 const assert=require("node:assert/strict");
 let chromium;
 try{chromium=require("playwright").chromium}catch(e){if(e.code!=="MODULE_NOT_FOUND")throw e}
-test("physical poker on two screens, reload, showdown and next hand without a lobby",{
+test("physical poker from Online on two screens, reload, showdown and next hand without creating a room",{
   timeout:40000,skip:!chromium&&"requires Playwright Chromium"
 },async t=>{
   const app=require("../server/server.js");
@@ -21,6 +21,23 @@ test("physical poker on two screens, reload, showdown and next hand without a lo
     return page;
   }
   const tablet=await screen(1080,820),phone=await screen(390,844);
+  async function online(page,name){
+    await page.waitForSelector("#entry.on #enterGame:enabled");
+    assert.equal(await page.locator("#entry .deskHome, #mode .deskHome").count(),0);
+    await page.fill("#entryName",name);await page.tap("#enterGame");
+    await page.tap("#modeOnline");
+    await page.waitForSelector("#mpJoin.on #onlineDesk");
+    assert.equal(await page.locator("#mpJoin").evaluate(el=>el.scrollWidth<=el.clientWidth),true);
+  }
+  await Promise.all([online(tablet,"จอใหญ่"),online(phone,"มือถือ")]);
+  await phone.tap("#mpBackMode");await phone.tap("#modeLan");
+  await phone.waitForSelector("#mpJoin.on.local");
+  assert.equal(await phone.isVisible("#onlineDesk"),false);
+  await phone.goto(root+"/?room=1234",{waitUntil:"domcontentloaded"});
+  await phone.waitForSelector("#mpJoin.on");
+  assert.equal(await phone.innerText("#mpJoinTitle"),"เข้าห้อง 1234");
+  assert.equal(await phone.isVisible("#onlineDesk"),false);
+  await phone.tap("#mpBackMode");await phone.waitForSelector("#mpJoin.on #onlineDesk");
   const play=key=>tablet.tap("[data-live="+key+"]");
   const input=key=>phone.tap("[data-live="+key+"]");
   const cards=async list=>{for(const c of list)await phone.tap('#lcDeck [data-lcvalue="'+c+'"]')};
@@ -28,7 +45,7 @@ test("physical poker on two screens, reload, showdown and next hand without a lo
     document.querySelector("#padWrap [data-live=board]")?.textContent===expected,label);
   const status=async()=>(await fetch(root+"/server.json")).json();
 
-  await tablet.tap("#entry [data-desk-start]");
+  await tablet.tap("#mpJoin.on [data-desk-start]");
   await tablet.tap(".deskCount [data-op='3']");
   for(const [i,n] of ["บีม","ต้น","แมว"].entries())await tablet.fill("#seatName"+i,n);
   await tablet.tap(".deskNext");
@@ -37,7 +54,7 @@ test("physical poker on two screens, reload, showdown and next hand without a lo
   assert.equal((await status()).remotes,0);
   await play("pair");
   const code=await tablet.innerText("#deskPair .pin");
-  await phone.tap("#entry [data-desk-join]");
+  await phone.tap("#mpJoin.on [data-desk-join]");
   await phone.fill("#padCode",code);await phone.tap("#padJoin button");
   await tablet.waitForSelector("[data-live=allow]");
   assert.equal(await phone.innerText("#padWrap .pin"),await tablet.innerText("#deskPair .pin"));
@@ -99,8 +116,10 @@ test("physical poker on two screens, reload, showdown and next hand without a lo
   await phone.waitForFunction(()=>document.querySelector(".floorRead span")?.textContent.includes("400"));
   await tablet.tap("#lmClose");
   await input("leave");await tablet.waitForSelector(".linkPhone[data-ready=false]");
-  await tablet.tap("#mpLeave");await play("park");await tablet.waitForSelector("#entry.on");
-  await tablet.tap("#entry [data-desk-start]");await play("resume");
+  await tablet.tap("#mpLeave");await play("park");await tablet.waitForSelector("#mpJoin.on");
+  assert.match(await tablet.innerText("#onlineDesk small"),/เล่นต่อ/);
+  await phone.waitForSelector("#mpJoin.on #onlineDesk");
+  await tablet.tap("#mpJoin.on [data-desk-start]");await play("resume");
   await play("pair");
   const link=await tablet.getAttribute("#deskLocal","href");
   assert.ok(link.startsWith(root+"/#pad="));
@@ -112,7 +131,7 @@ test("physical poker on two screens, reload, showdown and next hand without a lo
   assert.equal((await status()).remotes,0);
   // A new table is only a draft until the operator explicitly starts it.
   await tablet.tap("#mpLeave");await play("end");await play("end");
-  await tablet.tap("#entry [data-desk-start]");
+  await tablet.tap("#mpJoin.on [data-desk-start]");
   await tablet.tap(".deskCount [data-op='4']");
   for(const [i,n] of ["บีม","ริก","ฟ้า","ปิง"].entries())await tablet.fill("#seatName"+i,n);
   await tablet.tap(".deskNext");
