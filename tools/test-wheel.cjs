@@ -224,6 +224,13 @@ async function pokerAudio(){
   assert.ok(!a.calls.concat(b.calls).some(v=>/โพดำ|โพแดง|ดอกจิก|ข้าวหลามตัด/.test(v)));
   const len=a.calls.length;
   a.click("[data-pkpeek]");a.click("[data-pkpeek]");await pause();
+  a.click("[data-pkraisebox]");
+  assert.equal(a.find("#pkAmount").min,"20");
+  a.click("[data-pkto='30']");
+  assert.equal(a.find("#pkAmount").value,"30"); // 10 + (15 in the pot + 5 to call)
+  a.click("[data-pkstep='1']");
+  assert.equal(a.find("#pkCommit").dataset.amt,"40");
+  a.click("[data-pkraisebox]");
   assert.equal(a.calls.length,len);
   a.click('[data-clock="pause"]');await until(()=>b.find("#pkLeft").textContent.includes("พัก"));
   a.click('[data-clock="resume"]');await until(()=>!b.find("#pkLeft").textContent.includes("พัก"));

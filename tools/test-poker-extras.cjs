@@ -2,7 +2,7 @@
 const {test}=require("node:test");
 const assert=require("node:assert/strict");
 const {Table}=require("../server/poker.js");
-const {pkHint,pkBest,pkName}=require("../data.js");
+const {pkHint,pkBest,pkName,pkPots,pkNewHand}=require("../data.js");
 function start(t,count=2,cfg={}){
   const members=new Map();
   for(let i=0;i<count;i++){
@@ -18,6 +18,77 @@ function start(t,count=2,cfg={}){
   };
   return g;
 }
+
+
+test("a short all-in does not reopen a raise until the cumulative increase reaches the full amount",t=>{
+  for(const cumulative of [false,true]){
+    const g=start(t,4),p=g.p;
+    p.stacks.p1=36; // 41 including the small blind
+    if(cumulative)p.stacks.p2=40;
+    assert.equal(g.move("p3","raise",19),false);
+    assert.equal(g.move("p3","raise",1001),false);
+    assert.ok(g.move("p3","raise",30));
+    assert.ok(g.move("p0","call"));
+    assert.ok(g.move("p1","allin"));
+    assert.equal(p.minR,20);
+    assert.ok(g.move("p2",cumulative?"allin":"call"));
+    assert.equal(p.toAct,"p3");
+    if(cumulative){
+      assert.equal(p.cur,50);
+      assert.ok(g.move("p3","raise",70));
+      assert.ok(g.move("p0","call"));
+    }else{
+      assert.equal(p.cur,41);
+      assert.equal(g.move("p3","allin"),false);
+      assert.equal(g.move("p3","raise",61),false);
+      assert.ok(g.move("p3","call"));
+      assert.equal(g.move("p0","raise",61),false);
+      assert.ok(g.move("p0","call"));
+    }
+    assert.equal(p.ready,"deal");
+  }
+});
+
+test("unequal shoves return uncalled chips before runout and pay only eligible seats",t=>{
+  const g=start(t,3),p=g.p;
+  p.stacks.p1=175;p.stacks.p2=330;
+  p.hands={p0:["Qs","Qh"],p1:["As","Ah"],p2:["Ks","Kh"]};
+  g.board=["2d","3s","4c","8h","9d"];
+  assert.ok(g.move("p0","allin"));
+  assert.equal(g.view("p1").hands.p0,undefined);
+  assert.ok(g.move("p1","allin"));assert.ok(g.move("p2","allin"));
+  assert.deepEqual(p.refund,{id:"p0",amt:660});
+  assert.deepEqual(g.view("p1").moves.map(m=>m[3]),[1000,180,340]);
+  assert.deepEqual(pkPots(p),[{amount:540,eligible:["p0","p1","p2"]},{amount:320,eligible:["p0","p2"]}]);
+  assert.equal(p.stacks.p0,660);
+  for(let i=0;i<6;i++)g.tick();
+  assert.deepEqual(p.res.pay,{p1:540,p2:320});
+  assert.equal(g.history[0].pot,860);
+  assert.equal(p.res.net.p0,-340);
+  assert.equal(Object.values(p.stacks).reduce((a,b)=>a+b),1520);
+});
+
+test("dead chips are split once, and an all-in cannot be raised into an empty side pot",t=>{
+  const g=start(t),p=g.p;
+  p.stacks.p0=75;
+  assert.ok(g.move("p0","allin"));
+  assert.equal(g.move("p1","raise",150),false);
+  assert.equal(g.move("p1","allin"),false);
+  assert.ok(g.move("p1","call"));
+  const tie={seat:["a","b","c","d"],folded:["b","d"],total:{a:30,b:5,c:30,d:12}};
+  assert.deepEqual(pkPots(tie),[{amount:77,eligible:["a","c"]}]);
+});
+
+test("short blind preserves the full multiway bring-in and a walk returns the unmatched blind",t=>{
+  const hand=pkNewHand({seat:["b","c","a"],dealer:"a",stacks:{a:3,b:100,c:100},buy:{a:3,b:100,c:100}},
+    ["b","c","a"],{bb:10,sb:5,start:100},["Ah","Ac","2c","3d","Jh","7h"]);
+  assert.equal(hand.bb,"a");assert.equal(hand.cur,10);
+  const g=start(t);
+  assert.ok(g.move("p0","fold"));
+  assert.deepEqual(g.p.refund,{id:"p1",amt:5});
+  assert.deepEqual(g.p.res.pay,{p1:10});
+  assert.deepEqual(g.p.res.net,{p0:-5,p1:5});
+});
 
 test("online heads-up outs use exposed cards only, count down, and highlight a river reversal",t=>{
   const g=start(t,4,{start:1000,sb:5}),p=g.p;

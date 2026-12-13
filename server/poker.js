@@ -4,7 +4,7 @@ const { randomInt } = typeof module!=="undefined"?require("node:crypto"):globalT
 const {
   PK_R,POKER_EVENTS,wlS,pkBest,pkCmp,pkName,pkNewHand,pkAct,pkSettle,pkCancel,
   pkClock,pkClockChange,pkClockLeft,pkClockNext,pkBlind,pkLive,pkToCall,
-  pkNextStreet,pkResultInfo,pkMinRaiseTo,pkRebuy,pkPot
+  pkNextStreet,pkResultInfo,pkMinRaiseTo,pkCanRaise,pkRebuy,pkPot
 } = typeof module!=="undefined"?require("../data.js"):globalThis;
 const deck = [..."shdc"].flatMap(s=>[...PK_R].map(r=>r+s));
 const styles=["tight","bold","bluff"];
@@ -136,7 +136,7 @@ class Table{
     if(!pkAct(p,id,action,to))return false;
     if(p.cur>price)this.raiser=id;
     p.last.timeout=timeout;
-    this.moves.push([p.street,id,p.last.a,p.bets[id],timeout]);
+    this.moves.push([p.street,id,p.last.a,p.last.to,timeout]);
     if(this.moves.length>80)this.moves.shift();
     this.advance();return true;
   }
@@ -200,7 +200,8 @@ class Table{
     else if(p.ready)this.deal();
     else if(this.bots[id]){
       const a=decide(p.hands[id],p.board,this.bots[id],pkToCall(p,id),p.bbAmt,p.stacks[id],p.acted.includes(id)||p.cur>=6*p.bbAmt);
-      this.move(id,a,pkMinRaiseTo(p));
+      const action=a==="raise"&&!pkCanRaise(p,id)?"call":a;
+      this.move(id,action,Math.min(pkMinRaiseTo(p),(p.bets[id]||0)+p.stacks[id]));
     }else this.move(id,pkToCall(p,id)?"fold":"check",0,!this.away.has(id));
     this.publish();
   }
@@ -283,7 +284,7 @@ class Table{
     if(p.open||p.res?.show)for(const key of pkLive(p))hands[key]=p.hands[key];
     return {...p,hands,away:[...this.away],rev:this.rev,party:true,bots:this.bots,names:this.names,
       clock:{...p.clock,left:pkClockLeft(p.clock,now)},remaining:this.deadline?Math.max(0,this.deadline-now):null,
-      stats:this.stats,history:this.history,offline:p.seat.filter(key=>!this.bots[key]&&!this.room.members.get(key)?.ws)};
+      stats:this.stats,history:this.history,moves:this.moves.slice(-8),offline:p.seat.filter(key=>!this.bots[key]&&!this.room.members.get(key)?.ws)};
   }
 }
 if(typeof module!=="undefined")module.exports={Table,equity,decide};

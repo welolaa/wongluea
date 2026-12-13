@@ -833,6 +833,36 @@ function pkPost(p,id,amt){ amt=Math.max(0,Math.min(amt,p.stacks[id])); p.stacks[
 function pkPot(p){ return p.seat.reduce(function(a,id){return a+(p.total[id]||0)},0); }
 function pkToCall(p,id){ return Math.max(0,Math.min(p.cur-(p.bets[id]||0), p.stacks[id])); }
 function pkMinRaiseTo(p){ return p.cur+p.minR; }
+// An incomplete all-in increases the price, but only a full raise (including
+// cumulative short raises since this player's action) reopens the betting.
+function pkCanRaise(p,id){
+  if(!pkCanAct(p,id)||(p.bets[id]||0)+p.stacks[id]<=p.cur)return false;
+  if(p.acted.includes(id)&&p.cur-(p.bets[id]||0)<p.minR)return false;
+  return pkLive(p).some(function(other){
+    return other!==id&&p.stacks[other]>0&&(p.bets[other]||0)+p.stacks[other]>p.cur;
+  });
+}
+// Only the matched part is contested. Return the rest before opening cards,
+// so the pot, public results and side-pot winners never include a refund.
+function pkRefund(p){
+  var sorted=p.seat.slice().sort(function(a,b){return (p.bets[b]||0)-(p.bets[a]||0)});
+  var id=sorted[0],excess=(p.bets[id]||0)-(p.bets[sorted[1]]||0);
+  if(excess<=0||p.folded.includes(id))return;
+  p.bets[id]-=excess;p.total[id]-=excess;p.stacks[id]+=excess;
+  p.cur=p.bets[id];p.refund={id:id,amt:excess};
+}
+// Only live stack limits create new contests. Dead money stays in the
+// corresponding pot, including odd chips that must be split just once.
+function pkPots(p){
+  var live=pkLive(p),prev=0;
+  var limits=Array.from(new Set(live.map(function(id){return p.total[id]||0}))).sort(function(a,b){return a-b});
+  return limits.map(function(limit,i){
+    var cap=i===limits.length-1?Infinity:limit;
+    var amount=p.seat.reduce(function(sum,id){return sum+Math.max(0,Math.min(p.total[id]||0,cap)-prev)},0);
+    prev=limit;
+    return {amount:amount,eligible:live.filter(function(id){return (p.total[id]||0)>=limit})};
+  }).filter(function(pot){return pot.amount>0});
+}
 
 // New hand. prev: the last hand's state or null. order: peers in the room, seat order. cfg: {start,sb,bb}
 function pkNewHand(prev, order, cfg, deck){
@@ -851,7 +881,7 @@ function pkNewHand(prev, order, cfg, deck){
   var p={h:(prev&&prev.h||0)+1, seat:seat, dealer:dealer, sb:sb, bb:bb, sbAmt:cfg.sb, bbAmt:cfg.bb, street:0, board:[], hands:hands,
     folded:[], stacks:stacks, buy:buy, bets:{}, total:{}, cur:0, minR:cfg.bb, acted:[], toAct:null, ready:null, last:null, res:null};
   pkPost(p,sb,cfg.sb); pkPost(p,bb,cfg.bb);
-  p.cur=Math.max(p.bets[sb]||0,p.bets[bb]||0);
+  p.cur=cfg.bb; // a short big blind does not discount the multiway bring-in
   pkAfter(p, bb);
   return p;
 }
@@ -897,11 +927,12 @@ function pkResultInfo(p){
 // Decide who acts next, or whether the betting round is over.
 function pkAfter(p, from){
   var live=pkLive(p);
-  if(live.length===1){ p.toAct=null; p.ready="win"; return; }
+  if(live.length===1){ pkRefund(p); p.toAct=null; p.ready="win"; return; }
   var can=live.filter(function(id){return p.stacks[id]>0});
+  if(can.length===1)p.cur=Math.max.apply(null,live.map(function(id){return p.bets[id]||0}));
   var pend=can.filter(function(id){return pkPending(p,id)});
   var done = pend.length===0 || can.length===0 || (can.length===1 && (p.bets[can[0]]||0)>=p.cur);
-  if(done){ p.toAct=null; p.ready=p.street>=3?"show":"deal"; return; }
+  if(done){ pkRefund(p); p.toAct=null; p.ready=p.street>=3?"show":"deal"; return; }
   p.toAct=pkNextFrom(p, from, function(id){return pkPending(p,id)});
   p.decisionStart=Date.now();
 }
@@ -916,14 +947,18 @@ function pkAct(p, id, a, to){
   else if(a==="call"){ if(need<=0){ p.acted.push(id); a="check"; } else { amt=pkPost(p,id,need); p.acted.push(id); } }
   else if(a==="raise"||a==="allin"){
     var maxTo=bet+p.stacks[id];
-    to = a==="allin" ? maxTo : Math.min(Math.max(+to||0, pkMinRaiseTo(p)), maxTo);
-    if(to<=p.cur){ amt=pkPost(p,id,to-bet); p.acted.push(id); a=to>=maxTo?"allin":"call"; }    // short all-in that does not raise
+    if(a==="raise"&&(!Number.isSafeInteger(to)||to<Math.min(pkMinRaiseTo(p),maxTo)||to>maxTo||to<=p.cur))return false;
+    if(a==="allin")to=maxTo;
+    if(to<=p.cur){ amt=pkPost(p,id,to-bet); p.acted.push(id); }
     else {
-      amt=pkPost(p,id,to-bet); if(to-p.cur>=p.minR) p.minR=to-p.cur; p.cur=to; p.acted=[id];
+      if(!pkCanRaise(p,id))return false;
+      amt=pkPost(p,id,to-bet);
+      if(to-p.cur>=p.minR){p.minR=to-p.cur;p.acted=[];}
+      p.cur=to;p.acted.push(id);
       if(to>=maxTo) a="allin";
     }
   } else return false;
-  p.last={p:id,a:a,amt:amt}; p.seq=(p.seq||0)+1;
+  p.last={p:id,a:a,amt:amt,to:p.bets[id]||0}; p.seq=(p.seq||0)+1;
   if(a==="raise"&&facingRaise)p.last.reraise=true;
   // Measured by the dealer. Time-bank extensions and rendering never restart a turn.
   if(need>0&&amt<=need&&(a==="call"||a==="allin")){
@@ -948,14 +983,8 @@ function pkSettle(p, board5){
   else {
     p.board=board5.slice();
     live.forEach(function(id){ sc[id]=pkBest(p.hands[id].concat(p.board)); names[id]=pkName(sc[id]); });
-    var levels=[]; p.seat.forEach(function(id){ var t=p.total[id]||0; if(t>0&&levels.indexOf(t)<0) levels.push(t); }); levels.sort(function(a,b){return a-b});
-    var prevL=0, carry=0;
-    levels.forEach(function(L){
-      var amount=carry; p.seat.forEach(function(id){ var t=p.total[id]||0; amount+=Math.max(0,Math.min(t,L)-prevL); });
-      var elig=live.filter(function(id){return (p.total[id]||0)>=L});
-      prevL=L;
-      if(!elig.length){ carry=amount; return; }
-      carry=0;
+    pkPots(p).forEach(function(pot){
+      var amount=pot.amount,elig=pot.eligible;
       var best=null; elig.forEach(function(id){ if(!best||pkCmp(sc[id],best)>0) best=sc[id]; });
       var w=elig.filter(function(id){return pkCmp(sc[id],best)===0});
       w.sort(function(a,b){ var n=p.seat.length, da=(p.seat.indexOf(a)-p.seat.indexOf(p.dealer)+n)%n||n, db=(p.seat.indexOf(b)-p.seat.indexOf(p.dealer)+n)%n||n; return da-db; });
@@ -976,5 +1005,5 @@ function pkRebuy(p, id, amount){ p.stacks[id]=(p.stacks[id]||0)+amount; p.buy[id
 if(typeof module!=="undefined") Object.assign(module.exports,{
   WL_LIFE,WL_GUIDES,WL_PLACES,WL_TWISTS,WL_NIGHT,PK_R,PK_LEVELS,POKER_EVENTS,wlS,pkBest,pkCmp,pkName,pkHint,pkNewHand,pkAct,pkSettle,pkCancel,
   pkClock,pkClockChange,pkClockLeft,pkClockNext,pkBlind,pkAfter,pkLive,pkToCall,
-  pkNextStreet,pkResultInfo,pkMinRaiseTo,pkRebuy,pkPot
+  pkNextStreet,pkResultInfo,pkMinRaiseTo,pkCanRaise,pkPots,pkRebuy,pkPot
 });

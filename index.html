@@ -814,40 +814,93 @@ h2.title{font-family:var(--display);font-weight:800;font-size:38px;line-height:1
   /* Poker Party */
   #mpBody:has(.pkfelt)>*{flex-shrink:0}
   #mpBody:has(.pkfelt){gap:7px}
-  .pkfelt{position:relative;isolation:isolate;display:grid;grid-template-columns:minmax(0,1fr);min-width:0;gap:6px;padding:1px 0;container-type:inline-size}
-  .pkfelt:before{content:"";position:absolute;inset:10% 4px;z-index:-1;border-radius:50%/43%;border:4px solid #482e21;outline:1px solid #95704b;box-shadow:inset 0 0 0 2px #bf985e,inset 0 0 0 7px #13392e,inset 0 0 0 8px #548165,inset 0 0 30px 10px #00241c;
-    background:repeating-linear-gradient(118deg,#ffffff04 0 1px,transparent 1px 3px),radial-gradient(ellipse at 50% 34%,#21775a,#07533e 58%,#073425)}
-  .pkfelt .pkboard{min-width:0;background:none;border:0;gap:4px;row-gap:1px;padding:1px 9%;align-items:center}
-  .pkfelt .pcard.mini{width:min(14cqw,54px);padding:3px;border-radius:6px;line-height:1}
-  .pkfelt .pcard.mini .r2{font-size:clamp(14px,5.5cqw,22px)}
-  .pkfelt .pcard.mini .r1,.pkfelt .pcard.mini .r3{font-size:clamp(10px,3.5cqw,13px)}
-  .pkfelt .pkpot{font-size:13px;line-height:1.25}
-  .pkfelt .pkpot b{color:#ffe9ac;font-size:19px}
-  .pkrail{display:flex;min-width:0;gap:3px;justify-content:space-evenly}
-  .pkspot{position:relative;flex:0 1 112px;text-align:center;background:linear-gradient(#29251f,#181613);border:1px solid #786048;border-radius:13px;padding:4px 2px 2px;min-width:0;width:112px;line-height:1.25;font-size:13px;box-shadow:0 3px 6px #0005;font-variant-numeric:tabular-nums}
-  .pkspot b,.pkspot small{display:block;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
-  .pkspot small{font-size:11px;color:#e7d7c2;min-height:14px}
-  .pkspot b{font-size:clamp(12px,3.6cqw,14px)}
-  .pkspot em{font-size:12px;color:#ffe59d;font-style:normal;font-weight:700}
-  .pkspot .pkavatar{display:inline-grid;place-content:center;border-radius:50%;background:hsl(var(--hue) 41% 32%);width:19px;height:19px;color:white;margin-right:3px;font-size:12px}
-  @container(max-width:360px){
-    .pkspot:where(:nth-child(4),:has(~:nth-child(4))) .pkavatar{display:none}
-    .pkspot .pcard.tiny .r1{font-size:11px}
-    .pkspot .pcard.tiny .r2{display:none}
-    .pkspot .pcard.tiny{justify-content:center;aspect-ratio:1}
+  /* Online Hold'em. Seat coordinates are relative to the playing surface,
+     not the viewport (phones can be rotated with a bet editor open). */
+  .pkfelt{position:relative;isolation:isolate;flex:1;min-width:0;min-height:300px;container:felt / size;--rim:50% / 39%}
+  .pkfelt:before,.pkfelt:after{content:"";position:absolute;z-index:-1;pointer-events:none;border-radius:var(--rim)}
+  .pkfelt:before{inset:7% 5%;border:1px solid #ab8251;
+    background:repeating-linear-gradient(52deg,#bcffe606 0 1px,transparent 1px 3px),repeating-linear-gradient(-52deg,#032e2815 0 1px,transparent 1px 3px),radial-gradient(ellipse at 52% 40%,#287f69,#106051 55%,#073831 82%);
+    box-shadow:inset 0 0 0 4px #062d27,inset 0 6px 24px 9px #011b18b0,0 0 0 4px #563626,0 -2px 0 6px #865c3b,0 0 0 9px #291c19,0 0 0 10px #8f6b48,0 9px 0 8px #110f10,0 14px 20px 5px #0009}
+  .pkfelt:after{inset:10% 9%;border:1px solid #d4d79661}
+  .pkfelt .pkboard{position:absolute;inset:50% 0 auto;transform:translateY(-50%);background:none;border:0;align-items:center;padding:0;gap:clamp(3px,1.3cqw,9px);row-gap:clamp(3px,1.4cqh,12px);--card:clamp(31px,min(14cqw,12cqh),82px)}
+  .pkfelt .pkblank,.pkfelt .pkboard .pcard.mini{width:var(--card);flex:none;aspect-ratio:5/7;border-radius:calc(.125 * var(--card))}
+  .pkblank{border:1px solid #ebffee55;box-shadow:inset 0 1px 5px #04282240;background:#07272028}
+  .pkdesk .pcard:not(.back){background:linear-gradient(125deg,#fff,#fffaf2);color:#132034;font:800 16px/1 Arial,sans-serif;box-shadow:0 3px 0 #c7c0aa,0 7px 10px #03130f6b}
+  .pkdesk .pcard.red{color:#d92540}
+  .pkfelt .pkboard .pcard.mini{padding:calc(var(--card)*.08);justify-content:space-around}
+  .pkfelt .pkboard .pcard.mini .r1{font-size:calc(.42 * var(--card));letter-spacing:-.055em}
+  .pkfelt .pkboard .pcard.mini .r2{font-size:calc(.72 * var(--card))}
+  .pkfelt .pkboard .pcard.mini .r3{display:none}
+  .pkfelt .pkpot{display:flex;align-items:center;justify-content:center;gap:7px;line-height:1.2;color:#d5f8e8;font-size:clamp(12px,3.8cqw,17px);text-shadow:0 2px 4px #062822}
+  .pkfelt .pkpot b{color:#fff3c9;font-size:clamp(19px,5.5cqw,31px);font-variant-numeric:tabular-nums}
+  .pkbrand{flex-basis:100%;text-align:center;letter-spacing:.22em;color:#c4e6c58a;font:700 clamp(9px,2.5cqw,13px)/1.25 Georgia,serif}
+  .pkcoin{--chip:#ce443c;display:inline-block;position:relative;flex:none;background:repeating-conic-gradient(var(--chip) 0 40deg,#fff3d3 40deg 60deg);border-radius:50%;width:14px;height:10px;box-shadow:inset 0 0 0 1px #0002,0 2px var(--chip),0 3px #14100e,0 5px var(--chip),0 6px 3px #0006}
+  .pkcoin:before{content:"";position:absolute;inset:19%;background:var(--chip);border:1px solid #fff9;border-radius:inherit}
+  .pkchips{display:flex;align-items:end;margin:-3px 4px 0 0}
+  .pkchips .pkcoin{width:18px;height:12px;margin-left:-4px}
+  .pkchips .pkcoin:first-child{--chip:#2184cb}
+  .pkchips .pkcoin:nth-child(2){bottom:5px;box-shadow:0 3px var(--chip),0 4px #281519,0 7px var(--chip),0 8px #281519,0 10px var(--chip)}
+  .pkchips .pkcoin:last-child{--chip:#e1a43d}
+  .pkspot{--sx:50;--sy:50;--x:calc((50 - var(--sx))*1cqw);--y:calc((50 - var(--sy))*1cqh);
+    position:absolute;left:calc(var(--sx)*1%);top:calc(var(--sy)*1%);translate:-50% -50%;display:flex;align-items:center;gap:4px;justify-content:center;
+    width:min(29cqw,148px);min-height:clamp(44px,10cqh,65px);padding:4px 5px;line-height:1.15;font-family:inherit;cursor:pointer;font-variant-numeric:tabular-nums;
+    border-radius:16px;color:#fff;border:1px solid #677b77;background:linear-gradient(160deg,#263636,#101c1f 75%);box-shadow:inset 0 1px #fff2,0 3px 0 #070f10,0 6px 10px #0007}
+  .pkspot:active{transform:scale(.97)}
+  .pkspot.s0{--sy:90}.pkspot.s1{--sx:16;--sy:72}.pkspot.s2{--sx:16;--sy:28}.pkspot.s3{--sx:18;--sy:10}
+  .pkspot.s4{--sy:10}.pkspot.s5{--sx:82;--sy:10}.pkspot.s6{--sx:84;--sy:28}.pkspot.s7{--sx:84;--sy:72}
+  .pkfelt:where(.seats3,.seats5,.seats7) .s3{--sx:29;--sy:13}
+  .pkfelt:where(.seats3,.seats5,.seats7) .s5{--sx:71;--sy:13}
+  .pkfelt:where(.seats3,.seats5) :is(.s3,.s5){--sy:17}
+  :where(.seats2,.seats3,.seats4,.seats5) .pkspot{width:min(32cqw,148px)}
+  .pkfelt:where(.seats4) :is(.s2,.s6){--sy:33}
+  .pkfelt:where(.seats4) .pkboard{top:55%}
+  .pkfelt:where(.seats5) .pkboard{top:46%}
+  .pkrole{position:absolute;display:flex;gap:2px;top:-11px;left:5px;z-index:1}
+  .pkrole i{font:bold 10px/18px Arial;text-align:center;width:20px;height:18px;background:#b5d8ef;color:#132034;border-radius:7px;box-shadow:0 1px 3px #000b}
+  .pkrole .pkdealer{background:#fff6d9;border:1px solid #fff;line-height:17px;border-radius:50%;box-shadow:0 1px 3px #000b,inset 0 0 0 1px #947144}
+  .pkspot .pkavatar{flex:none;display:grid;place-items:center;border-radius:50%;width:clamp(24px,8.4cqw,44px);aspect-ratio:1;background:hsl(var(--hue) 41% 32%);box-shadow:0 0 0 1px #bcb9a4;font-size:clamp(14px,4cqw,23px)}
+  .pklabel{min-width:0;flex:1;text-align:center}
+  .pkspot b,.pkspot em{display:block;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+  .pkspot b{font-size:clamp(12px,3.6cqw,16px)}
+  .pkspot em{color:#f6d594;font:bold clamp(13px,3.65cqw,17px)/1.25 Arial,sans-serif}
+  .pkbacks{position:absolute;right:6%;top:-14px;width:23px;height:18px}
+  .pkbacks:before,.pkbacks:after,.pkdesk .pkhand .pcard.back,.pkdesk .pksmall .pcard.back,.pkflight.deal{
+    background:repeating-linear-gradient(45deg,#fff2 0 1px,transparent 1px 4px),repeating-linear-gradient(-45deg,#fff2 0 1px,transparent 1px 4px),#963444;
+    border:2px solid #fff4df;box-shadow:inset 0 0 0 1px #672534,0 2px 4px #09050680}
+  .pkbacks:before,.pkbacks:after{content:"";position:absolute;inset:0 auto 0 0;width:13px;transform:rotate(-13deg);border-width:1px;border-radius:3px}
+  .pkbacks:after{left:9px;transform:rotate(12deg)}
+  .pkspot.now{border-color:#ffdc84;background:linear-gradient(160deg,#574327,#241e18);box-shadow:0 0 0 2px #eeb557,0 0 22px #ffa63355}
+  .pkspot.now:after{content:"";position:absolute;bottom:-2px;left:10%;right:10%;height:4px;border-radius:6px;background:#ffec9d;box-shadow:0 0 6px #ffc661;transform-origin:left;transform:scaleX(var(--time,1));transition:transform .25s linear}
+  .pkspot.urgent:after{background:#ff694e}
+  .pkspot.won{background:linear-gradient(#144937,#112c23);border-color:#65ffc3;box-shadow:0 0 14px #21efa685}
+  .pkspot.out{filter:grayscale(.88);opacity:.68}
+  .pkspot .pkstake{display:flex;align-items:center;gap:5px;justify-content:center;position:absolute;top:calc(100% + 5px);left:50%;translate:-50% 0;white-space:nowrap;color:#ffebc4;background:#071716d9;box-shadow:0 1px 2px #09141444;font-size:clamp(11px,3.3cqw,14px);font-weight:700;border-radius:14px;padding:3px 8px;line-height:1.2}
+  .pkstake .pkcoin{margin-top:-3px}
+  .pkspot.won .pkstake,.pkspot.shown .pkstake{color:#9bffd3}
+  .pkspot.s0:not(.shown) .pkstake,.pkspot.s0 .pksmall{margin-bottom:7px}
+  .pkspot .pksmall{display:flex;gap:2px;position:absolute;left:50%;translate:-50% 0;top:calc(100% + 3px)}
+  .pkspot .pcard.tiny{width:clamp(25px,8cqw,39px);padding:1px;aspect-ratio:1.28;justify-content:center;align-items:center}
+  .pkspot .pcard.tiny .r1{font-size:clamp(11px,3.5cqw,16px);letter-spacing:-.04em}
+  .pkspot .pcard.tiny .r2{display:none}
+  .pkspot.shown .pkstake{top:auto;bottom:calc(100% - 2px);left:auto;right:0;translate:0 0;padding:1px 5px}
+  .pkspot:is(.s0,.s1,.s7):not(.shown) .pkstake,.pkspot:is(.s0,.s1,.s7) .pksmall{top:auto;bottom:calc(100% + 6px)}
+  .pkspot:is(.s0,.s1,.s7).shown .pkstake{bottom:auto;top:100%}
+  @container felt (min-width:430px) and (aspect-ratio > 1.21){
+    .pkspot{width:min(19cqw,154px);min-height:clamp(39px,12cqh,64px)}
+    .pkfelt .pkspot.w0{--sx:50;--sy:86}.pkfelt .pkspot.w1{--sx:23;--sy:79}.pkfelt .pkspot.w2{--sx:11;--sy:50}
+    .pkfelt .pkspot.w3{--sx:23;--sy:21}.pkfelt .pkspot.w4{--sx:50;--sy:14}.pkfelt .pkspot.w5{--sx:77;--sy:21}
+    .pkfelt .pkspot.w6{--sx:89;--sy:50}.pkfelt .pkspot.w7{--sx:77;--sy:79}
+    .pkfelt .pkspot.w0 .pkstake,.pkfelt .pkspot.w0 .pksmall{margin-bottom:8px}
+    .pkfelt .pkspot:is(.w0,.w1,.w7) :is(.pkstake,.pksmall){top:auto;bottom:calc(100% + 6px)}
+    .pkfelt .pkspot:is(.w0,.w1,.w7).shown .pkstake{top:100%;bottom:auto}
+    .pkfelt .pkboard{top:50%;--card:clamp(35px,min(9.8cqw,15cqh),84px);gap:min(1.05cqw,9px)}
+    .pkfelt .pkspot:is(.w2,.w6){width:min(19cqw,154px)}
+    .pkfelt .pkspot .pkavatar{width:min(6.4cqw,42px)}
   }
-  .pkspot.now{border-color:#ffda75;box-shadow:0 0 0 1px #ffda75,0 0 17px #ffc44377}
-  .pkspot.won{border-color:#65ffc3;box-shadow:0 0 14px #21efa685}
-  .pkspot.out{filter:grayscale(1);opacity:.64}
-  .pkspot .equity{color:#80ffca;font-weight:bold;font-size:13px}
-  .pkcoin{background:repeating-conic-gradient(#ffcd65 0 27deg,#b95028 27deg 55deg);display:inline-block;border-radius:50%;width:12px;height:9px;box-shadow:inset 0 0 0 2px #ffcb5d88,0 2px #9a4327,0 3px #ffc05c,0 5px #8c3c21;vertical-align:2px;margin-right:5px}
-  .pkspot .pksmall{display:flex;justify-content:center;gap:2px;color:#161718}
-  .pkspot .pcard.tiny{width:min(8.5cqw,32px);line-height:1.1;aspect-ratio:1.05;padding:2px 0;align-items:center}
-  .pkspot .pcard.tiny .r2{font-size:12px}
-  .pkspot .pcard.tiny .r1{font-size:12px}
   .pkflight{position:absolute;left:50%;top:50%;pointer-events:none;z-index:2;opacity:0;animation:pkFly .55s ease-in}
   .pkflight.return{animation-direction:reverse}
-  .pkflight.deal{background:repeating-linear-gradient(45deg,#7946aa 0 3px,#56377d 3px 6px);border:1px solid white;border-radius:4px;width:21px;height:29px;animation-direction:reverse;animation-delay:var(--lag)}
+  .pkflight.deal:before{display:none}
+  .pkflight.deal{border:1px solid white;border-radius:4px;width:21px;height:29px;animation-direction:reverse;animation-delay:var(--lag)}
   @keyframes pkFly{0%{opacity:0}15%,84%{opacity:1}100%{opacity:0;transform:translate(var(--x),var(--y)) rotate(-120deg)}}
   .pkstrip,.pkmenu{display:flex;align-items:center;gap:5px;flex-wrap:wrap;justify-content:center}
   .pkstrip{justify-content:space-between;background:#24221c;border-radius:12px;padding:5px 9px;color:#ffdb88;font-size:14px;font-weight:600}
@@ -893,43 +946,70 @@ h2.title{font-family:var(--display);font-weight:800;font-size:38px;line-height:1
   #mpRoom.atPoker .mpcode{font-size:23px}
   #mpRoom.atPoker :is(#tableMixer,#mpRename){position:absolute;inset:42px 0 auto;z-index:6;background:var(--panel);padding:12px;box-shadow:0 8px 20px #000a}
   #mpRoom.atPoker #mpBody{overflow:auto;gap:3px}
-  .pkdesk{display:grid;flex:1;min-width:0;grid-template-columns:minmax(0,1fr);grid-template-rows:minmax(min-content,1fr) auto;gap:6px}
-  .pkfield,.pkdock{display:flex;flex-direction:column;gap:6px;min-width:0}
-  .pkdesk .pkhead{display:flex;flex-wrap:nowrap;gap:5px;justify-content:space-between;align-items:center;font-size:13px;line-height:1.2;min-height:32px;padding:0 4px}
+  body:has(#mpRoom.atPoker.on){background:radial-gradient(ellipse at 50% 40%,#16302b,#080f12 79%)}
+  #mpRoom.atPoker{--line:#324345;--bg:#0b1518;--panel:#142225;--muted:#a6bcb6;--text:#fff9ee;--never:#ffce73;--dare:#65e6bf;--ink:#0d1918}
+  #mpRoom.atPoker .mpcode{color:var(--never);background:none;-webkit-text-fill-color:currentColor}
+  #mpRoom.atPoker>.bar .pill,.pkdesk .pill{background:#142325;border:1px solid #3b5050;color:#eef6f1}
+  .pkdesk{display:grid;flex:1;min-width:0;grid-template-columns:minmax(0,1fr);grid-template-rows:minmax(min-content,1fr) auto;gap:8px}
+  .pkfield,.pkdock{display:flex;flex-direction:column;gap:7px;min-width:0}
+  .pkdesk .pkhead{display:flex;gap:5px;justify-content:space-between;align-items:center;font-size:13px;line-height:1.2;min-height:32px;padding:0 4px;color:#bed0cc}
   .pkdesk .pkclock{display:block;position:relative;background:var(--panel);padding:5px 9px;min-height:32px;border:0;cursor:pointer;border-radius:9px;overflow:hidden}
   .pkdesk .pkclock strong{font-size:15px;line-height:1.3}
   .pkdesk .pkclock i{position:absolute;inset:auto 0 0;height:2px;background:currentColor;transform-origin:left}
-  .pkdesk .pkfelt{margin:auto 0;align-content:space-between;gap:6px;min-height:clamp(212px,35dvh,336px)}
-  .pkdesk .pkfelt:before{inset:9% 4px}
-  .pkdesk .pkspot{cursor:pointer;color:#fff;font-family:inherit}
-  .pkdesk .pkspot:active{transform:scale(.97)}
-  .pkdesk .pkspot.won{background:linear-gradient(#144937,#112c23)}
-  .pkdesk .pkspot .equity{min-height:16px}
-  .pkdesk .pkboard{padding:0 8%}
-  .pkdesk .pkboard .pcard.mini{width:min(15cqw,7.7dvh,60px)}
+  .pkdesk .pkhead:has(#pkSec){flex-wrap:wrap}
+  .pkdesk #pkSec{color:#ffda88}
   .pkdesk .pcard.best5{outline:2px solid #ffd370;box-shadow:0 0 11px #ffcb5288;transform:translateY(-2px);opacity:1}
-  .pkdesk .pcard.dim5{opacity:.42;filter:saturate(.55)}
+  .pkdesk .pcard.dim5{opacity:.46;filter:saturate(.55)}
   .pkdesk .pcard.rabbit{outline:2px dashed #d7a6ff;background:#f4eaff}
-  .pkdesk .pkpot{margin-top:4px}
-  .pkdesk .pkstrip{background:#28241f;color:#ffdc91;padding:3px 9px;min-height:40px;flex-wrap:nowrap}
+  .pkdock{padding:0 2px;align-self:stretch}
+  .pkfeed,.pkbalance{display:none}
+  .pkplan{display:flex;gap:8px;justify-content:center;align-items:center;cursor:pointer;background:#102421;color:#daf1e7;border:1px solid #395954;border-radius:12px;min-height:44px;font-size:14px}
+  .pkplan:before{content:"";width:17px;height:17px;border:1px solid #8da59e;border-radius:5px}
+  .pkplan[aria-pressed=true]{border-color:#6ce2ae;background:#194136}
+  .pkplan[aria-pressed=true]:before{content:"✓";font:700 16px/17px Arial;background:#96f7d4;color:#0c322c}
+  .pkplan small{color:#bcd0ca;font-size:12px}
+  .pkplan b,.pkplan small{white-space:nowrap}
+  .pkdesk .pkspot.shown:not(.won) .pkstake{color:#c6ede2}
+  .pkdesk .pkspot.shown .pklabel em{font-size:clamp(11px,3.25cqw,15px)}
+  .pkfelt .pkspot.shown .pkstake{z-index:1}
+  .pkspot .pkrole{pointer-events:none}
+  @media(prefers-reduced-motion:reduce){.pkdesk .pcard.flip{animation:none}.pkspot.now:after{transition:none}}
+  .pkpots{display:flex;gap:5px 15px;justify-content:center;flex-wrap:wrap;font-size:13px;color:#bdd7ce}
+  .pkpots b,.pkbuyin b{color:#ffe3a0}
+  .pkdesk .pkstrip{background:linear-gradient(90deg,#152a2b,#112021);color:#c7dbd6;padding:3px 9px;min-height:40px;flex-wrap:nowrap}
+  .pkdesk .pkstrip.myturn{background:linear-gradient(90deg,#3e3423,#191e1e);color:#ffda88;border-left:3px solid #ffce73}
   .pkdesk .pkstrip span,.pkline,.pkwin{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
   .pkdesk .pkstrip strong{white-space:nowrap}
   .pkdesk .pkstrip .pill{font-size:14px;min-height:34px;padding:3px 9px;white-space:nowrap}
   .pkdesk .pkstrip.danger{background:#642925;color:#ffe6d7}
-  #mpBody .pkdesk .pkhand{margin:0 auto;align-self:stretch;width:100%;min-width:0}
-  #mpBody .pkdesk .pkhand .pcard{flex:none;width:clamp(37px,6.7dvh,57px)}
-  #mpBody .pkdesk .pkhand small{display:grid;max-width:58%;text-align:left;font-size:12px;line-height:1.35}
-  #mpBody .pkdesk .pkhand small b{font-weight:600;font-size:14px;color:var(--text)}
+  #mpBody .pkdesk .pkhand{margin:0 auto;align-self:stretch;width:100%;min-width:0;gap:3px;padding:4px}
+  #mpBody .pkdesk .pkhand .pcard{flex:none;width:clamp(37px,6.7dvh,62px);border-radius:8px}
+  #mpBody .pkdesk .pkhand .pcard:first-child{transform:rotate(-6deg)}
+  #mpBody .pkdesk .pkhand .pcard:nth-child(2){transform:rotate(5deg)}
+  #mpBody .pkdesk .pkhand small{display:grid;max-width:58%;text-align:left;font-size:12px;line-height:1.35;margin-left:13px}
+  #mpBody .pkdesk .pkhand small b{font-weight:600;font-size:15px;color:var(--text)}
   #mpBody .pkdesk .pkhand small span{color:var(--muted)}
-  .pkdesk .pkline{font-size:13px;color:#d5c3af;line-height:1.35;text-align:center;margin:0}
-  #mpBody .pkdesk .pkact{position:static;padding:0}
-  #mpBody .pkdesk .pkact .btn{padding:6px 3px;min-height:clamp(42px,6.3dvh,54px);font-size:16px}
-  .pkdesk .pkraise{padding:6px 8px;gap:4px}
-  .pkdesk .pkraise .pkamt button{width:40px;height:40px}
-  .pkdesk .pkraise .pkamt b{font-size:25px}
-  .pkdesk .pkraise .pkopts{display:grid;grid-template-columns:repeat(4,1fr);gap:4px}
-  .pkdesk .pkraise .pkopt{font-size:13px;padding:5px 0;min-height:35px}
-  .pkdesk .pkraise .btn{min-height:42px;padding:5px;font-size:17px}
+  .pkdesk .pkline{font-size:13px;color:#bfd2cd;line-height:1.35;text-align:center;margin:0}
+  #mpBody .pkdesk .pkact{position:static;padding:0;background:transparent}
+  .pkact .btn[data-pkact=fold]{background:#402829;color:#ffa39c;border:1px solid #6a383a}
+  .pkact .btn[data-pkact=check],.pkact .btn[data-pkact=call]{background:var(--dare);color:var(--ink)}
+  .pkact .btn[data-pkraisebox],.pkact .btn[data-pkact=allin],#pkCommit{background:var(--never);color:var(--ink)}
+  #mpBody .pkdesk .pkact .btn{padding:6px 3px;min-height:clamp(44px,6.3dvh,56px);font-size:16px;border-radius:13px;box-shadow:inset 0 -3px #0002}
+  #mpBody .pkdesk .pkact [data-pkact=fold]{flex:.78}
+  .pkbuyin{text-align:center;padding:7px 4px;border-radius:10px;background:#13322a;color:#d4ebdf}
+  .pkdock .pkraise{background:none;border:0;padding:0}
+  #mpBody .pkraise .pkamt{gap:6px}
+  #mpBody .pkraise .pkamt button{flex:none;width:40px;height:40px;line-height:1;color:var(--text);background:var(--panel)}
+  #pkAmount,#pkRange{min-width:0;height:40px;padding:0;border-radius:10px}
+  #pkAmount{width:25%;flex:none;font:700 18px Arial;text-align:center;color:var(--text);background:var(--bg);border:1px solid #819993;appearance:textfield}
+  #pkAmount::-webkit-inner-spin-button,#pkAmount::-webkit-outer-spin-button{-webkit-appearance:none}
+  #pkAmount[aria-invalid=true]{border-color:#ff8667}
+  #pkRange{flex:1;accent-color:var(--never);cursor:pointer;border:0;background:none;touch-action:pan-y}
+  .pkraise .pkopts{display:grid;grid-template-columns:repeat(4,1fr);gap:4px}
+  .pkraise .pkopt{font-size:14px;padding:5px 0;min-height:39px}
+  .pkraise button:disabled{opacity:.48}
+  .pksubmit{display:grid;grid-template-columns:1fr 3fr;gap:7px}
+  .pksubmit .btn,.pksubmit .pill{min-height:46px;padding:5px;font-size:16px}
   .pkquick,.pktoolgrid,.pkendbuttons{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px}
   .pkquick{margin-top:auto;border-top:1px solid var(--line);padding-top:6px}
   .pkquick .pill,.pkendbuttons .pill,.pkflash .pill,.pkdeal,.pkfinish>.pill{padding:6px 3px;font-size:14px;min-height:40px;line-height:1.2}
@@ -952,86 +1032,135 @@ h2.title{font-family:var(--display);font-weight:800;font-size:38px;line-height:1
   #pkPop.aimed{right:auto;max-width:min(40vw,154px);min-width:80px}
   #pkPop.aimed img{width:min(22vw,100px);height:min(22vw,100px)}
   #pkPop.aimed b{font-size:11px;overflow:hidden;white-space:nowrap;text-overflow:ellipsis}
-  @media(max-height:705px),(max-width:360px){
-    .pkdesk,.pkfield,.pkdock,.pkfinish{gap:4px}
-    .pkdesk .pkhead{font-size:12px}
-    .pkdesk .pkfelt{min-height:190px;gap:3px}
+  .pkdesk .pkendbuttons [data-pkstart]{background:#ffce73;color:#142021}
+  .pkdesk .pkfinish .hunt{color:#d8abff}
+  .pkdesk .pkquick .pill:first-child{color:#eddbff;border-color:#5a4e68;background:#262338}
+  @container felt (max-height:400px){
+    .pkspot{padding:2px 4px;min-height:37px;border-radius:12px}
+    .pkfelt .pkspot .pkavatar{width:min(7.5cqw,30px)}
+    .pkspot b,.pkspot em{font-size:12px}
+    .pkspot .pkstake,.pkspot.shown .pkstake{padding:1px 5px;font-size:11px}
+    .pkspot .pcard.tiny{width:26px;aspect-ratio:1.48}
+    .pkspot .pcard.tiny .r1{font-size:11px}
+    .pkbacks{top:-11px;height:14px}
+    .pkrole{top:-9px;left:3px}
+    .pkrole i,.pkrole .pkdealer{height:15px;font-size:9px;line-height:14px;width:17px}
+    .pkbrand{display:none}
+    .pkfelt .pkpot b{font-size:17px}
+    .pkfelt .pkpot{font-size:12px}
+  }
+  @container felt (max-width:429px) or (aspect-ratio <= 1.21){
+    .pkfelt .pkspot:is(.s1,.s2,.s6,.s7):not(.shown) .pkstake{left:auto;right:-4px;top:50%;bottom:auto;translate:100% -50%}
+    .pkfelt .pkspot:is(.s6,.s7):not(.shown) .pkstake{left:-4px;right:auto;translate:-100% -50%}
+  }
+  @container felt (max-height:390px) and (width < 430px){
+    .pkfelt .pkspot:is(.s1,.s2,.s6,.s7) .pksmall{top:100%;bottom:auto}
+    .pkfelt .pkspot:is(.s1,.s7) .pksmall{bottom:100%;top:auto}
+  }
+  @media(max-height:730px),(max-width:360px){
+    .pkdesk,.pkfield,.pkdock,.pkfinish,.pkdock .pkraise{gap:4px}
+    .pkdesk .pkhead{font-size:12px;min-height:25px}
+    .pkdesk .pkclock{min-height:24px;padding:2px 5px}
     .pkdesk .pkline{font-size:12px}
-    .pkdesk .pkboard .pcard.mini{width:min(14cqw,7dvh)}
-    .pkdesk .pcard.mini .r3{display:none}
-    #mpBody .pkdesk .pkhand .r3{display:none}
-    #mpBody .pkdesk .pkhand small b{font-size:13px}
+    .pkdesk .pkstrip{min-height:34px;padding:1px 5px}
     .pkquick{padding-top:3px}
     .pkdesk .pkendbuttons .pill{font-size:13px}
-    .pkdesk .pkspot .pksmall .pcard .r2{display:none}
-    .pkdesk .pkspot .pksmall .pcard{justify-content:center}
+    #mpBody .pkdesk .pkhand .r3{display:none}
+    #mpBody .pkdesk .pkhand small b{font-size:13px}
+    .pkdock .pkraise .pkopt{font-size:13px;min-height:35px;padding:3px}
+    .pkdock .pkraise .pksubmit .btn{font-size:14px}
   }
-  @media(orientation:landscape) and (max-height:580px) and (min-width:530px){
-    #app:has(.atPoker.on){max-width:1100px;padding-block:4px max(4px,env(safe-area-inset-bottom))}
-    .pkdesk{grid-template-columns:minmax(0,1.6fr) minmax(232px,1fr);grid-template-rows:auto;align-items:stretch;column-gap:12px}
-    .pkdesk .pkfelt{min-height:min(55dvh,265px);gap:2px}
-    .pkdesk .pkhead{font-size:12px;min-height:25px}
-    .pkdesk .pkclock{padding:2px 7px;min-height:25px}
-    .pkdesk .pkclock strong{font-size:13px}
-    .pkdesk .pkboard .pcard.mini{width:min(14cqw,11dvh,56px)}
-    .pkdesk .pkspot{padding:2px 1px;line-height:1.13}
-    .pkdesk .pkspot .pkavatar{width:16px;height:16px}
-    .pkdesk .pkpot{margin-top:1px}
-    .pkdesk .pkpot b{font-size:16px}
-    .pkdesk .pkspot .pcard.tiny{width:24px;aspect-ratio:1.15}
-    .pkdesk .pkspot .equity{font-size:12px;min-height:14px}
-    .pkdesk .pkstrip{min-height:34px;font-size:13px;padding:1px 6px}
+  @media(max-width:899px) and (max-height:730px){
+    #mpBody .pkdesk.sizing .pkhand .pcard{width:33px;padding:2px}
+  }
+  @media(orientation:portrait) and (max-height:680px){
+    .pkdesk.sizing .pkquick{display:none}
+    .pkdesk .pkfelt{min-height:265px}
+    .pkdesk .pkendbuttons{gap:3px}
+    .pkdesk .pkendbuttons .pill,.pkdesk .pkflash .pill{min-height:36px}
+    .pkdesk .pkquick .pill{min-height:36px}
+    .pkdesk .pkfinish{gap:4px}
+  }
+  @media(min-width:900px),(orientation:landscape) and (min-width:530px){
+    #app:has(.atPoker.on){max-width:1500px;padding-inline:max(12px,2.2vw,env(safe-area-inset-right),env(safe-area-inset-left))}
+    .pkdesk{grid-template-columns:minmax(0,1fr) clamp(238px,31vw,402px);grid-template-rows:auto;align-items:stretch;column-gap:2vw}
+    .pkdesk .pkdock{justify-content:center;padding:12px;background:linear-gradient(150deg,#172727,#0e1a1c);border:1px solid #2e4343;border-radius:22px;gap:12px}
+    .pkdesk .pkstrip{min-height:44px}
+    .pkdesk .pkhead{font-size:16px}
+    .pkdesk .pkquick{margin-top:0}
+    .pkdesk .pkfelt{margin:auto 0;max-height:min(49vw,760px);--rim:49% / 49%}
+    .pkdesk .pkfelt:before{inset:9% 5%}
+    .pkdesk .pkfelt:after{inset:12% 8%}
+    #mpBody .pkdesk .pkhand .pcard{width:min(5.25vw,8.5dvh,77px)}
+  }
+  @media(min-width:900px) and (min-height:650px){
+    .pkdesk .pkbalance{display:flex;justify-content:space-between;align-items:center;gap:8px;padding:0 4px 12px;color:#bcd1cd;border-bottom:1px solid #30403e;font-size:14px}
+    .pkbalance b{margin-left:auto;font:700 22px var(--display);color:#ffda88}
+    .pkdesk .pkfeed{display:grid;gap:8px;margin:0 0 auto;font-size:14px;color:#dfece7}
+    .pkfeed>b{color:#e7c082}
+    .pkfeed>div{display:flex;align-items:center;gap:9px}
+    .pkfeed small{color:#a6bcb6;min-width:58px}
+    .pkfeed span{flex:1;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+    .pkfeed strong{flex:none;color:#ffedb8}
+    .pkdesk .pkline:not(.riverOuts):has(+.pkquick){display:none}
+    .pkdesk .pkquick{margin-top:auto;padding-top:13px}
+    .pkdesk .pkstrip span{font-size:17px}
+    .pkdesk.sizing .pkfeed{display:none}
+    .pkdesk.sizing .pkstrip{margin-top:auto}
+    .pkdesk .pkdock{padding:clamp(12px,1.5vw,22px)}
+    #mpRoom.atPoker>.bar{justify-content:flex-start;gap:10px}
+    #mpRoom.atPoker .mphead{margin-left:auto}
+    .pkdesk .pkfeed>div{padding-bottom:5px;border-bottom:1px solid #88b5a51f}
+    #mpBody .pkdesk .pkhand .pcard .r1,#mpBody .pkdesk .pkhand .pcard .r3{font-size:clamp(12px,1.22vw,17px)}
+    #mpBody .pkdesk .pkhand .pcard .r2{font-size:clamp(19px,2.2vw,30px)}
+  }
+  @media(min-width:900px) and (max-height:765px){
+    .pkdesk .pkfeed>div:nth-last-child(n+4){display:none}
+    .pkdesk .pkdock{gap:7px}
+  }
+  @media(min-width:1100px) and (min-height:790px){
+    .pkdesk.sizing .pkfeed{display:grid}
+    .pkdesk.sizing .pkfeed>div:nth-last-child(n+4){display:none}
+  }
+  @media(max-width:355px){
+    #mpRoom.atPoker>.bar{flex-wrap:nowrap;gap:3px}
+    #mpRoom.atPoker>.bar .pill{font-size:12px;white-space:nowrap;padding:3px 7px}
+    #mpRoom.atPoker .mpcode{font-size:18px}
+    #mpRoom.atPoker .mphead{font-size:11px;gap:4px}
+    .pkplan,.pkplan small{font-size:12px}
+    .pkplan{gap:4px}
+    .pkdesk .pkhead{font-size:11px}
+    .pkdesk .pkspot em{font-size:11px}
+  }
+  @media(orientation:portrait) and (max-height:615px){
+    .pkdesk.sizing .pkfelt{min-height:240px}
+    .pkdesk .pkfelt{min-height:247px}
+    .pkdesk .pkquick .pill{min-height:33px;font-size:12px}
+    .pkdesk .pkline{font-size:11px}
+    .pkdesk .pkstrip{min-height:30px}
+    .pkdesk .pkstrip .pill{min-height:28px}
+    .pkdesk .pkstrip strong{font-size:16px}
+    .pkdesk .pkline:has(+.pkquick){display:none}
+  }
+  @media(orientation:landscape) and (max-height:610px) and (min-width:530px){
+    #app:has(.atPoker.on){padding-block:4px max(4px,env(safe-area-inset-bottom))}
+    .pkdesk{column-gap:9px}
+    .pkdesk .pkfelt{min-height:226px}
+    .pkdesk .pkhead{font-size:12px}
+    .pkdesk .pkdock{padding:4px 6px;gap:4px;border-radius:12px}
+    .pkdesk .pkstrip{min-height:32px;font-size:13px;padding:1px 6px}
     .pkdesk .pkstrip strong{font-size:16px}
     .pkdesk .pkstrip .pill{min-height:32px}
-    .pkdesk .pkdock{justify-content:space-evenly}
-    .pkdesk .pkquick{margin-top:0}
-    .pkquick .pill,.pkendbuttons .pill,.pkflash .pill,.pkfinish>.pill{min-height:34px;padding:4px;font-size:13px}
-    .pkdesk .pkraise{padding:3px;gap:3px}
+    .pkquick .pill,.pkendbuttons .pill,.pkflash .pill,.pkfinish>.pill{min-height:34px;padding:4px;font-size:12px}
     .pkdesk .pkraise .pkopt{font-size:12px;min-height:31px}
     #mpBody .pkdesk .pkact .btn{font-size:14px;min-height:37px}
-    .pkdesk .pkraise .pkamt button{height:34px;width:34px}
+    #mpBody .pkdesk .pkraise .pkamt button{height:34px;width:34px}
     .pkdesk .pkraise .btn{min-height:36px;font-size:15px}
     .pkdesk .pkline,.pkghosttext,.pkwin{font-size:12px}
-    #mpBody .pkdesk .pkhand .pcard{width:35px}
-    .pkdesk .pkflash{gap:3px}
-    #pkPop.aimed img{width:64px;height:64px}
-  }
-  .pkdesk .pkspot .pksmall{gap:5px;padding-top:5px}
-  .pkdesk .pkboard{column-gap:6px}
-  .pkdesk .pkhead:has(#pkSec){flex-wrap:wrap}
-  .pkdesk #pkSec{color:#ffda88}
-  @media(orientation:portrait) and (min-height:700px){
-    .pkdesk .pkspot{padding:6px 3px 5px;width:128px;flex-basis:128px;line-height:1.35}
-    .pkdesk .pkspot b{font-size:clamp(13px,3.9cqw,16px)}
-    .pkdesk .pkspot em,.pkdesk .pkspot small{font-size:13px}
-    .pkdesk .pkspot .pcard.tiny{width:min(9.2cqw,40px)}
-    .pkdesk .pkspot .pcard.tiny .r1{font-size:15px}
-    .pkdesk .pkfelt{min-height:clamp(260px,41dvh,380px)}
-    .pkdesk .pkquick .pill{min-height:46px;font-size:16px}
-    .pkdesk .pkdock{gap:9px}
-    .pkdesk .pkstrip{min-height:46px}
-    .pkdesk .pkfinish{gap:10px}
-    .pkdesk .pkwin{font-size:17px}
-  }
-  @media(orientation:portrait) and (max-height:649px){
-    .pkdesk .pkhead{min-height:25px}
-    .pkdesk .pkclock{min-height:24px;padding:2px 5px}
-    .pkdesk .pkstrip{min-height:34px;padding:1px 5px}
-    .pkdesk .pkraise{gap:3px;padding:3px 5px}
-    .pkdesk .pkraise .pkamt button{width:35px;height:35px}
-    .pkdesk .pkraise .btn{min-height:37px;font-size:16px;padding:4px}
-    .pkdesk .pkquick .pill{min-height:36px}
-    .pkdesk .pkspot{line-height:1.15}
-    .pkdesk .pkfelt{gap:3px;min-height:175px}
-    .pkdesk .pkendbuttons{gap:3px}
-    .pkdesk .pkendbuttons .pill{min-height:36px}
-    .pkdesk .pkflash .pill{min-height:35px}
-    .pkdesk:has(.pkfinish) .pkstrip{display:none}
-    .pkdesk:has(.pkfinish) .pkstrip:has([data-return]){display:flex}
-  }
-  @media(max-width:345px){
-    .pkdesk .pkboard{padding:0 6%}
-    .pkdesk .pkhead{gap:3px;padding:0;font-size:11px}
+    #mpBody .pkdesk .pkhand .pcard{width:35px;padding:2px}
+    .pkdesk.sizing .pkquick{display:none}
+    .pkplan{gap:4px;min-height:37px}
+    .pkplan,.pkplan small{font-size:11px}
   }
   /* Physical poker table display */
   .floorCtl,.floorPlay{display:grid;gap:9px;min-width:0;color:#e4f8ef}
@@ -1854,7 +1983,7 @@ h2.title{font-family:var(--display);font-weight:800;font-size:38px;line-height:1
 <script src="tabletop.js?v=8d63276b6b74"></script>
 <link rel="stylesheet" href="night.css?v=6c6cc863a6ad">
 <script src="night.js?v=fe6b58a2ea5c"></script>
-<script id="gameData" src="data.js?v=87f2acb8ae70"></script>
+<script id="gameData" src="data.js?v=1ab7f50cea81"></script>
 <script src="voice.js?v=69d971adfe5f"></script>
 <script>
 (function(){
@@ -3261,7 +3390,7 @@ h2.title{font-family:var(--display);font-weight:800;font-size:38px;line-height:1
         rmCanLan=rmPhone||info.lan===true;rmLanOnly=info.lanOnly===true;rmGoogle=info.google===true;
         return loadJs("net-ws.js?v=9c53bfbd3214").then(async function(){
           if(!rmPhone)return;
-          try{await loadJs("net-phone.js?v=422dcc27a3c3")}
+          try{await loadJs("net-phone.js?v=c847b42ec81d")}
           catch{rmPhone=false;rmCanLan=info.lan===true}
         });
       },function(){
@@ -3601,9 +3730,11 @@ h2.title{font-family:var(--display);font-weight:800;font-size:38px;line-height:1
       var owner=ps.find(function(peer){return peer.presence.r==="host"});
       mp.hostPeer=owner&&owner.peer;
       mp.st={g:mp.room.table.night?"night":mp.room.table.monitor?"monitor":"poker",v:mp.room.table.rev,poker:mp.room.table,order:ps.map(function(peer){return peer.peer})};
+      if(mp.st.g==="poker")pkTryPlan(mp.st.poker);
       mpRender(ps);return;
     }
     if(mp.wasTable){
+      mp.pkPlan="";
       mpResetClassic();
       if(festival)festival.reset();
       if(liveLast)liveReset();
@@ -4006,7 +4137,7 @@ h2.title{font-family:var(--display);font-weight:800;font-size:38px;line-height:1
     if(mp.room){ try{mp.unsub&&mp.unsub()}catch(e){} mp.room.presence({c:null,st:null,act:null,r:null,nm:null}).catch(function(){}); if(!mp.lobby) mp.room.leave().catch(function(){}); }
     $("mpRoom").classList.remove("atPoker");
     if(mp.st?.g==="life"){$("mpBody").replaceChildren();mp.lastH=""}
-    mp.room=null; mp.st=null; mp.pending=""; mp.lifeAnswers=null;mp.lastA=""; show("mpJoin");
+    mp.pkPlan="";mp.room=null; mp.st=null; mp.pending=""; mp.lifeAnswers=null;mp.lastA=""; show("mpJoin");
   }
   $("mpLeave").onclick=mpExitRoom;
   $("mpPlayers").onclick=function(e){
@@ -4036,7 +4167,7 @@ h2.title{font-family:var(--display);font-weight:800;font-size:38px;line-height:1
 
   // An older cached data.js may still have the card evaluator but no chip helpers.
   function mpPokerReady(){
-    return typeof pkLine==="function"&&typeof PK_MIC==="object"&&(!mp.room||!mp.room.party||typeof pkHint==="function")&&typeof pkChipText==="function"&&typeof pkStartMix==="function"&&typeof pkNewHand==="function"&&typeof pkClock==="function";
+    return typeof pkLine==="function"&&typeof PK_MIC==="object"&&(!mp.room||!mp.room.party||typeof pkHint==="function")&&typeof pkChipText==="function"&&typeof pkStartMix==="function"&&typeof pkNewHand==="function"&&typeof pkClock==="function"&&typeof pkCanRaise==="function"&&typeof pkPots==="function";
   }
   function mpDataNotice(message){
     return '<div class="box">'+esc(message)+'</div><button class="btn ghost" type="button" data-mpretry>โหลดข้อมูลเกมอีกครั้ง</button>';
@@ -5421,7 +5552,7 @@ h2.title{font-family:var(--display);font-weight:800;font-size:38px;line-height:1
       return h;
     }
     if(cont) h+='<button data-pkback class="pill" type="button">← กลับไปใช้ชิปวงเดิม</button>';
-    h+='<small>เลือกมูลค่าชิปที่มี แตะได้หลายค่า</small><div class="pkopts">'+PK_DENOMS.map(function(d){return '<button type="button" class="pkopt'+(c.denoms.indexOf(d)>-1?' on':'')+'" data-pkden="'+d+'">'+d+'</button>'}).join("")+'</div>';
+    h+='<small>มูลค่าชิปบนโต๊ะ · เลือกได้หลายค่า</small><div class="pkopts">'+PK_DENOMS.map(function(d){return '<button type="button" class="pkopt'+(c.denoms.indexOf(d)>-1?' on':'')+'" data-pkden="'+d+'">'+d+'</button>'}).join("")+'</div>';
     h+='<small>ชิปเริ่มต้นคนละ</small><div class="pkopts">'+[500,1000,2000,5000,10000].map(function(v){return '<button type="button" class="pkopt'+(c.start===v?' on':'')+'" data-pkstartamt="'+v+'">'+v.toLocaleString()+'</button>'}).join("")+'</div>';
     var d0=Math.min.apply(null,c.denoms), sbs=[d0,d0*2,d0*5,d0*10].filter(function(v,i,a){return a.indexOf(v)===i&&v*2<=c.start/10});
     if(sbs.length&&!sbs.includes(c.sb))c.sb=sbs[0];
@@ -5434,7 +5565,7 @@ h2.title{font-family:var(--display);font-weight:800;font-size:38px;line-height:1
     }).join("")+'</div>';
     if(custom) h+='<div class="addrow"><input type="number" id="pkMinutes" min="1" max="120" step="1" inputmode="numeric" aria-label="เวลาต่อระดับ 1 ถึง 120 นาที" value="'+(c.minutes||10)+'"></div><small>ตั้งได้ 1–120 นาทีต่อระดับ</small>';
     if(sbs.length&&(c.minutes||custom)) h+='<small>เพิ่มบลายด์เมื่อเริ่มมือถัดไป · '+[1,2,3].map(function(n){return n*c.sb+'/'+(2*n*c.sb)}).join(' → ')+' …</small>';
-    if(sbs.length)h+='<div class="box"><small>แจกชิปจริงคนละ '+c.start.toLocaleString()+'</small>'+esc(pkChipText(pkStartMix(c.start,c.denoms)))+'</div>';
+    if(sbs.length)h+=mp.room.party?'<div class="pkbuyin">เริ่มคนละ <b>'+c.start.toLocaleString()+' ชิป</b> · '+(c.start/(2*c.sb)).toLocaleString()+' BB</div>':'<div class="box"><small>แจกชิปจริงคนละ '+c.start.toLocaleString()+'</small>'+esc(pkChipText(pkStartMix(c.start,c.denoms)))+'</div>';
     if(mp.room.party){
       function choices(key,title,list,labels){
         return '<small>'+title+'</small><div class="pkopts">'+list.map(function(v,i){
@@ -5611,27 +5742,34 @@ h2.title{font-family:var(--display);font-weight:800;font-size:38px;line-height:1
     if(!panel.open)panel.showModal();
     panel.scrollTop=0;
   }
+  // Start at six o'clock, then walk clockwise in dealing order. On a wide
+  // screen keep the two end seats clear of the community cards.
+  var pkPortraitSeats=[,,[0,4],[0,3,5],[0,2,4,6],[0,1,3,5,7],[0,1,2,4,6,7],[0,1,2,3,5,6,7],[0,1,2,3,4,5,6,7]];
+  var pkWideSeats=[,,[0,4],[0,3,5],[0,2,4,6],[0,2,3,5,6],[0,1,3,4,5,7],[0,1,2,3,5,6,7],[0,1,2,3,4,5,6,7]];
   function pkArena(p,nm,board,five){
     var ids=p.seat.slice(),idx=ids.indexOf(mp.me),seen=mp.pkSeen||{},fresh=seen.h!==p.h;
-    if(idx>=0)ids=ids.slice(idx).concat(ids.slice(0,idx));
-    var row=ids.splice(1,Math.ceil(ids.length/2));
-    ids.splice(Math.floor((ids.length-1)/2),0,ids.shift());
-    function rail(list,bottom){
-      return '<div class="pkrail">'+list.map(function(id,i){
-        var down=p.folded.includes(id),paid=p.res&&p.res.pay[id],cards=(p.open||p.res&&p.res.show)&&!down&&p.hands[id];
-        if(p.flash&&p.res.win[0]===id)cards=p.hands[id].map(function(c,k){return p.flash&(1<<k)?c:null});
-        var role=(p.dealer===id?"D ":"")+(p.sb===id?"SB ":p.bb===id?"BB ":"");
-        var state=p.away.includes(id)?"พัก":down?"หมอบ":paid?"+"+paid:p.offline.includes(id)?"หลุด":!p.res&&!p.stacks[id]?"ออลอิน":!p.res&&p.bets[id]?"ลง "+p.bets[id]:"";
-        var fx=fresh&&!p.res?"deal":paid&&!seen.res?"return":!p.res&&p.last&&p.last.p===id&&p.last.amt&&p.seq!==seen.seq?"bet":"";
-        var letter=p.bots[id]?"🤖":Array.from(nm(id))[0]||"•";
-        return '<button type="button" data-seat="'+esc(id)+'" aria-label="'+esc(id===mp.me?"เมนูโต๊ะของคุณ":"ส่ง GIF ให้ "+nm(id))+'" class="pkspot'+(p.toAct===id?' now':'')+(down?' out':'')+(paid?' won':'')+'" style="--hue:'+((p.seat.indexOf(id)*57+183)%360)+';--x:'+((.5-(i+.5)/list.length)*100)+'cqw;--y:'+(bottom?-82:82)+'px;--lag:'+(i*.08)+'s">'+
-          '<b><span class="pkavatar">'+esc(letter)+'</span>'+esc(id===mp.me?"คุณ":nm(id))+'</b>'+
-          (cards?'<span class="pksmall">'+cards.map(function(c){return pkCardHtml(c,"tiny"+pkCardClass(c,five))}).join("")+'</span><small class="equity">'+(p.res?(paid?'+'+paid:'เปิดไพ่'):p.odds[id]+'%')+'</small>':
-            '<em><i class="pkcoin"></i>'+p.stacks[id].toLocaleString()+'</em><small>'+role+state+'</small>')+
-          (fx?'<i class="pkflight pkcoin '+fx+'"></i>':'')+'</button>';
-      }).join("")+'</div>';
-    }
-    return '<div class="pkfelt">'+rail(row,false)+board+rail(ids,true)+'</div>';
+    if(idx>0)ids=ids.slice(idx).concat(ids.slice(0,idx));
+    var peers=mpPeers(),count=ids.length;
+    return '<div class="pkfelt seats'+count+'">'+board+ids.map(function(id,i){
+      var down=p.folded.includes(id),paid=p.res&&p.res.pay[id],cards=(p.open||p.res&&p.res.show)&&!down&&p.hands[id];
+      if(p.flash&&p.res.win[0]===id)cards=p.hands[id].map(function(c,k){return p.flash&(1<<k)?c:null});
+      var role=(p.dealer===id?'<i class="pkdealer">D</i>':'')+(p.sb===id?'<i>SB</i>':p.bb===id?'<i>BB</i>':'');
+      var state=p.away.includes(id)?"พัก":down?"หมอบ":paid?"รับ "+paid.toLocaleString():p.offline.includes(id)?"หลุด":
+        p.open&&!p.res?p.odds[id]+"%":!p.res&&p.acted.includes(id)&&!p.bets[id]?"เช็ก":"";
+      var stake=!p.res&&!p.open&&!down&&p.bets[id];
+      var fx=fresh&&!p.res?"deal":paid&&!seen.res?"return":!p.res&&p.last&&p.last.p===id&&p.last.amt&&p.seq!==seen.seq?"bet":"";
+      var peer=peers.find(function(x){return x.peer===id}),cat=peer&&peer.presence.avatar;
+      var avatar=validCat(cat)?catIcon(cat):p.bots[id]?"🤖":esc(Array.from(nm(id))[0]||"•");
+      var pocket='<span class="pkavatar">'+avatar+'</span>'+(cards?'<span class="pksmall">'+cards.map(function(c){return pkCardHtml(c,"tiny"+pkCardClass(c,five))}).join("")+'</span>':
+        (!down&&!p.res?'<span class="pkbacks" aria-hidden="true"></span>':''));
+      var seat=pkPortraitSeats[count][i],wide=pkWideSeats[count][i];
+      var name=id===mp.me?"คุณ":nm(id),stack=p.stacks[id].toLocaleString();
+      return '<button type="button" data-seat="'+esc(id)+'" aria-label="'+esc((id===mp.me?"เมนูโต๊ะของคุณ":"ส่ง GIF ให้ "+name)+" · "+stack+" ชิป "+state+(stake?" ลง "+stake:""))+'" class="pkspot s'+seat+' w'+wide+(p.toAct===id?' now':'')+(down?' out':'')+(paid?' won':'')+(cards?' shown':'')+'" style="--hue:'+((p.seat.indexOf(id)*57+183)%360)+';--lag:'+(i*.07)+'s">'+
+        '<span class="pkrole">'+role+'</span>'+pocket+
+        '<span class="pklabel"><b>'+esc(name)+'</b><em>'+(!p.res&&!p.stacks[id]&&!down?'ออลอิน':stack)+'</em></span>'+
+        (state||stake?'<small class="pkstake">'+(state?esc(state):'')+(stake?'<i class="pkcoin"></i>'+stake.toLocaleString():'')+'</small>':'')+
+        (fx?'<i class="pkflight pkcoin '+fx+'"></i>':'')+'</button>';
+    }).join("")+'</div>';
   }
   function pkCountdown(){
     var el=$("pkSec"),p=mp.room&&mp.room.table;
@@ -5639,6 +5777,12 @@ h2.title{font-family:var(--display);font-weight:800;font-size:38px;line-height:1
     var left=Math.max(0,Math.ceil((p.remaining+mp.room.sync-Date.now())/1000)),key=[p.h,p.street,p.seq].join("-");
     const river=p.open&&!p.res&&p.board.length===4,ms=p.remaining+mp.room.sync-Date.now();
     const beat=river&&ms>0&&ms<=3200?Math.min(3,left):0;
+    var current=p.toAct&&p.seconds&&!p.bots[p.toAct]&&document.querySelector(".pkspot.now");
+    if(current){
+      var duration=p.seconds+(p.bank[p.toAct]?15:0);
+      current.style.setProperty("--time",Math.max(0,Math.min(1,ms/(duration*1000))));
+      current.classList.toggle("urgent",left<=5);
+    }
     el.textContent=beat?"ริเวอร์ · "+beat:left+" วิ";
     if(beat&&mp.riverBeat!==key+"-"+beat){
       mp.riverBeat=key+"-"+beat;
@@ -5659,6 +5803,7 @@ h2.title{font-family:var(--display);font-weight:800;font-size:38px;line-height:1
     }
   }
   setInterval(pkCountdown,250);
+  var pkReveal=load("meow-poker-reveal",false)===true;
   var pkJokes=load("wongluea-poker-jokes",true);
   function pkAwards(p,nm){
     var ids=Object.keys(p.stats);
@@ -5681,6 +5826,7 @@ h2.title{font-family:var(--display);font-weight:800;font-size:38px;line-height:1
       '<button class="pill" data-panel="history">ย้อนหลัง</button><button class="pill" data-panel="chips">ยอดชิป</button>'+
       '<button class="pill" data-panel="rest">'+(away?'กลับมาเล่น':'พักการเล่น')+'</button><button class="pill" data-pkname>เปลี่ยนชื่อ</button></div>';
     if(waiting.length)h+='<p class="hint">'+waiting.map(function(id){return esc(nm(id))+(p.away.includes(id)?" · พัก":" · รอเข้าโต๊ะ")}).join(" / ")+'</p>';
+    h+='<label class="pkjoke"><input type="checkbox" id="pkReveal" '+(pkReveal?'checked':'')+'> เปิดไพ่ตัวเองบนเครื่องนี้ทุกครั้งที่แจก</label>';
     h+='<label class="pkjoke"><input type="checkbox" id="pkJokes" '+(pkJokes?'checked':'')+'> มุกพากย์ตามจังหวะเกม · ปิดเพื่อฟังเฉพาะเสียงแจ้งเกม</label>';
     if(p.ev)h+='<p class="pkreport">'+esc(p.ev)+'</p>';
     if(mp.host){
@@ -5702,6 +5848,10 @@ h2.title{font-family:var(--display);font-weight:800;font-size:38px;line-height:1
     return Object.keys(p.stacks).filter(function(id){return p.stacks[id]===0&&(p.bots[id]||mp.st.order.includes(id))});
   }
   function pkPanelBind(panel,p,nm){
+    if($("pkReveal"))$("pkReveal").onchange=function(){
+      pkReveal=this.checked;save("meow-poker-reveal",pkReveal);
+      mp.pkPeek=pkReveal&&!p.folded.includes(mp.me);mpRender(mpPeers());
+    };
     if($("pkJokes"))$("pkJokes").onchange=function(){pkJokes=this.checked;save("wongluea-poker-jokes",pkJokes)};
     panel.querySelectorAll("[data-panel]").forEach(function(b){b.onclick=function(){
       pkPanelOpen(b.dataset.panel,mp.room.table,nm);
@@ -5767,24 +5917,50 @@ h2.title{font-family:var(--display);font-weight:800;font-size:38px;line-height:1
     h+='<button class="pill" data-panel="awards">รางวัล</button><button class="pill" data-panel="chips">ยอดชิป</button></div>';
     return h+'</div>';
   }
+  // Pre-actions live on this screen for a single decision at an exact price.
+  // A raise, reconnect, hidden tab or street change discards the selection.
+  function pkPlanKey(p){
+    var id=mp.me;
+    if(!p||!p.party||!p.toAct||p.res||!p.seat.includes(id)||p.away.includes(id)||!pkPending(p,id)||
+       pkToCall(p,id)>=p.stacks[id]||!mp.room.connected?.())return "";
+    return [mp.code,id,p.h,p.street,p.cur,p.bets[id]||0].join("|");
+  }
+  function pkTryPlan(p){
+    if(!mp.pkPlan)return;
+    if(mp.pkPlan!==pkPlanKey(p)||document.hidden){mp.pkPlan="";return}
+    if(p.toAct===mp.me){
+      mp.pkPlan="";
+      mpAct(pkToCall(p,mp.me)?"pk:call":"pk:check");
+    }
+  }
+  document.addEventListener("visibilitychange",function(){
+    if(document.hidden&&mp.pkPlan){mp.pkPlan="";mpRender(mpPeers())}
+  });
   function pkDesk(p,nm){
     var me=mp.me,mine=p.hands[me],myTurn=p.toAct===me,away=p.away.includes(me),info=pkResultInfo(p);
     var winners=info?info.ids:p.res?p.res.win:[],five=[],focus=info&&p.res.pay[mp.focusId]?mp.focusId:winners[0];
     if(info)pkBest(p.board.concat(p.hands[focus]),five);
     var prev=mp.pkSeen&&mp.pkSeen.h===p.h?mp.pkSeen.b:0;
-    var board='<div class="pkboard">';
+    var pots=(p.open||p.res&&p.res.show)?pkPots(p):[];
+    var board='<div class="pkboard"><div class="pkpot"><i class="pkchips" aria-hidden="true"><i class="pkcoin"></i><i class="pkcoin"></i><i class="pkcoin"></i></i>กองกลาง <b>'+pkPot(p).toLocaleString()+'</b></div>';
     for(var i=0;i<5;i++){
       var c=p.board[i],extra=!c&&p.rabbit&&p.rabbit[i-p.board.length];
-      board+=pkCardHtml(c||extra,"mini"+(extra?" rabbit":pkCardClass(c,five))+(c&&i>=prev?" flip":""));
+      board+=c||extra?pkCardHtml(c||extra,"mini"+(extra?" rabbit":pkCardClass(c,five))+(c&&i>=prev?" flip":"")):'<span class="pkblank" aria-hidden="true"></span>';
     }
-    board+='<div class="pkpot">กองกลาง <b>'+pkPot(p).toLocaleString()+'</b></div></div>';
+    board+='<span class="pkbrand" aria-hidden="true">♠ &nbsp; TEXAS HOLD\'EM &nbsp; ♠</span></div>';
     var street=["ก่อนฟลอป","ฟลอป","เทิร์น","ริเวอร์","จบมือ"][p.street];
-    var h='<div class="pkdesk"><div class="pkfield"><div class="pkhead"><span>มือ '+p.h+' · '+street+'</span><span>บลายด์ '+p.sbAmt+' / '+p.bbAmt+'</span>';
+    var h='<div class="pkdesk'+(mp.pkRaise?" sizing":"")+'"><div class="pkfield"><div class="pkhead"><span>มือ '+p.h+' · '+street+'</span><span>บลายด์ '+p.sbAmt+' / '+p.bbAmt+'</span>';
     if(p.clock.min)h+='<button class="pkclock" id="pkClock" data-panel="tools"><strong id="pkLeft"></strong><i id="pkFill"></i></button>';
     if(p.res&&p.remaining!=null&&!away)h+='<span>แจกใน <b id="pkSec"></b></span>';
     h+='</div>'+pkArena(p,nm,board,five)+'</div><div class="pkdock">';
-    var status=p.res?(p.remaining!=null?"แจกมือใหม่":"จบมือ "+p.h):p.toAct?(myTurn?"ตาคุณ":nm(p.toAct)):p.ready==="show"?"เปิดไพ่":"เปิดใบต่อไป";
-    if(!p.res||away)h+='<div class="pkstrip"><span>'+esc(status)+'</span>'+(p.remaining!=null?'<strong id="pkSec"></strong>':'')+
+    if(mine&&!p.res)h+='<div class="pkbalance"><span>ชิปของคุณ</span><b>'+p.stacks[me].toLocaleString()+'</b><small>'+(p.stacks[me]/p.bbAmt).toLocaleString(undefined,{maximumFractionDigits:1})+' BB</small></div>';
+    if(pots.length>1)h+='<div class="pkpots">'+pots.map(function(pot,i){return '<span>'+(i?"กองข้าง "+i:"กองหลัก")+' <b>'+pot.amount.toLocaleString()+'</b></span>'}).join("")+'</div>';
+    if(p.refund)h+='<div class="pkline">คืนชิปส่วนเกินให้ '+esc(nm(p.refund.id))+' '+p.refund.amt.toLocaleString()+'</div>';
+    h+='<div class="pkfeed"><b>จังหวะล่าสุด</b>'+((p.moves||[]).length?p.moves.slice(-5).map(function(m){
+      return '<div><small>'+["ก่อนฟลอป","ฟลอป","เทิร์น","ริเวอร์"][m[0]]+'</small><span>'+esc(nm(m[1]))+'</span><strong>'+pkVerbs[m[2]]+(["allin","raise","call"].includes(m[2])?" "+m[3].toLocaleString():"")+'</strong></div>';
+    }).join(""):'<div>วางบลายด์แล้ว · เริ่มเดิมพัน</div>')+'</div>';
+    var status=p.res?(p.remaining!=null?"แจกมือใหม่":"จบมือ "+p.h):p.toAct?(myTurn?"ตาคุณ":"รอ "+nm(p.toAct)):p.ready==="show"?"เปิดไพ่":"เปิดใบต่อไป";
+    if(!p.res||away)h+='<div class="pkstrip'+(myTurn?' myturn':'')+'"><span>'+esc(status)+'</span>'+(p.remaining!=null?'<strong id="pkSec"></strong>':'')+
       (myTurn&&p.seconds&&!p.bank[me]?'<button type="button" class="pill" data-table="bank">+15 วิ</button>':'')+
       (away?'<button class="pill" data-return>กลับมาเล่น</button>':'')+'</div>';
     if(p.res)h+=pkResultDesk(p,nm,winners,focus);
@@ -5792,36 +5968,79 @@ h2.title{font-family:var(--display);font-weight:800;font-size:38px;line-height:1
       if(p.open&&p.chase&&p.board.length===4)
         h+='<p class="pkline riverOuts">'+esc(nm(p.chase.id))+' ลุ้นชนะเดี่ยว '+p.chase.outs.length+' ใบ · '+p.chase.outs.map(lcValue).join(" ")+'</p>';
       else if(p.open)h+='<p class="pkline">ออลอิน · ส่วนแบ่งกองโดยประมาณ</p>';
-      if((!p.open||p.folded.includes(me))&&!mp.pkRaise&&mine)h+=pkPeekHtml(p);
+      if((!p.open||p.folded.includes(me))&&mine)h+=pkPeekHtml(p);
       if(!mine)h+='<p class="pkline">'+(away?'พักอยู่ · เก็บชิปให้แล้ว':'รอเข้ามือถัดไป')+'</p>';
       if(myTurn&&!away)h+=pkBetChoices(p,true);
+      else if(pkPlanKey(p)){
+        var cost=pkToCall(p,me),plan=mp.pkPlan===pkPlanKey(p);
+        h+='<button class="pkplan" type="button" data-pkplan aria-pressed="'+plan+'"><b>'+(cost?'ตาม '+cost.toLocaleString():'เช็ก')+' ล่วงหน้า</b><small>'+(plan?'แตะเพื่อยกเลิก':'ถ้ามีคนเก จะยกเลิกให้')+'</small></button>';
+      }
       else if(mp.host&&!p.open&&p.ready)h+='<button class="pill pkdeal" data-pk'+(p.ready==="show"?'show':'deal')+'>เปิด'+(p.ready==="show"?'ไพ่ทุกคน':[' Flop',' Turn',' River'][p.street])+'</button>';
       if(!mp.pkRaise&&p.last){
         var last=p.last;
-        h+='<p class="pkline">'+esc(nm(last.p))+' · '+pkVerbs[last.a]+(last.amt?' '+p.bets[last.p]:'')+(last.timeout?' (หมดเวลา)':'')+'</p>';
+        h+='<p class="pkline">'+esc(nm(last.p))+' · '+pkVerbs[last.a]+(last.amt?' '+(last.to||p.bets[last.p]).toLocaleString():'')+(last.timeout?' (หมดเวลา)':'')+'</p>';
       }else if(!mp.pkRaise&&p.ev)h+='<p class="pkline">'+esc(p.ev)+'</p>';
     }
     return h+'<div class="pkquick"><button class="pill" data-panel="gif">แซว GIF</button><button class="pill" data-panel="fx">ปุ่มเสียง</button><button class="pill" data-panel="tools">เมนูโต๊ะ</button></div></div></div>';
   }
   function pkBetChoices(p,compact){
     var h="",me=mp.me,pot=pkPot(p),money=function(v){return (+v||0).toLocaleString()};
-    var call=pkToCall(p,me), stack=p.stacks[me], maxTo=(p.bets[me]||0)+stack, minTo=Math.min(pkMinRaiseTo(p),maxTo);
-    if(mp.pkTo==null||mp.pkToKey!==p.h+"|"+p.street+"|"+p.cur){ mp.pkTo=minTo; mp.pkToKey=p.h+"|"+p.street+"|"+p.cur; mp.pkRaise=false; }
+    var call=pkToCall(p,me), stack=p.stacks[me], bet=p.bets[me]||0, maxTo=bet+stack, minTo=Math.min(pkMinRaiseTo(p),maxTo);
+    var key=[p.h,p.street,p.seq||0,p.cur].join("|");
+    if(mp.pkTo==null||mp.pkToKey!==key){ mp.pkTo=minTo; mp.pkToKey=key; mp.pkRaise=false; }
     mp.pkTo=Math.max(minTo,Math.min(mp.pkTo,maxTo));
     if(!compact)h+='<div class="box" style="text-align:center"><small>ตาคุณ · ชิปของคุณ '+money(stack)+'</small>'+(call>0?'ต้องตามอีก <b>'+money(call)+'</b>':'ยังไม่มีใครเดิมพันเพิ่ม')+'</div>';
-    if(stack<=call) h+='<div class="pkact"><button class="btn" style="background:var(--line);color:var(--text)" type="button" data-pkact="fold">หมอบ</button><button class="btn" style="background:var(--vote)" type="button" data-pkact="allin">ออลอิน '+money(stack)+'</button></div>';
-    else {
-      h+='<div class="pkact"><button class="btn" style="background:var(--line);color:var(--text)" type="button" data-pkact="fold">หมอบ</button>'+
-         '<button class="btn" style="background:var(--dare)" type="button" data-pkact="'+(call>0?'call':'check')+'">'+(call>0?'ตาม '+money(call):'เช็ก')+'</button>'+
-         '<button class="btn" style="background:var(--never)" type="button" data-pkraisebox="1">'+(mp.pkRaise?'ปิด':'เพิ่ม…')+'</button></div>';
-      if(mp.pkRaise){
-        var potTo=Math.min(maxTo,p.cur+pot+call);
-        h+='<div class="pkraise"><div class="pkamt"><button type="button" data-pkstep="-1" aria-label="ลด">−</button><b>'+money(mp.pkTo)+'</b><button type="button" data-pkstep="1" aria-label="เพิ่ม">+</button></div>'+
-           '<div class="pkopts"><button type="button" class="pkopt" data-pkto="'+minTo+'">ขั้นต่ำ</button><button type="button" class="pkopt" data-pkto="'+Math.min(maxTo,Math.max(minTo,p.cur+Math.round(pot/2)))+'">½ กอง</button><button type="button" class="pkopt" data-pkto="'+Math.max(minTo,potTo)+'">เต็มกอง</button><button type="button" class="pkopt" data-pkto="'+maxTo+'">ออลอิน</button></div>'+
-           '<button class="btn big" style="background:var(--never)" type="button" data-pkact="'+(mp.pkTo>=maxTo?'allin':'raise')+'" data-amt="'+mp.pkTo+'">'+(mp.pkTo>=maxTo?'ออลอิน '+money(maxTo):'เพิ่มเป็น '+money(mp.pkTo))+'</button></div>';
-      }
+    var can=pkCanRaise(p,me),label=p.cur?"เก":"เดิมพัน",shove=stack<=call;
+    if(!mp.pkRaise||!can){
+      h+='<div class="pkact"><button class="btn" type="button" data-pkact="fold">หมอบ</button>'+
+         '<button class="btn" type="button" data-pkact="'+(shove?'allin':call?'call':'check')+'">'+(shove?'ออลอิน '+money(stack):call?'ตาม '+money(call):'เช็ก')+'</button>'+
+         (can?'<button class="btn" type="button" data-pkraisebox="1">'+(maxTo<=pkMinRaiseTo(p)?'ออลอิน…':label+'…')+'</button>':'')+'</div>';
+      if(!can&&!shove&&p.acted.includes(me)&&call&&p.cur-bet<p.minR)h+='<p class="pkline">เพิ่มไม่ถึงขั้นต่ำ · เลือกตามหรือหมอบ</p>';
+      return h;
     }
+    // A pot-sized raise first calls the outstanding amount, then raises by
+    // the new pot size. All controls describe the total wager on this street.
+    var targets=[["ขั้นต่ำ",minTo],["½ กอง",p.cur+Math.round((pot+call)/2)],["เต็มกอง",p.cur+pot+call],["ออลอิน",maxTo]];
+    h+='<div class="pkraise" data-paid="'+bet+'" data-label="'+label+'">'+
+       '<div class="pkamt"><button type="button" data-pkstep="-1" aria-label="ลดหนึ่งบิ๊กบลายด์">−</button>'+
+       '<input type="range" id="pkRange" aria-label="เลื่อนยอดรวมรอบนี้" min="'+minTo+'" max="'+maxTo+'" value="'+mp.pkTo+'">'+
+       '<button type="button" data-pkstep="1" aria-label="เพิ่มหนึ่งบิ๊กบลายด์">+</button>'+
+       '<input type="number" inputmode="numeric" id="pkAmount" aria-label="ยอดรวมรอบนี้" min="'+minTo+'" max="'+maxTo+'" value="'+mp.pkTo+'"></div>'+
+       '<div class="pkopts">'+targets.map(function(t){
+         var v=Math.max(minTo,Math.min(maxTo,t[1]));
+         return '<button type="button" class="pkopt" data-pkto="'+v+'" aria-label="'+t[0]+' '+money(v)+'" '+((v!==t[1]||minTo===maxTo&&t[0]!=="ออลอิน")?'disabled':'')+'>'+t[0]+'</button>';
+       }).join("")+'</div><div class="pksubmit"><button type="button" class="pill" data-pkraisebox>กลับ</button>'+
+       '<button class="btn" type="button" id="pkCommit" data-pkact="raise" data-amt="'+mp.pkTo+'"></button></div></div>';
     return h;
+  }
+  function pkBindAmount(){
+    var input=$("pkAmount"),range=$("pkRange"),send=$("pkCommit");
+    if(!input||!range||!send)return;
+    var box=input.closest(".pkraise"),lo=+input.min,hi=+input.max;
+    var opts=box.querySelectorAll("[data-pkto]"),steps=box.querySelectorAll("[data-pkstep]");
+    function update(v,typing){
+      var valid=Number.isSafeInteger(v)&&v>=lo&&v<=hi;
+      send.disabled=!valid;
+      input.setAttribute("aria-invalid",String(!valid));
+      if(!valid){
+        send.textContent="ใส่ยอด "+lo.toLocaleString()+" – "+hi.toLocaleString();
+        return;
+      }
+      mp.pkTo=v;range.value=v;if(!typing)input.value=v;
+      steps[0].disabled=v<=lo;steps[1].disabled=v>=hi;
+      opts.forEach(function(b){b.classList.toggle("on",!b.disabled&&+b.dataset.pkto===v)});
+      send.dataset.pkact=v===hi?"allin":"raise";send.dataset.amt=v;
+      send.textContent=(v===hi?"ออลอิน ":box.dataset.label+"เป็น ")+v.toLocaleString()+
+        (+box.dataset.paid?" · ลงอีก "+(v-box.dataset.paid).toLocaleString():"");
+    }
+    range.disabled=lo===hi;input.readOnly=lo===hi;
+    input.oninput=function(){update(input.valueAsNumber,true)};
+    input.onfocus=function(){input.select()};
+    range.oninput=function(){update(+range.value)};
+    range.onchange=function(){sfx("chips")};
+    opts.forEach(function(b){b.onclick=function(){update(+b.dataset.pkto);sfx("chips")}});
+    steps.forEach(function(b){b.onclick=function(){update(Math.max(lo,Math.min(hi,mp.pkTo+(+b.dataset.pkstep)*mp.st.poker.bbAmt)))}});
+    update(mp.pkTo);
   }
   function pkTotals(p,nm){
     var h="",pot=pkPot(p),money=function(v){return (+v||0).toLocaleString()};
@@ -5833,7 +6052,7 @@ h2.title{font-family:var(--display);font-weight:800;font-size:38px;line-height:1
     return h;
   }
   function mpPkHtml(p,nm){
-    if(!mp.pkSeen||mp.pkSeen.h!==p.h){mp.pkPeek=false;mp.pkRaise=false;mp.pkWarn="";}
+    if(!mp.pkSeen||mp.pkSeen.h!==p.h){mp.pkPeek=!!(p.party&&pkReveal&&!p.folded.includes(mp.me));mp.pkRaise=false;mp.pkToKey=null;mp.pkWarn="";}
     if(!p.stacks) return '<div class="box">เกมนี้เริ่มจากเวอร์ชันเก่า ให้เจ้าของห้องกด เปลี่ยนเกม แล้วเริ่มใหม่</div>'+(mp.host?'<button class="btn ghost" type="button" data-mplobby="1">เปลี่ยนเกม</button>':'');
     if(p.party){
       if(!mp.pkSeen||mp.pkSeen.h!==p.h)mp.focusId=null;
@@ -6255,6 +6474,13 @@ h2.title{font-family:var(--display);font-weight:800;font-size:38px;line-height:1
       var p=st.poker,panel=$("pkPanel");
       if(panel.open&&+panel.dataset.hand!==p.h&&panel.dataset.kind!=="fx")panel.close();
       pkPlacePop();
+      body.querySelectorAll("[data-pkplan]").forEach(function(b){b.onclick=function(){
+        if(!b.isConnected||!mp.room?.table||mp.room.table.toAct===mp.me)return;
+        var key=pkPlanKey(mp.room.table);
+        if(!key||key!==pkPlanKey(p))return;
+        mp.pkPlan=mp.pkPlan===key?"":key;
+        mpRender(mpPeers());
+      }});
       body.querySelectorAll("[data-seat]").forEach(function(b){b.onclick=function(){
         var id=b.dataset.seat;
         if(id===mp.me)pkPanelOpen("tools",mp.room.table,nm);else pkPanelOpen("gif",mp.room.table,nm,id);
@@ -6302,12 +6528,11 @@ h2.title{font-family:var(--display);font-weight:800;font-size:38px;line-height:1
     body.querySelectorAll("[data-pkrebuy]").forEach(function(b){b.onclick=function(){mpPkRebuy(b.dataset.pkrebuy)}});
     body.querySelectorAll("[data-pksum]").forEach(function(b){b.onclick=function(){mp.pkSum=!mp.pkSum; mpRender(mpPeers());}});
     body.querySelectorAll("[data-pkraisebox]").forEach(function(b){b.onclick=function(){mp.pkRaise=!mp.pkRaise; mpRender(mpPeers());}});
-    body.querySelectorAll("[data-pkto]").forEach(function(b){b.onclick=function(){mp.pkTo=+b.dataset.pkto; sfx("chips"); mpRender(mpPeers());}});
-    body.querySelectorAll("[data-pkstep]").forEach(function(b){b.onclick=function(){ var p=mp.st.poker; mp.pkTo+=(+b.dataset.pkstep)*p.bbAmt; mpRender(mpPeers()); }});
+    pkBindAmount();
     body.querySelectorAll("[data-pkdeal]").forEach(function(b){b.onclick=mpPkDeal});
     body.querySelectorAll("[data-pkshow]").forEach(function(b){b.onclick=mpPkShow});
     body.querySelectorAll("[data-pkpeek]").forEach(function(b){b.onclick=function(){ mp.pkPeek=!mp.pkPeek; sfx("flip"); mpRender(mpPeers()); }});
-    body.querySelectorAll("[data-pkact]").forEach(function(b){b.onclick=function(){ b.disabled=true; mp.pkRaise=false; mpAct("pk:"+b.dataset.pkact+(b.dataset.amt?":"+b.dataset.amt:"")); }});
+    body.querySelectorAll("[data-pkact]").forEach(function(b){b.onclick=function(){ if(!b.isConnected||b.disabled)return; b.disabled=true; mp.pkRaise=false; mpAct("pk:"+b.dataset.pkact+(b.dataset.amt?":"+b.dataset.amt:"")); }});
     body.querySelectorAll("[data-mptap]").forEach(function(b){
       function tap(e){
         if(!b.isConnected||mp.st?.g!=="fast"||mp.st.fast.ph!=="go")return;
