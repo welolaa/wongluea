@@ -17,7 +17,7 @@ function publicCards(cards){
 function validEntries(p,entries){
   if(!Array.isArray(entries)||entries.length<2||entries.length>p.seat.length)return null;
   const ids=entries.map(e=>e?.id);
-  if(!uniqueMembers(ids,p.seat)||entries.some(e=>!Array.isArray(e.cards)||e.cards.length!==2))return null;
+  if(!uniqueMembers(ids,p.seat)||p.notes?.some(n=>n.a==="fold"&&ids.includes(n.id))||entries.some(e=>!Array.isArray(e.cards)||e.cards.length!==2))return null;
   return publicCards(p.board.concat(...entries.map(e=>e.cards)));
 }
 // Compare all 21 five-card combinations. Suits never break a tie.
@@ -53,7 +53,7 @@ class Monitor{
     this.since=Date.now();this.carried=0;this.paused=false;
     const all=names.map((_,i)=>i);
     this.around=d.around!==false;
-    this.p={monitor:true,names,all,order:all,seat:all,next:all,h:d.hand,dealer:d.dealer,board:[],showdown:null,
+    this.p={monitor:true,names,all,notes:[],faces:all,order:all,seat:all,next:all,h:d.hand,dealer:d.dealer,board:[],showdown:null,
       sbBase:d.sb,bbBase:d.bb,minutes:d.minutes,level:0,levelStart:0,force:false,
       handStart:0,shot:null,wins:all.map(()=>0),history:[],count:0,action:"begin",duel:null,
       stats:all.map(()=>({solo:0,shared:0,run:0,best:0,comebacks:0}))};
@@ -88,18 +88,53 @@ class Monitor{
     p.showdown=compare(p,p.duel.rows);
     p.action="river";this.publish();
   }
+  // A real table may skip any action. Keep the operator's public notes, not chip balances.
+  floor(){
+    const p=this.p,street=p.board.length,notes=p.notes||[],pos=this.positions();
+    const {sb,bb}=this.blinds(0),paid=p.names.map(()=>0),out=[],locked=[];
+    if(!street){paid[pos.sbSeat]=sb;paid[pos.bbSeat]=bb}
+    let next=street?pos.post:pos.first,high=street?0:bb,raised=false;
+    for(const n of notes){
+      if(n.a==="fold")out.push(n.id);
+      if(n.a==="allin")locked.push(n.id);
+      if(n.street!==street)continue;
+      if(n.to>high){raised=true;high=n.to}
+      if(n.to)paid[n.id]=n.to;
+      next=p.seat[(p.seat.indexOf(n.id)+1)%p.seat.length];
+    }
+    const i=p.seat.indexOf(next);
+    next=p.seat.slice(i).concat(p.seat.slice(0,i)).find(id=>!out.includes(id)&&!locked.includes(id))??null;
+    return {high,raised,paid,out,locked,next,last:notes.at(-1)||null,clock:p.shot==null?null:p.thinker??null};
+  }
+  note(d,now){
+    const p=this.p,{id,a}=d,f=this.floor();
+    if(p.showdown||p.duel||!p.seat.includes(id)||f.out.includes(id)||f.locked.includes(id)||
+      !["call","raise","check","fold","allin"].includes(a)||(p.notes?.length||0)>=120)return false;
+    const to=d.to??0;
+    if(!integer(to,0,999999999)||p.seat.length-f.out.length<2)return false;
+    if(a==="call"&&(!f.high||to!==f.high||f.paid[id]>=to))return false;
+    if(a==="raise"&&to<=f.high||a==="allin"&&to<=f.paid[id])return false;
+    if((a==="check"||a==="fold")&&to||a==="check"&&f.paid[id]<f.high)return false;
+    const think=p.thinker===id&&p.shot!=null?Math.min(30,Math.max(0,Math.floor((this.elapsed(now)-p.shot+30000)/1000))):0;
+    const n={id,a,to,think,street:p.board.length,up:a==="raise"&&f.raised};
+    p.notes=(p.notes||[]).concat(n);
+    p.shot=null;p.thinker=null;
+    return true;
+  }
   finish(d,now){
     const p=this.p,ids=d.winners;
-    if(!uniqueMembers(ids,p.seat)||!["show","fold","skip"].includes(d.reason))return false;
+    if(!uniqueMembers(ids,p.seat)||p.notes?.some(n=>n.a==="fold"&&ids.includes(n.id))||!["show","fold","skip"].includes(d.reason))return false;
     if(d.reason==="skip"?(ids.length||d.pot!=null):!ids.length)return false;
     if(d.reason==="fold"&&ids.length!==1)return false;
     if(d.rank!=null&&(d.reason!=="show"||!integer(d.rank,0,9)))return false;
     if(d.pot!=null&&!integer(d.pot,1,999999999))return false;
     const time=this.elapsed(now),b=this.blinds(time);
     // Keep exactly one undo point, including the expired level and any evicted entry.
-    this.saved={...p,history:p.history.slice(),wins:p.wins.slice(),shot:null};
+    this.saved={...p,thinker:null,history:p.history.slice(),wins:p.wins.slice(),shot:null};
     const row={h:p.h,dealer:p.dealer,...this.positions(),sb:b.sb,bb:b.bb,winners:ids,
       board:p.board,showdown:p.showdown,allin:!!p.duel,
+      notes:p.notes||[],played:p.seat,bluff:d.bluff===true&&d.reason==="fold",
+      odds:p.duel?.rows.map(r=>({id:r.id,wins:r.wins,total:p.duel.total,leading:p.duel.leaders.includes(r.id)})),
       reason:d.reason,rank:d.rank??null,pot:d.pot??null,seconds:Math.floor((time-p.handStart)/1000)};
     p.history.unshift(row);if(p.history.length>100)p.history.pop();
     for(const i of ids)p.wins[i]++;
@@ -109,7 +144,7 @@ class Monitor{
       return {solo:s.solo+Number(solo),shared:s.shared+Number(won&&!solo),run,best:Math.max(s.best,run),
         comebacks:s.comebacks+Number(!!(solo&&p.duel&&!p.duel.leaders.includes(id)))};
     });
-    p.count++;p.h++;p.handStart=time;p.shot=null;
+    p.notes=[];p.thinker=null;p.count++;p.h++;p.handStart=time;p.shot=null;
     if(b.due){p.level++;p.levelStart=time;}
     p.force=false;p.seat=p.next;
     const start=p.order.indexOf(p.dealer)+1;
@@ -122,6 +157,23 @@ class Monitor{
     if(!this.active||d.cmd!=="desk"||d.rev!==this.rev||(!owner&&member.id!==this.remote))return false;
     if(this.pending&&d.op!=="cancelRiver"&&d.op!=="lobby")return false;
     switch(d.op){
+      case "note":
+        if(!this.note(d,now))return false;
+        break;
+      case "eraseNote":
+        if(!p.notes?.length||p.showdown||p.duel)return false;
+        p.notes=p.notes.slice(0,-1);break;
+      case "spotClock":
+        if(p.showdown||p.duel||d.id!==null&&(this.paused||!p.seat.includes(d.id)||this.floor().out.includes(d.id)||this.floor().locked.includes(d.id)))return false;
+        p.thinker=d.id;p.shot=d.id===null?null:this.elapsed(now)+30000;break;
+      case "gag":
+        if(!integer(d.index,0,10))return false;
+        p.gag=d.index;break;
+      case "silence":break;
+      case "recordWin":
+        if(p.showdown||p.duel||!p.seat.includes(d.id)||this.floor().out.includes(d.id)||
+           !this.finish({winners:[d.id],reason:"fold",pot:d.pot,bluff:d.bluff===true},now))return false;
+        break;
       case "around":
         if(!owner||typeof d.value!=="boolean")return false;
         this.around=d.value;break;
@@ -142,16 +194,22 @@ class Monitor{
       case "level":if(p.level===PK_LEVELS.length-1)return false;p.force=!p.force;break;
       case "shot":
         if(![0,30,60].includes(d.seconds)||this.paused&&d.seconds)return false;
+        p.thinker=null;
         p.shot=d.seconds?this.elapsed(now)+d.seconds*1000:null;break;
       case "seats":
         if(!uniqueMembers(d.ids,p.all)||d.ids.length<2)return false;
         p.next=p.order.filter(i=>d.ids.includes(i));break;
       case "layout":
         if(p.showdown||!uniqueMembers(d.order,p.all)||d.order.length!==p.all.length||!p.seat.includes(d.dealer))return false;
+        if(p.notes?.length&&d.dealer!==p.dealer)return false;
+        if(d.faces!=null){
+          if(!Array.isArray(d.faces)||d.faces.length!==p.names.length||!d.faces.every(i=>integer(i,0,9)))return false;
+          p.faces=d.faces.slice();
+        }
         p.order=d.order.slice();p.seat=p.order.filter(id=>p.seat.includes(id));
         p.next=p.order.filter(id=>p.next.includes(id));p.dealer=d.dealer;break;
       case "board":
-        if(p.showdown||!Array.isArray(d.cards)||![0,3,4,5].includes(d.cards.length)||!publicCards(d.cards))return false;
+        if(p.showdown||!Array.isArray(d.cards)||![0,3,4,5].includes(d.cards.length)||!publicCards(d.cards)||p.notes?.some(n=>n.street>d.cards.length))return false;
         if(p.duel){
           if(!publicCards(d.cards.concat(...p.duel.rows.map(e=>e.cards))))return false;
           if(d.cards.length===5){
@@ -161,6 +219,7 @@ class Monitor{
           }
           p.duel=odds(d.cards,p.duel.rows);
         }
+        if(p.board.length!==d.cards.length){p.shot=null;p.thinker=null}
         p.board=d.cards.slice();break;
       case "judge":{
         const result=compare(p,d.entries);
@@ -173,6 +232,7 @@ class Monitor{
         p.showdown=null;
         if(p.duel){p.board=p.board.slice(0,4);p.duel=odds(p.board,p.duel.rows)}
         break;
+      case "recordShow":
       case "save":
         if(!p.showdown||!this.finish({winners:p.showdown.winners,rank:p.showdown.rank,reason:"show",pot:d.pot},now))return false;
         break;
@@ -193,7 +253,7 @@ class Monitor{
   publish(){this.rev++;this.changed();}
   view(id){
     const time=this.elapsed(Date.now()),p=this.p;
-    return {...p,around:this.around,...this.positions(),...this.blinds(time),rev:this.rev,elapsed:time,paused:this.paused,
+    return {...p,floor:this.floor(),around:this.around,...this.positions(),...this.blinds(time),rev:this.rev,elapsed:time,paused:this.paused,
       revealLeft:this.pending?Math.max(1,this.pending.until-Date.now()):0,
       remote:this.remote,control:id===this.room.owner.id||id===this.remote,canUndo:!!this.saved};
   }

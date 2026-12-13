@@ -119,8 +119,9 @@ test("dealer clock measures individual decisions, even on new streets and re-rai
 test("spoken actions are short, never announce ranks, and skip automatic and bot jokes",()=>{
   const h=read("index.html"),calls=[];
   const fx=[];
-  const ctx={...w,mp:{me:"spectator",code:"1234"},pkJokes:true,afterFx:(_,f)=>f(),sfx:k=>fx.push(k),clearSound(){},
+  const ctx={...w,mp:{me:"spectator",code:"1234"},pkJokes:true,mixer:{fxOn:true,fxVol:65},pkClip:null,pokerSources:new Set(),afterFx:(_,f)=>f(),sfx:k=>fx.push(k),clearSound(){},
     rnd:a=>a[0],tableSay:words=>calls.push(Array.from(words))};
+  vm.runInNewContext(h.slice(h.indexOf("  function pokerClipActive("),h.indexOf("  function clearSound(")),ctx);
   vm.runInNewContext(h.slice(h.indexOf("  function mpPkSounds("),h.indexOf("\n  }",h.indexOf("  function mpPkSounds("))+4),ctx);
   const p={...make(),party:true,bots:{},bank:{},away:[],offline:[],ev:"โพแดง",seq:0};
   const out=()=>{calls.length=0;ctx.mpPkSounds(p,false);return calls.flat()};
@@ -156,6 +157,8 @@ test("monitor narrates streets and categories without reading cards, kicker, or 
   const h=read("index.html"),calls=[];
   const ctx={...w,rnd:a=>a[0],mp:{},liveLast:null,liveVoice:true,laFun:true,clearSound(){},loadVoice(){},
     laSplash(){},laJoke:()=>({line:"unwanted"}),afterFx:(delay,f)=>f(),sfx:(...args)=>sounds.push(args),laName:(_,id)=>"seat"+id,liveSpeak:a=>calls.push(Array.from(a))};
+  Object.assign(ctx,{pkClip:null,mixer:{fxOn:true,fxVol:65},pokerSources:new Set()});
+  vm.runInNewContext(h.slice(h.indexOf("  function pokerClipActive("),h.indexOf("  function clearSound(")),ctx);
   vm.runInNewContext(h.slice(h.indexOf("  function liveAudio("),h.indexOf("\n  }",h.indexOf("  function liveAudio("))+4),ctx);
   const sounds=[],p={rev:0,board:[],history:[],h:1,level:1};
   const play=action=>{p.action=action;p.rev++;ctx.liveAudio(p);return calls.pop()};

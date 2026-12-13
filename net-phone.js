@@ -2,7 +2,7 @@
    RTC carries ordered game messages directly, without a STUN/TURN relay. */
 (function(){
   "use strict";
-  const engine=window.WLPhone={open,randomInt};
+  const engine=window.WLPhone=Object.assign(window.WLPhone||{},{open,randomInt});
   const token=n=>Array.from(crypto.getRandomValues(new Uint8Array(n)),b=>b.toString(16).padStart(2,"0")).join("");
   function randomInt(min,max){
     if(max===undefined){max=min;min=0}
@@ -18,7 +18,7 @@
       import("./room-core.js?v=d60cc125539e"),import("./net.js?v=d3b02feb4c5a"),
       import("./phone-engine/poker.js?v=63aca42187a5"),
       import("./phone-engine/alibi.js?v=6e05e37b0a40").then(()=>import("./phone-engine/night.js?v=040108872a27")),
-      import("./phone-engine/odds.js?v=4ae947fc21c0").then(()=>import("./phone-engine/monitor.js?v=c663498661aa"))
+      import("./phone-engine/odds.js?v=4ae947fc21c0").then(()=>import("./phone-engine/monitor.js?v=a4534cb5428f"))
     ]).catch(err=>{assets=null;throw err});
   }
   async function description(pc,offer){

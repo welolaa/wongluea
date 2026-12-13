@@ -42,7 +42,7 @@ const server = http.createServer((req, res) => {
     if(local&&!direct){res.writeHead(403);return res.end()}
     const {directory,rooms}=local?nearby:online;
     res.writeHead(200, { "content-type": "application/json", "cache-control": "no-store" });
-    return res.end(JSON.stringify(p === "/rooms.json" ? {rooms: directory()} : {ws:"/ws", rooms:rooms.size+(local?0:phones.count()), directory:true, lan:direct, lanOnly, phone:!lanOnly, google:!!auth}));
+    return res.end(JSON.stringify(p === "/rooms.json" ? {rooms: directory()} : {ws:"/ws", rooms:rooms.size+(local?0:phones.count()), remotes:local&&!lanOnly?0:desks.count(), directory:true, lan:direct, lanOnly, phone:!lanOnly, google:!!auth}));
   }
   if (/(^|\/)\./.test(p) || /^\/(server|tools)\//.test(p)) { res.writeHead(404); return res.end(); } // no .git, no server code
   if (p.endsWith("/")) p += "index.html";
@@ -59,7 +59,8 @@ const server = http.createServer((req, res) => {
 
 // Independent relays keep codes, PINs, names, seat tokens and broadcasts in their own network.
 const online=roomService(), nearby=roomService(), phones=phoneDirectory(auth);
-const hubs=[online.wss,nearby.wss,phones.wss];
+const desks=require("./desk-link").deskLinks();
+const hubs=[online.wss,nearby.wss,phones.wss,desks.wss];
 for(const hub of hubs)hub.on("connection",ws=>{
   ws.alive=true;
   ws.on("pong",()=>{ws.alive=true});
@@ -75,11 +76,13 @@ server.on("close",()=>clearInterval(heartbeat));
 server.on("upgrade",(req,socket,head)=>{
   let url;
   try{url=new URL(req.url,"http://x")}catch{return socket.destroy()}
+  const desk=url.searchParams.get("desk")==="1";
   const local=url.searchParams.get("lan")==="1";
-  if(url.pathname!=="/ws"||(lanOnly&&!local)||(local&&!lan.direct(req,lanOnly)))return socket.destroy();
+  if(url.pathname!=="/ws"||(lanOnly&&!local&&!desk)||((local||lanOnly)&&!lan.direct(req,lanOnly)))return socket.destroy();
   const phone=url.searchParams.get("phone")==="1";
+  if(desk&&(phone||local||!phones.allowed(req)))return socket.destroy();
   if(phone&&(local||lanOnly||!phones.allowed(req)))return socket.destroy();
-  const {wss}=phone?phones:local?nearby:online;
+  const {wss}=desk?desks:phone?phones:local?nearby:online;
   wss.handleUpgrade(req,socket,head,ws=>wss.emit("connection",ws,req));
 });
 

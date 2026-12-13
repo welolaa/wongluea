@@ -44,7 +44,7 @@ async function until(test) {
   assert.fail("Timed out waiting for " + test);
 }
 
-async function join(name, code, sober=false, staleData=false, listen=false) {
+async function join(name, code, sober=false, staleData=false, listen=false, deskSocket=null) {
   const { window:w } = new JSDOM(html, {
     url:"https://example.test/" + (code ? "?room="+code : ""),
     runScripts:"outside-only", pretendToBeVisual:true
@@ -61,6 +61,14 @@ async function join(name, code, sober=false, staleData=false, listen=false) {
   });
   w.fetch = () => Promise.reject(new Error("offline"));
   w.Peer = FakePeer;
+  if(deskSocket){
+    w.WebSocket=deskSocket;
+    w.WLPhone={};
+    w.HTMLDialogElement.prototype.showModal=function(){this.open=true};
+    w.HTMLDialogElement.prototype.close=function(){
+      if(this.open){this.open=false;this.dispatchEvent(new w.Event("close"))}
+    };
+  }
   const calls=[],effects=[];
   if(listen){
     // Exercise the real clip index and lazy loader without a sound device.
@@ -69,7 +77,7 @@ async function join(name, code, sober=false, staleData=false, listen=false) {
       state="running";currentTime=0;
       createGain(){return node();}
       decodeAudioData(buf,ok){ok({key:lookup.get(Buffer.from(buf).toString("base64")),duration:.01});}
-      createBufferSource(){return {...node(),playbackRate:{},stop(){},start(){const key=this.buffer.key;if(key?.fx)effects.push(key.fx);else calls.push(key)}}}
+      createBufferSource(){return {...node(),playbackRate:{},stop(){},start(){const key=this.buffer.key;if(key?.fx)effects.push(key.fx);else calls.push(key);if(w._holdFX&&key?.fx)w._held=this;else queueMicrotask(()=>this.onended?.())}}}
     };
     w._indexAudio=id=>{
       if(id.startsWith("tablefx"))for(const [fx,url] of Object.entries(w.WL_CLIPS[id]))lookup.set(url.split(",")[1],{fx});
@@ -95,6 +103,7 @@ async function join(name, code, sober=false, staleData=false, listen=false) {
     if (ms===3400) { finish=fn; return 0; }
     return delay(fn,ms,...rest);
   };
+  if(deskSocket)w.eval(read("tabletop.js"));
   for (const script of scripts) {
     w.eval(script);
     if (staleData && script===scripts[0]) {
@@ -102,6 +111,10 @@ async function join(name, code, sober=false, staleData=false, listen=false) {
     }
   }
   await until(()=>find("#entry.on")&&!find("#enterGame").disabled);
+  if(deskSocket){
+    w.eval(read("server/odds.js"));w.eval(read("server/monitor.js"));
+    return {w,find,click};
+  }
   find("#entryName").value=name;
   click("#enterGame");
   if(!code){
@@ -165,6 +178,28 @@ async function aroundTableAudio(){
   console.log("PASS table speaker on host only, vibration on guest, live switches in both directions");
 }
 
+async function nonInterruptingMoves(){
+  const a=await join("จอกลาง",null,false,false,true);
+  const b=await join("รีโมต",a.find("#mpCodeTxt").textContent,false,false,true);
+  await until(()=>!a.find("[data-pkstart]").disabled);
+  a.click("#pkAround");a.click("[data-pkstart]");
+  await until(()=>a.calls.includes(a.w.PK_MIC.extra));
+  const before=a.calls.length;
+  a.w._holdFX=true;
+  a.click("[data-pkpeek]");
+  await until(()=>a.w._held?.buffer?.key?.fx==="flip");
+  a.click('[data-pkact="call"]');
+  await until(()=>b.find('[data-pkact="check"]'));
+  b.click('[data-pkact="check"]');
+  await until(()=>a.find("[data-pkdeal]"));
+  assert.equal(a.calls.length,before);
+  a.w._holdFX=false;a.w._held.onended();await pause();
+  assert.equal(a.calls.length,before,"no stale action clips after sound ends");
+  a.click("[data-pkdeal]");
+  await until(()=>a.calls.includes(a.w.PK_MIC.flop));
+  b.click("#mpLeave");a.click("#mpLeave");
+  console.log("PASS uninterrupted table effect and silent online actions without stale playback");
+}
 async function pokerAudio(){
   const a=await join("เจ้าบ้าน",null,false,false,true);
   const b=await join("เพื่อน",a.find("#mpCodeTxt").textContent,false,false,true);
@@ -353,11 +388,68 @@ async function humanOnlyAndRules(){
   guest.click("#mpLeave");a.click("#mpLeave");
   console.log("PASS spy needs three people, guests can read and hear individual rules without bots");
 }
+async function privateDesk(){
+  const hub=require("../server/desk-link").deskLinks();
+  let sockets=0;
+  class FakeSocket {
+    constructor(url){
+      assert.equal(new URL(url).search,"?desk=1");
+      sockets++;
+      const ws=this.server=new EventEmitter();
+      ws.readyState=this.readyState=1;
+      ws.close=()=>this.close();
+      ws.send=data=>queueMicrotask(()=>this.onmessage?.({data}));
+      hub.wss.emit("connection",ws);
+      queueMicrotask(()=>this.onopen?.());
+    }
+    send(data){queueMicrotask(()=>this.server.emit("message",data,false))}
+    close(){
+      if(this.readyState!==1)return;
+      this.readyState=3;
+      queueMicrotask(()=>{this.server.readyState=3;this.server.emit("close");this.onclose?.()});
+    }
+  }
+  const host=await join("",null,false,false,false,FakeSocket);
+  const phone=await join("",null,false,false,false,FakeSocket);
+  host.click("#entry [data-desk-start]");
+  host.find("#lmNames").value="บี, ต้น, ออม";
+  host.find("#lmNames").dispatchEvent(new host.w.Event("input"));
+  host.click("#lmStart");
+  await until(()=>host.find(".liveBoard"));
+  assert.equal(sockets,0,"No relay until the user requests a remote");
+  host.click("[data-live=pair]");
+  await until(()=>host.find("#deskPair .pin"));
+  phone.click("#entry [data-desk-join]");
+  phone.find("#padCode").value=host.find("#deskPair .pin").textContent;
+  phone.click("#padJoin button");
+  await until(()=>host.find("[data-live=allow]")&&phone.find("#padWrap .pin"));
+  assert.equal(host.find("#deskPair .pin").textContent,phone.find("#padWrap .pin").textContent);
+  host.click("[data-live=allow]");
+  await until(()=>phone.find("[data-live=board]"));
+  phone.click("[data-live=board]");
+  for(const card of ["As","Ks","Qs"])phone.click('[data-lcvalue="'+card+'"]');
+  phone.click("#lcPublish");
+  await until(()=>host.find("[data-live=board]").textContent==="เปิดเทิร์น");
+  await until(()=>phone.find("[data-live=board]")?.textContent==="เปิดเทิร์น");
+  phone.click("[data-live=board]");
+  host.click("[data-live=pause]");
+  await until(()=>!phone.find("#pkPanel").open);
+  phone.click("[data-live=leave]");
+  await until(()=>hub.count()===0);
+  assert.ok(host.find(".liveBoard"));
+  host.click("#mpLeave");host.click("[data-live=end]");host.click("[data-live=end]");
+  assert.ok(host.find("#entry.on"));
+  assert.equal(host.w.MeowTable.read("table"),null);
+  console.log("PASS anonymous single tablet, approved card remote, stale edit, disconnect and end");
+}
+
 async function run() {
+  await privateDesk();
   const version=require("node:crypto").createHash("sha256").update(read("data.js").replace(/\r\n/g,"\n")).digest("hex").slice(0,12);
   assert.ok(html.includes('src="data.js?v='+version+'"'), "Update the data.js cache version to "+version);
   await staleLobby();
   await pokerAudio();
+  await nonInterruptingMoves();
   await aroundTableAudio();
   await departingPlayers();
   await otherGameAudio();
