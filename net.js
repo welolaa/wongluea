@@ -32,6 +32,7 @@
     return view;
   }
   if(typeof window==="undefined"&&typeof module!=="undefined"){module.exports={guestView:guestView};return}
+  if(window.WLPhone&&window.WLNet){window.WLPhone.guestView=guestView;return}
   var PREFIX = "wongluea-v1-";
   var PEER_OPTS = { debug: 0, config: { iceServers: [
     { urls: "stun:stun.l.google.com:19302" }, { urls: "stun:stun1.l.google.com:19302" } ] } };

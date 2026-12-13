@@ -1,11 +1,11 @@
 "use strict";
 // Only the dealer holds the deck. Views below are built separately for every seat.
-const { randomInt } = require("node:crypto");
+const { randomInt } = typeof module!=="undefined"?require("node:crypto"):globalThis.WLPhone;
 const {
   PK_R,POKER_EVENTS,wlS,pkBest,pkCmp,pkName,pkNewHand,pkAct,pkSettle,pkCancel,
   pkClock,pkClockChange,pkClockLeft,pkClockNext,pkBlind,pkLive,pkToCall,
   pkNextStreet,pkResultInfo,pkMinRaiseTo,pkRebuy,pkPot
-} = require("../data.js");
+} = typeof module!=="undefined"?require("../data.js"):globalThis;
 const deck = [..."shdc"].flatMap(s=>[...PK_R].map(r=>r+s));
 const styles=["tight","bold","bluff"];
 const botNames=["ปิง","มีนา","ต้น","บัว","เก้า"];
@@ -276,4 +276,5 @@ class Table{
       stats:this.stats,history:this.history,offline:p.seat.filter(key=>!this.bots[key]&&!this.room.members.get(key)?.ws)};
   }
 }
-module.exports={Table,equity,decide};
+if(typeof module!=="undefined")module.exports={Table,equity,decide};
+else Object.assign(globalThis.WLPhone,{Table,equity,decide});

@@ -2,7 +2,7 @@
    Same shape as net.js: join(name, {host, name}) -> {peers, presence, onPeers, connected, leave}. */
 (function(){
   function clone(o){ return JSON.parse(JSON.stringify(o || {})); }
-  function wsUrl(lan){ return (location.protocol === "https:" ? "wss://" : "ws://") + location.host + location.pathname.replace(/[^\/]*$/, "") + (lan?"ws?lan=1":"ws"); }
+  function wsUrl(lan){ return (location.protocol === "https:" ? "wss://" : "ws://") + location.host + location.pathname.replace(/[^\/]*$/, "") + (lan==="phone"?"ws?phone=1":lan?"ws?lan=1":"ws"); }
 
   // Keep a nickname on the same connection from the room list through joining.
   function watch(name, onList, onName, onProfile, lan){
@@ -45,7 +45,7 @@
     opts = opts || {};
     var code = String(roomName).replace(/^wl-/, ""), isHost = !!opts.host, myName = String(opts.name || "");
     var pin = opts.pin || "", resume = opts.resume || null, listed = opts.listed === true;
-    var lan=!!opts.lan, lobby = opts.watch, onName = opts.onName, onSound=opts.onSound, onReaction=opts.onReaction, onTableError=opts.onTableError;
+    var lan=opts.lan, lobby = opts.watch, onName = opts.onName, onSound=opts.onSound, onReaction=opts.onReaction, onTableError=opts.onTableError;
     var night=opts.night?1:0, alibi=opts.alibi?1:0, onProfile=opts.onProfile;
     opts = null;
     var me = null, ws = null, pres = {}, mine = { nm: myName, c: code }, handlers = [], errHandlers = [];
@@ -100,7 +100,8 @@
       var first = true;
       function connect(){
         if (closed) return;
-        ws = (lobby && lobby.take()) || new WebSocket(wsUrl(lan));
+        const wire=(lobby && lobby.take()) || new WebSocket(wsUrl(lan));
+        ws=lan==="phone"?window.WLPhone.open(wire,wsUrl(lan),isHost,code):wire;
         lobby = null;
         ws.onopen = function(){
           if (closed) return ws.close();
@@ -136,7 +137,10 @@
             if((was||api.table)&&pres[me]){
               mine=clone(pres[me]);isHost=mine.r==="host";
             }else if(me)pres[me]=clone(mine);
-            if(api.table){api.sync=Date.now();remember({lan:lan,code:code,name:myName,host:isHost,resume:resume});}
+            if(api.table){
+              api.sync=Date.now();
+              remember(lan==="phone"&&isHost?null:{lan:lan,code:code,name:myName,host:isHost,resume:resume});
+            }
             else remember(null);
             changed();done(true,api);
           }
@@ -155,7 +159,7 @@
         };
         if(ws.readyState === 1) ws.onopen();
       }
-      setTimeout(function(){ if (!settled){ closed = true; try{ ws && ws.close(); }catch(e){} done(false, { code: "timeout" }); } }, 12000);
+      setTimeout(function(){ if (!settled){ closed = true; try{ ws && ws.close(); }catch(e){} done(false, { code: "timeout" }); } }, lan==="phone"?18000:12000);
       connect();
     });
   }

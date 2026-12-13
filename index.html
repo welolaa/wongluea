@@ -294,7 +294,7 @@ h2.title{font-family:var(--display);font-weight:800;font-size:38px;line-height:1
               <g transform="rotate(14 101 85)"><rect x="74" y="47" width="57" height="81" rx="10" fill="#25203e"/><rect x="80" y="54" width="45" height="62" rx="5" fill="#bba7ff"/><path d="M100 122h6" stroke="#fff4d8"/><path fill="#fff4d8" d="M88 90q1-4 7-4l6-8q3-3 6 2l4 6q6 2 6 6t-7 5q-9-3-15 0-8 0-7-7Z"/><path stroke-width="5" d="M88 80v.1m8-9v.1m13-1v.1m9 9v.1"/></g>
               <path stroke-width="5.5" d="M73 17q26-21 52 0M82 26q17-14 34 0M92 35q7-6 14 0"/><path d="M12 25h12m-6-6v12m119 10h11m-5.5-5.5v11"/>
             </svg>
-            <span class="routeText"><b>ห้อง LAN</b><span>เล่นกับคนใน Wi-Fi เดียวกัน</span></span>
+            <span class="routeText"><b>ห้อง LAN</b><span id="lanSubtitle">เล่นกับคนใน Wi-Fi เดียวกัน</span></span>
             <span class="routeGo">สร้างหรือเข้าห้อง <span aria-hidden="true">→</span></span>
           </button>
           <button id="modeOnline" type="button" class="route">
@@ -314,6 +314,7 @@ h2.title{font-family:var(--display);font-weight:800;font-size:38px;line-height:1
       </div>
       <div id="lanHelp" hidden>
         <h2 tabindex="-1" id="lanTitle">เชื่อมต่อห้อง LAN</h2>
+        <p>ใช้ Chrome หรือ Safari รุ่นใหม่บนเว็บหลักเพื่อให้มือถือเป็นโฮสต์ หรือเล่นกับเครื่องกลางที่เปิดไว้แล้ว</p>
         <p>ต่อ Wi-Fi เดียวกับเครื่องกลาง แล้วเปิดลิงก์ที่เจ้าของห้องแชร์ หรือกรอกที่อยู่เครื่องกลางด้านล่าง</p>
         <form id="lanForm">
           <label for="lanAddress">ที่อยู่เครื่องกลางในวง Wi-Fi</label>
@@ -2342,19 +2343,24 @@ h2.title{font-family:var(--display);font-weight:800;font-size:38px;line-height:1
   /* ================= MULTI-PHONE (room capability) =================
      The host phone keeps the game state in its own presence; players send
      actions through their presence (a counter + action). No event topics. */
-  var rmCanLan=false, rmLan=false, rmLanOnly=false, rmGoogle=false;
+  var rmPhone=false, rmCanLan=false, rmLan=false, rmLanOnly=false, rmGoogle=false;
   var RM=null, rmState="wait", rmP=null, rmDirectory=false, rmClaude=!!(window.claude&&window.claude.use);
   function loadJs(src){return new Promise(function(ok,no){var sc=document.createElement("script");sc.src=src;sc.onload=ok;sc.onerror=no;document.head.appendChild(sc)})}
   try{
     if(rmClaude) rmP=window.claude.use("room").then(function(r){RM=r;rmState=r?"ok":"no";mpStatus();return r},function(){rmState="no";mpStatus();return null});
     else // Keep the main site on one room service even when discovery is temporarily unavailable.
-      rmP=(location.hostname==="wongluea.rikaworks.com"?Promise.resolve({directory:true,google:true}):
+      rmP=(location.hostname==="wongluea.rikaworks.com"?Promise.resolve({directory:true,google:true,phone:true}):
         fetch("server.json",{cache:"no-store"}).then(function(r){if(!r.ok)throw 0;return r.json()})).then(function(info){
         rmDirectory=info.directory===true;
-        rmCanLan=info.lan===true;rmLanOnly=info.lanOnly===true;rmGoogle=info.google===true;
-        return loadJs("net-ws.js?v=f7acc69b1213");
+        rmPhone=info.phone===true&&typeof window.RTCPeerConnection==="function";
+        rmCanLan=rmPhone||info.lan===true;rmLanOnly=info.lanOnly===true;rmGoogle=info.google===true;
+        return loadJs("net-ws.js?v=51d4cf1ea400").then(async function(){
+          if(!rmPhone)return;
+          try{await loadJs("net-phone.js?v=31a1e99f1d7c")}
+          catch{rmPhone=false;rmCanLan=info.lan===true}
+        });
       },function(){
-        return loadJs("https://cdn.jsdelivr.net/npm/peerjs@1.5.4/dist/peerjs.min.js").then(function(){return loadJs("net.js?v=d9362c176495")});
+        return loadJs("https://cdn.jsdelivr.net/npm/peerjs@1.5.4/dist/peerjs.min.js").then(function(){return loadJs("net.js?v=d3b02feb4c5a")});
       }).then(function(){
         RM=window.WLNet; rmDirectory=rmDirectory&&!!RM&&typeof RM.watch==="function";
         rmState="ok";mpStatus();
@@ -2368,7 +2374,11 @@ h2.title{font-family:var(--display);font-weight:800;font-size:38px;line-height:1
   var invite=new URLSearchParams(location.search), requested=invite.get("lan")==="1";
   mp.pending=/^\d{4}$/.test(invite.get("room")||"")?invite.get("room"):"";
   function mpRemember(name){
-    if(mpAccount?.signedIn)mpAccount.name=name;
+    if(mpAccount?.signedIn){
+      if(rmLan&&rmPhone&&mp.room&&mpAccount.name!==name)
+        authPost("name",{name:name}).catch(()=>{mp.err="เปลี่ยนชื่อในห้องแล้ว แต่บันทึกกับ Google ไม่สำเร็จ"});
+      mpAccount.name=name;
+    }
     else {guestName=name;save("wongluea-myname",name)}
   }
   function mpSaved(){return mpAccount?.signedIn?mpAccount.name:guestName}
@@ -2518,7 +2528,7 @@ h2.title{font-family:var(--display);font-weight:800;font-size:38px;line-height:1
         '<small><span class="mpcode">'+esc(r.code)+'</span> · '+esc(r.count)+(r.monitor?' เครื่อง · จอไพ่จริง':' คน · '+(r.playing?'กำลังเล่น':'รอเพื่อน'))+'</small></span>'+
         '<span class="enter'+(r.locked?' locked':'')+'">'+(r.locked?'🔒 ใส่รหัส':'เข้าห้อง →')+'</span></button>';
     }).join("")||'<p class="hint">'+(mpRooms.length?"ไม่พบห้องที่ตรงกัน ลองเปลี่ยนคำค้นหาหรือตัวกรอง":
-      (rmLan?"ยังไม่มีห้อง LAN บนเครื่องกลางนี้":"ยังไม่มีห้องออนไลน์")+"<br>กดสร้างห้องใหม่แล้วส่งลิงก์ให้เพื่อน")+'</p>';
+      (rmLan?(rmPhone?"ยังไม่พบห้องใน Wi-Fi นี้":"ยังไม่มีห้อง LAN บนเครื่องกลางนี้"):"ยังไม่มีห้องออนไลน์")+"<br>กดสร้างห้องใหม่แล้วส่งลิงก์ให้เพื่อน")+'</p>';
   }
   $("mpSearch").oninput=mpRenderList;
   $("mpUnlocked").onchange=mpRenderList;
@@ -2531,7 +2541,7 @@ h2.title{font-family:var(--display);font-weight:800;font-size:38px;line-height:1
     if(!RM||!rmDirectory||mp.busy||mp.room||!$("mpJoin").classList.contains("on")) return;
     clearTimeout(mpRetry);
     if(mpWatch){mpWatch.refresh();return;}
-    mpWatch=RM.watch(mpNick||(mpEditing?"":mpSaved()),mpList,mpNamed,mpProfileInfo,rmLan);
+    mpWatch=RM.watch(mpNick||(mpEditing?"":mpSaved()),mpList,mpNamed,mpProfileInfo,rmLan&&rmPhone?"phone":rmLan);
   }
   $("mpRefresh").onclick=mpRefresh;
   window.addEventListener("pagehide",mpStopWatch);
@@ -2539,7 +2549,7 @@ h2.title{font-family:var(--display);font-weight:800;font-size:38px;line-height:1
   document.addEventListener("visibilitychange",function(){if(!document.hidden) mpRefresh()});
   function mpClearPins(){
     $("mpLock").checked=false; $("mpNewPin").value=$("mpPin").value=""; $("mpPinRow").hidden=true;
-    $("mpCreate").textContent="+ สร้างห้องใหม่";
+    $("mpCreate").textContent=rmLan&&rmPhone?"+ เปิดห้อง LAN":"+ สร้างห้องใหม่";
   }
   SHOW.mpJoin=function(){
     $("mpName").value=mpSaved()||"";
@@ -2564,7 +2574,7 @@ h2.title{font-family:var(--display);font-weight:800;font-size:38px;line-height:1
     mpNick=""; mpEditing=false; mp.err=""; mpStatus();
   };
   $("mpLock").onchange=function(){
-    $("mpNewPin").value=""; $("mpCreate").textContent=this.checked?"สร้างห้องล็อก":"+ สร้างห้องใหม่";
+    $("mpNewPin").value=""; $("mpCreate").textContent=this.checked?"สร้างห้องล็อก":rmLan&&rmPhone?"+ เปิดห้อง LAN":"+ สร้างห้องใหม่";
     mp.err=""; mpStatus(); if(this.checked) $("mpNewPin").focus();
   };
   function mpName(){
@@ -2627,7 +2637,7 @@ h2.title{font-family:var(--display);font-weight:800;font-size:38px;line-height:1
     mp.st=host?{v:1,g:"lobby",order:[],lv:0,turn:null,ph:"draw",card:null,last:null,sb:sober,n:0,spy:null}:null;
     mp.busy=true; mpStatus();
     mp.joinErr=""; mp.t0=Date.now();
-    var opts={host:host,name:name,lan:rmLan};
+    var opts={host:host,name:name,lan:rmLan&&rmPhone?"phone":rmLan};
     if(rmDirectory){
       opts.night=!!festival;opts.alibi=!!festival?.alibi;opts.pin=pin; opts.listed=true; opts.watch=mpWatch; mpWatch=null; clearTimeout(mpRetry);
       opts.onProfile=mpProfileInfo;opts.onName=mpRoomNamed;opts.resume=resume;opts.onReaction=pkReaction;opts.onSound=pkFxPlay;
@@ -2645,7 +2655,7 @@ h2.title{font-family:var(--display);font-weight:800;font-size:38px;line-height:1
       mpRefresh();
       if(c==="pin_required"||c==="wrong_pin"||c==="pin_wait") mpSelectRoom(code,true);
       if(c==="pin_required"){ $("mpPin").focus(); return null; }
-      var message={name_taken:rmDirectory?mpTaken:"มีคนใช้ชื่อนี้ในห้องแล้ว ลองเปลี่ยนชื่อเล่น",no_room:"ไม่พบห้องนี้ อาจปิดไปแล้ว ลองเลือกห้องอื่น",timeout:"เชื่อมต่อไม่ทัน ลองใหม่อีกครั้ง",wrong_pin:"รหัสผ่านไม่ถูกต้อง ลองอีกครั้ง",pin_wait:"ใส่รหัสผิดหลายครั้ง รอ 30 วินาทีแล้วลองใหม่",invalid_pin:"รหัสผ่านต้องเป็นตัวเลข 4–8 หลัก",version:"ระบบห้องเพิ่งอัปเดต กรุณาโหลดหน้าใหม่"}[c];
+      var message={wifi:"ต่อมือถือโฮสต์ไม่ได้ เช็กว่าอยู่ Wi-Fi เดียวกันและอนุญาตเครือข่ายในเครื่อง หรือลองโหมดออนไลน์",host_load:"โหลดเกมสำหรับโฮสต์ไม่ได้ ลองรีเฟรชแล้วสร้างห้องอีกครั้ง",busy:"มีหลายคนกำลังเข้าห้อง ลองอีกครั้งในอีกสักครู่",room_closed:"โฮสต์ปิดห้องแล้ว เลือกห้องอื่นได้เลย",name_taken:rmDirectory?mpTaken:"มีคนใช้ชื่อนี้ในห้องแล้ว ลองเปลี่ยนชื่อเล่น",no_room:"ไม่พบห้องนี้ อาจปิดไปแล้ว ลองเลือกห้องอื่น",timeout:"เชื่อมต่อไม่ทัน ลองใหม่อีกครั้ง",wrong_pin:"รหัสผ่านไม่ถูกต้อง ลองอีกครั้ง",pin_wait:"ใส่รหัสผิดหลายครั้ง รอ 30 วินาทีแล้วลองใหม่",invalid_pin:"รหัสผ่านต้องเป็นตัวเลข 4–8 หลัก",version:"ระบบห้องเพิ่งอัปเดต กรุณาโหลดหน้าใหม่"}[c];
       mpInvalid(message||"เชื่อมต่อไม่ได้ ลองใหม่อีกครั้ง",c==="name_taken"?"mpName":c==="wrong_pin"?"mpPin":null);
       return null;
     }).then(function(r){
@@ -3024,7 +3034,7 @@ h2.title{font-family:var(--display);font-weight:800;font-size:38px;line-height:1
       '<div class="shelfTools">'+(party.length?'<button type="button" aria-label="คะแนนคืนนี้" data-ng="scores">'+shelfIcon("cup")+'<span>คะแนน<span>คืนนี้</span></span></button>':'')+
       '<button type="button" data-mpcopy="1" aria-label="คัดลอกลิงก์ห้อง" title="คัดลอกลิงก์ห้อง">'+shelfIcon("link")+'<span>คัดลอกลิงก์</span></button>'+
       '<button type="button" data-mpshare="1">'+shelfIcon("share")+'ชวนเพื่อน</button></div></div>'+
-      (rmLan?'<p class="shelfNote">'+(rmLanOnly?"ห้อง LAN · ให้เพื่อนเปิด "+esc(location.origin)+" บน Wi-Fi เดียวกัน":"ห้อง LAN ทดลอง · เปิดลิงก์ในคอมนี้เท่านั้น")+'</p>':'')+
+      (rmLan?'<p class="shelfNote">'+(rmPhone?(mp.host?"เครื่องนี้เป็นโฮสต์ · เปิดหน้าเกมค้างไว้ สลับแอปอาจหลุด ปิดหรือรีเฟรชแล้วห้องจะจบ":"เชื่อมตรงกับเครื่องโฮสต์ผ่าน Wi-Fi") :rmLanOnly?"ห้อง LAN · ให้เพื่อนเปิด "+esc(location.origin)+" บน Wi-Fi เดียวกัน":"ห้อง LAN ทดลอง · เปิดลิงก์ในคอมนี้เท่านั้น")+'</p>':'')+
       (mp.room.locked?'<p class="shelfNote">ห้องล็อกอยู่ บอกรหัสผ่านเพื่อนแยกจากลิงก์</p>':'')+
       (mp.host?mpSugHtml(st,order,nm):'<p class="shelfNote">แตะเกมที่อยากเล่นให้เจ้าของห้องเห็น แตะซ้ำเพื่อยกเลิก</p>')+
       '<div class="shelfTabs" role="group" aria-label="หมวดเกม">'+filters.map(function(f){
@@ -4661,6 +4671,7 @@ h2.title{font-family:var(--display);font-weight:800;font-size:38px;line-height:1
   function pick(){
     googleAttempt++;
     $("myNick").textContent=mpSaved();
+    $("lanSubtitle").textContent=rmPhone?"มือถือเป็นโฮสต์ · Wi-Fi เดียวกัน":"เล่นกับคนใน Wi-Fi เดียวกัน";
     $("myLogin").textContent=mpAccount?.signedIn?"Google":load(guestKey,false)?"Guest":"Guest ชั่วคราว";
     $("pickBody").hidden=false;$("lanHelp").hidden=true;
     $("modeOnline").querySelector(".routeGo").firstChild.textContent=rmLanOnly?"เปิดเว็บหลัก ":"ดูห้องออนไลน์ ";
@@ -4670,7 +4681,10 @@ h2.title{font-family:var(--display);font-weight:800;font-size:38px;line-height:1
     const panel=$("lanGuide");
     panel.hidden=!panel.hidden;
     this.setAttribute("aria-expanded",String(!panel.hidden));
-    if(!panel.hidden)panel.innerHTML=$("lanInstructions").innerHTML;
+    if(!panel.hidden){
+      if(rmPhone)panel.textContent="เปิดเว็บและเข้าห้องขณะต่ออินเทอร์เน็ตใน Wi-Fi เดียวกัน กดสร้างห้องแล้วแชร์ลิงก์ เล่นโดยเปิดหน้าจอโฮสต์ไว้ หากโฮสต์ปิดแท็บหรือรีเฟรช ห้องจะจบ ถ้าไม่พบห้อง ลองปิด VPN และเช็กว่าใช้ Wi-Fi เดียวกัน ถ้าเครือข่ายแยกอุปกรณ์ ให้ใช้โหมดออนไลน์";
+      else panel.innerHTML=$("lanInstructions").innerHTML;
+    }
   };
   function goRooms(local,seat){
     if(!identityReady)return;
@@ -4682,8 +4696,10 @@ h2.title{font-family:var(--display);font-weight:800;font-size:38px;line-height:1
     rmLan=local;
     $("mpJoin").classList.toggle("local",rmLan);
     $("lanTips").hidden=!local||rmLanOnly;
+    $("lanTips").textContent=rmPhone?"วิธีเล่น":"วิธีเปิดบนมือถือ";
+    $("mpCreate").setAttribute("aria-label",local&&rmPhone?"สร้างห้องใหม่ ใช้เครื่องนี้เป็นโฮสต์":"สร้างห้องใหม่");
     $("lanGuide").hidden=true;$("lanTips").setAttribute("aria-expanded","false");
-    $("mpNetwork").textContent=rmLan?(rmLanOnly?"แชร์ลิงก์ให้เพื่อนที่ต่อ Wi-Fi เดียวกัน":"กำลังทดลอง LAN บนคอมนี้"):"สร้างห้องชวนเพื่อน หรือแตะห้องที่เปิดอยู่เพื่อเข้าร่วม";
+    $("mpNetwork").textContent=rmLan?(rmPhone?"เครื่องที่เปิดห้องจะเป็นโฮสต์":rmLanOnly?"แชร์ลิงก์ให้เพื่อนที่ต่อ Wi-Fi เดียวกัน":"กำลังทดลอง LAN บนคอมนี้"):"สร้างห้องชวนเพื่อน หรือแตะห้องที่เปิดอยู่เพื่อเข้าร่วม";
     $("mpStorageLabel").textContent=mpAccount?.signedIn?"· จำไว้กับบัญชีนี้":"· จำไว้ในเครื่องนี้";
     show("mpJoin");
     if(seat)mpEnter(seat.code,seat.host,seat.name,"",0,seat.resume);

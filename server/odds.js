@@ -1,6 +1,6 @@
 "use strict";
 // Only exposed cards from the physical table. Results always use pkBest in monitor.js.
-const {PK_R,pkBest,pkCmp}=require("../data.js");
+const {PK_R,pkBest,pkCmp}=typeof module!=="undefined"?require("../data.js"):globalThis;
 const suits="shdc",deck=[...PK_R].flatMap(r=>[...suits].map(s=>r+s));
 const code=c=>deck.indexOf(c);
 const samples=12000;
@@ -92,4 +92,5 @@ function odds(board,entries){
   }
   return {rows,total,leaders,sampled:!board.length};
 }
-module.exports={odds,strength,code};
+if(typeof module!=="undefined")module.exports={odds,strength,code};
+else Object.assign(globalThis.WLPhone,{odds,strength,code});

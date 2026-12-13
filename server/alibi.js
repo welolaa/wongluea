@@ -1,6 +1,6 @@
 "use strict";
-const {WL_PLACES,WL_TWISTS}=require("../data");
-const {randomInt}=require("node:crypto");
+const {WL_PLACES,WL_TWISTS}=typeof module!=="undefined"?require("../data"):globalThis;
+const {randomInt}=typeof module!=="undefined"?require("node:crypto"):globalThis.WLPhone;
 
 // These lists and the round's index stay on the server until reveal.
 const roles=[
@@ -108,4 +108,5 @@ function action(g,id,d,host){
   finish(g,"สายลับทายว่า "+WL_PLACES[p.guess]+(right?" ถูกต้อง!":" ผิดที่แล้ว!"),right);
   return true;
 }
-module.exports={deal,advance,action,roles};
+if(typeof module!=="undefined")module.exports={deal,advance,action,roles};
+else globalThis.WLPhone.alibi={deal,advance,action,roles};

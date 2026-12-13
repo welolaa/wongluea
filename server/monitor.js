@@ -1,8 +1,8 @@
 "use strict";
 // Physical table only. The board and voluntarily exposed showdown cards
 // are entered by the operator. No deck, private cards or virtual chip balances.
-const {PK_LEVELS,pkBest,pkCmp,pkName}=require("../data.js");
-const {odds}=require("./odds.js");
+const {PK_LEVELS,pkBest,pkCmp,pkName}=typeof module!=="undefined"?require("../data.js"):globalThis;
+const {odds}=typeof module!=="undefined"?require("./odds.js"):globalThis.WLPhone;
 const integer=(n,lo,hi)=>Number.isSafeInteger(n)&&n>=lo&&n<=hi;
 function clean(s){
   return typeof s==="string"?s.normalize("NFC").replace(/[\u0000-\u001f\u007f\u200b-\u200f\u202a-\u202e\u2060-\u206f\ufeff]/g,"").trim().replace(/\s+/g," "):"";
@@ -194,4 +194,5 @@ class Monitor{
       remote:this.remote,control:id===this.room.owner.id||id===this.remote,canUndo:!!this.saved};
   }
 }
-module.exports={Monitor};
+if(typeof module!=="undefined")module.exports={Monitor};
+else Object.assign(globalThis.WLPhone,{Monitor});

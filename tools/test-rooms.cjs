@@ -11,7 +11,11 @@ const server=require("../server/server.js");
 test("room client URL matches the current file",()=>{
   const {readFileSync}=require("node:fs");
   const read=file=>readFileSync(require.resolve("../"+file),"utf8").replace(/\r\n/g,"\n");
-  for(const file of ["net-ws.js","net.js"]){
+  for(const file of ["net.js","room-core.js","phone-engine/alibi.js","phone-engine/monitor.js","phone-engine/night.js","phone-engine/odds.js","phone-engine/poker.js"]){
+    const version=require("node:crypto").createHash("sha256").update(read(file.replace("phone-engine/","server/"))).digest("hex").slice(0,12);
+    assert.ok(read("net-phone.js").includes(file+"?v="+version),"Update "+file+" in net-phone.js to "+version);
+  }
+  for(const file of ["net-ws.js","net.js","net-phone.js"]){
     const version=require("node:crypto").createHash("sha256").update(read(file)).digest("hex").slice(0,12);
     assert.ok(read("index.html").includes(file+"?v="+version),"Update the "+file+" cache version to "+version);
   }

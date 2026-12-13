@@ -1,7 +1,7 @@
 "use strict";
-const {WL_NIGHT}=require("../data");
-const alibi=require("./alibi");
-const {randomInt}=require("node:crypto");
+const {WL_NIGHT}=typeof module!=="undefined"?require("../data"):globalThis;
+const alibi=typeof module!=="undefined"?require("./alibi"):globalThis.WLPhone.alibi;
+const {randomInt}=typeof module!=="undefined"?require("node:crypto"):globalThis.WLPhone;
 const pick=a=>a[randomInt(a.length)];
 const shuffled=a=>{
   const out=a.slice();
@@ -337,4 +337,5 @@ class Night{
       progress:k==="night"||this.game==="fuse"?null:[Object.keys(this.answers).length,this.expected.length]};
   }
 }
-module.exports={Night,standings};
+if(typeof module!=="undefined")module.exports={Night,standings};
+else Object.assign(globalThis.WLPhone,{Night,standings});
