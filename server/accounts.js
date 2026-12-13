@@ -64,7 +64,7 @@ function accounts({clientId,origin,directory,site}){
       // Prevent an old tab from signing out or deleting a different account on a shared phone.
       version:user?hash("profile:"+key):""};
   }
-  async function handle(req,res,p){
+  async function handle(req,res,p,availableName){
     const reply=(status,data,cookies=[])=>{
       res.writeHead(status,{"Content-Type":"application/json; charset=utf-8","Cache-Control":"no-store","Set-Cookie":cookies});
       res.end(JSON.stringify(data));
@@ -72,6 +72,22 @@ function accounts({clientId,origin,directory,site}){
     if(req.method!=="POST"||req.headers.origin!==origin||req.headers["content-type"]!=="application/json")return reply(403,{error:"origin"});
     const session=sessionKey(req);
     try{
+      if(p==="/auth/profile")return reply(200,profile(session));
+      if(p==="/auth/name"){
+        if(!account(session)||req.headers["x-profile-version"]!==hash("profile:"+session))return reply(409,{error:"changed"});
+        let raw="";
+        for await(const part of req.setEncoding("utf8")){
+          raw+=part;
+          if(raw.length>512)return reply(413,{error:"size"});
+        }
+        let input;
+        try{input=JSON.parse(raw)?.name}catch{return reply(400,{error:"name"})}
+        if(!account(session))return reply(409,{error:"changed"});
+        const name=availableName(session,input);
+        if(!name)return reply(409,{error:"name"});
+        updateName(session,name);
+        return reply(200,profile(session));
+      }
       if(p==="/auth/start"){
         for(const [k,ch] of challenges)if(ch.until<Date.now())challenges.delete(k);
         if(challenges.size>=1024)return reply(429,{error:"busy"});

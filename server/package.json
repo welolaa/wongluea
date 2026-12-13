@@ -1,10 +1,11 @@
 {
   "name": "wongluea-server",
   "private": true,
-  "description": "Static site + WebSocket room relay for เกมวงเหล้า",
+  "description": "Static site + WebSocket room relay for เมียวเล่า",
   "main": "server.js",
   "scripts": {
-    "start": "node server.js"
+    "start": "node server.js",
+    "lan": "node server.js --lan"
   },
   "dependencies": {
     "jose": "6.3.1",

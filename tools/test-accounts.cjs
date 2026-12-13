@@ -81,6 +81,12 @@ test("private login, room nickname sync, restart, sign-out and profile removal",
   }
   const first=await login(),a=await open(first);
   assert.equal(a.me.signedIn,true);assert.equal(a.me.name,"");
+  assert.deepEqual((await post("profile",first)).data,a.me);
+  assert.equal((await post("profile")).data.signedIn,false);
+  const saveName=(cookie,version,name)=>http(base+"/auth/name",{method:"POST",headers:{"Content-Type":"application/json",origin,cookie,"x-profile-version":version},body:JSON.stringify({name})});
+  assert.equal((await saveName(first,"stale","ริก")).status,409);
+  assert.equal((await saveName(first,a.me.version,"  ")).status,409);
+  assert.equal((await (await saveName(first,a.me.version," แมวส้ม ")).json()).name,"แมวส้ม");
   a.send({t:"rename",name:"ริก"});
   assert.equal((await a.next("named")).name,"ริก");
   const second=await login(),b=await open(second);
@@ -92,6 +98,9 @@ test("private login, room nickname sync, restart, sign-out and profile removal",
   assert.equal(guest.me.signedIn,false);
   guest.send({t:"rename",name:"ริก"});
   assert.equal((await guest.next("named")).code,"name_taken");
+  guest.send({t:"rename",name:"มะนาว"});
+  assert.equal((await guest.next("named")).name,"มะนาว");
+  assert.equal((await saveName(first,a.me.version,"มะนาว")).status,409);
   b.send({t:"rename",name:"หัวหน้า"});
   assert.equal((await b.next("named")).name,"หัวหน้า");
   const reload=()=>accounts({clientId,origin,directory,site});

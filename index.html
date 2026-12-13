@@ -3,8 +3,9 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title>เกมวงเหล้า</title>
-<meta name="claude:search" content="รวมเกมวงเหล้าภาษาไทย เล่นด้วยมือถือเครื่องเดียว มีห้าเกม คือ การ์ดกลางวง เล่าหรือดื่ม ไพ่กฎสำหรับไพ่จริง ทายคำใบ้แบบแนบหน้าผาก และคนโกหก มีชุดการ์ดตามโอกาส เพิ่มการ์ดเองได้ ตัวจับเวลา โหมดไม่ดื่มแอลกอฮอล์ และอ่านการ์ดออกเสียงภาษาไทย ธีมมืด คล้าย drinking game, Kings Cup, Heads Up, Undercover">
+<title>เมียวเล่า · เกมปาร์ตี้</title>
+<meta name="description" content="เมียวเล่า เกมปาร์ตี้ภาษาไทย เล่นผ่าน Wi-Fi เดียวกัน ออนไลน์ หรือส่งมือถือเครื่องเดียวให้กัน">
+<meta name="claude:search" content="เมียวเล่า รวมเกมปาร์ตี้ภาษาไทยสำหรับมือถือ เล่นได้หลายคน มีโหมดไม่ดื่มและเสียงพากย์ไทย">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Prompt:wght@500;700;800&family=Noto+Sans+Thai:wght@400;600&display=swap" rel="stylesheet">
@@ -102,17 +103,234 @@ h2.title{font-family:var(--display);font-weight:800;font-size:38px;line-height:1
   .libbtn{background:transparent;border:2px dashed var(--muted);color:var(--text);width:100%}
   .safe{color:var(--muted);font-size:13px;text-align:center;margin:0}
   </style>
-  <section id="mode" class="screen scroll" aria-label="เลือกวิธีเล่น">
-    <div class="brand"><h1>วง<span>เหล้า</span></h1><p>วันนี้เล่นกันแบบไหน</p></div>
-    <div class="tiles" style="grid-template-columns:1fr">
-      <button class="tile" style="--c:var(--vote)" id="modeSolo" type="button"><span class="ti"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="7" y="2.5" width="10" height="19" rx="2.5"/><path d="M11 18.5h2"/></svg></span><b>เครื่องเดียว</b><span class="tt">วางมือถือกลางวง หรือส่งต่อกันเล่น</span><span class="tm">การ์ด วงล้อ คิงส์ ระเบิด และอีกหลายเกม</span></button>
-      <button class="tile" style="--c:var(--story)" id="modeOnline" type="button"><span class="ti"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="2.5" y="6" width="8" height="14" rx="2"/><rect x="13.5" y="4" width="8" height="14" rx="2"/></svg></span><b>ออนไลน์ในวง</b><span class="tt">ทุกคนใช้มือถือตัวเอง สร้างห้องแล้วแชร์ลิงก์</span><span class="tm">โป๊กเกอร์ คนโกหก โหวตลับ และอื่นๆ</span></button>
+  <style>
+  /* เมียวเล่า — keep the front door independent of the game board layout. */
+  #app:has(.foyer.on){max-width:none;padding:0}
+  body:has(.foyer.on){background:#171429}
+  .foyer{--milk:#fff6de;--sun:#ffcb54;--lilac:#bba6ff;--dim:#c1bcd1;--edge:#433c5d;--night:#19152c;
+    color:var(--milk);background:radial-gradient(ellipse 80% 62% at 50% 0%,#33255277,transparent),#171429;
+    padding:max(18px,env(safe-area-inset-top)) max(20px,env(safe-area-inset-right)) max(14px,env(safe-area-inset-bottom)) max(20px,env(safe-area-inset-left))}
+  .foyer svg{fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round;width:22px;height:22px;flex:none}
+  .foyer :is(button,summary){cursor:pointer}
+  .foyer :is(button,input,a,summary):focus-visible{outline:3px solid var(--sun);outline-offset:3px}
+  .foyer button:not(.pill){border:0;font-family:var(--display);font-weight:700}
+  .foyer button:active{transform:translateY(2px)}
+  .foyer button:disabled{opacity:.64;cursor:wait}
+  .foyer h2{font:800 clamp(25px,6.8vw,36px)/1.4 var(--display);margin:0 0 16px;outline:none}
+  .arrival,.pickWrap{margin:auto;flex:none;width:min(100%,420px);padding:4px 0}
+  .entryFace[data-loading] #welcomeTitle,.entryFace[data-loading] :is(#entryOptions,#entryForm,.privacy){display:none}
+  .entryFace[data-loading]{align-self:center}
+  .entryFace[data-loading] #mpAccountNote{color:var(--dim)}
+  .arrival{display:grid;gap:clamp(22px,4vh,42px)}
+  .splash{text-align:center;isolation:isolate}
+  .meowWord{display:inline-block;position:relative;color:var(--milk);font:800 clamp(54px,15vw,74px)/1.18 var(--display);margin:0;transform:rotate(-3deg);text-shadow:0 .052em 0 #845bd1}
+  .meowWord:before,.meowWord:after{content:"";position:absolute;top:.55em;width:.24em;height:.05em;border-radius:100%;background:var(--sun);box-shadow:0 .13em var(--sun);transform:rotate(13deg);left:-.34em}
+  .meowWord:after{right:-.34em;left:auto;transform:rotate(-13deg)}
+  .splash p,.subtext,.privacy,.divide{font-size:14px;color:var(--dim);text-align:center}
+  .splash p{margin:7px 0 0;font-size:16px}
+  .fan{width:min(90%,35vh,305px);aspect-ratio:1.74;margin:0 auto clamp(11px,2.1vh,20px);position:relative;z-index:-1;container-type:inline-size}
+  .fan::before{content:"";position:absolute;inset:-30% -9% -55%;background:radial-gradient(ellipse,#7b50bb69,transparent 68%);z-index:-1}
+  .playing{position:absolute;width:40%;height:93%;left:30%;top:0;overflow:hidden;transform:rotate(-4deg);border:clamp(3px,1.65cqw,7px) solid var(--milk);background:var(--milk);border-radius:5cqw;box-shadow:0 2px 0 2px var(--night),0 8px 15px #10092066;transform-origin:50% 90%}
+  .playing img{display:block;object-fit:cover;width:100%;height:100%;border-radius:3.5cqw}
+  .playing span{position:absolute;top:0;left:0;background:var(--milk);font:800 7cqw/1.13 serif;padding:0 1.3cqw 1cqw .5cqw;border-radius:0 0 9px 0;color:#d94350}
+  .playing:nth-of-type(1){transform:translate(-46%,13%) rotate(-21deg)}
+  .playing:nth-of-type(2){transform:translate(47%,12%) rotate(21deg)}
+  .playing:nth-of-type(1) span{color:var(--night)}
+  .playing:nth-of-type(2) span{right:0;left:auto;border-radius:0 0 0 9px;padding:0 .5cqw 1cqw 1.3cqw}
+  .spark{position:absolute;display:block;background:var(--sun);width:9%;aspect-ratio:1;clip-path:polygon(50% 0,64% 36%,100% 50%,64% 64%,50% 100%,36% 64%,0 50%,36% 36%);top:0;left:10%}
+  .spark:nth-child(2){top:55%;left:-6%;width:6%;background:var(--lilac)}
+  .spark:nth-child(3){left:94%;top:12%;width:10%}
+  .entryFace{max-width:100%;min-width:0}
+  .entryFace h2{font-size:25px;text-align:center}
+  .foyer .foyerBtn,.nickBox,#lanAddress{display:flex;width:100%;min-height:54px;align-items:center;justify-content:center;gap:12px;border-radius:16px}
+  .foyer .foyerBtn{background:var(--sun);color:var(--night);font-size:18px;padding:12px 14px;box-shadow:0 3px #c78932}
+  .foyer .white{background:#fffcf7;font-size:17px;box-shadow:none}
+  #entry #mpGoogle{display:flex;justify-content:center;align-items:center;min-height:48px}
+  .foyer .divide{display:flex;align-items:center;gap:12px;margin:14px 0}
+  .divide:before,.divide:after{content:"";flex:1;height:1px;background:var(--edge)}
+  .foyer label{font:500 16px var(--display)}
+  .nickBox,#lanAddress{background:#251f3a;border:1.5px solid #605676;padding:0 12px 0 16px;margin:6px 0 14px}
+  .nickBox:focus-within{border-color:var(--lilac);box-shadow:0 0 0 2px #bba6ff40}
+  #entryName{padding:0;min-width:0;flex:1;min-height:50px;border:none;background:none;font-size:18px;outline:none}
+  #rollName,#modeSolo,#editMe{display:flex;align-items:center;gap:8px;background:none}
+  #rollName{color:var(--lilac);min-height:46px;padding:0 4px;font-size:15px}
+  .subtext{margin:12px 0 0;line-height:1.55}
+  #mpAccountNote,#lanError,#inviteNote{font-size:15px;color:var(--sun);text-align:center;margin:10px 0}
+  .foyer a{color:var(--lilac);text-underline-offset:4px}
+  .foyer .privacy,.textAction{display:block;width:fit-content;margin:0 auto;padding:12px 4px 8px;min-height:44px;color:var(--dim);background:none}
+  #entryBack{color:var(--lilac)}
+  #mpSigned>div{justify-content:center;margin-top:12px}
+  #mpSigned .pill{background:none;border:1px solid var(--edge);min-height:44px}
+  #mpForget,#mpForgetYes{color:#ffab9a}
+  .pickWrap{width:min(100%,800px)}
+  .pickBar{display:flex;justify-content:space-between;align-items:center;gap:16px;margin-bottom:clamp(32px,7vh,72px)}
+  .pickBar .meowWord{margin-left:.35em;font-size:clamp(26px,8vw,38px);flex:none}
+  #editMe{font-size:15px;min-width:0;padding:4px 0 4px 6px;text-align:left;line-height:1.3}
+  #editMe img{width:40px;height:40px;object-fit:cover;border-radius:50%;border:2px solid var(--sun)}
+  #editMe span{min-width:0} #myNick{display:block;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+  #myLogin{font:400 13px var(--body);display:block;color:var(--dim)} #editMe svg{width:17px;color:var(--dim)}
+  .routes{display:grid;gap:16px}
+  .foyer .route{--tone:var(--sun);position:relative;isolation:isolate;display:flex;flex-direction:column;align-items:flex-start;justify-content:space-between;gap:20px;min-height:158px;text-align:left;background:var(--tone);color:var(--night);border-radius:24px;overflow:hidden;padding:20px clamp(16px,5vw,24px)}
+  #modeOnline{--tone:var(--lilac)}
+  .foyer .routeArt{position:absolute;right:1%;width:36%;height:auto;stroke-width:3;bottom:9%;transform:rotate(-4deg);z-index:-1;transition:transform .22s}
+  .routeText{display:grid;gap:3px}
+  .routeText b{font:800 clamp(26px,7vw,34px)/1.25 var(--display)}
+  .routeText>span{font:600 15px var(--body)}
+  .routeGo{display:flex;align-items:center;gap:10px;font-size:15px}
+  .routeGo span,#modeSolo i{font:500 24px/1 var(--display)}
+  #modeSolo{width:100%;color:var(--milk);padding:18px 3px;margin-top:12px;font-size:17px}
+  #modeSolo span{color:var(--dim);font:400 14px var(--body)} #modeSolo i{margin-left:auto}
+  #lanHelp{max-width:500px;margin-inline:auto} #lanHelp details{margin-top:18px;color:var(--dim)}
+  #lanHelp summary{min-height:44px;padding:10px 0} #lanHelp code{color:var(--sun)}
+  #app:has(#mpJoin.on){max-width:680px}
+  #mpJoin{--panel:#28233f;--line:#433c5d;--muted:#c2bcd2;--story:#bba6ff;--dare:#7de6ca}
+  #mpJoin.local{--story:#ffcb54}
+  #mpJoin #mpCreateArea{border-top:none;padding-top:0}
+  #mpJoin #mpCreate{border-radius:16px;min-height:54px}
+  #mpJoin #mpRooms .hint{text-align:center;padding:26px 12px;background:var(--panel);border-radius:16px}
+  #mpJoin #mpRooms{gap:10px}
+  #mpJoin input::placeholder{color:#b4abc7}
+  #lanGuide{color:#c9bfdf;font-size:15px}
+  #lanGuide p{margin:0 0 10px}
+  #lanGuide code{color:#ffcb54}
+  #lanStartHint{display:flex;align-items:center;flex-wrap:wrap;gap:0 12px}
+  #lanTips{background:transparent;border:0;min-height:44px;padding:4px 0;cursor:pointer;color:#ffcb54;text-decoration:underline;text-underline-offset:4px}
+  #mpJoin #mpProfile .mpAvatar{background:#45395b;color:#f4eaff}
+  #mpJoin .roompick{width:100%;min-height:76px}
+  #mpJoin #mpDirectory{padding-top:16px}
+  #mpJoin #mpProfile{background:var(--panel);padding:10px 12px;border-radius:16px}
+  #mpJoin #mpProfile b{font-size:18px}
+  #mpJoin #mpProfile{gap:8px}
+  #mpJoin #mpChangeName{font-size:14px;padding:7px 11px}
+  body:has(#mpJoin.on){background:#171429}
+  #mpJoin #mpCodeIn,#mpJoin #mpName,#mpJoin #mpNewPin,#mpJoin #mpPin{background:#251f3a}
+  @media(hover:hover){.route:hover .routeArt{transform:rotate(3deg) scale(1.06)}.foyer button:hover{filter:brightness(1.07)}}
+  @media(min-width:690px){
+    .routes{grid-template-columns:1fr 1fr;gap:20px}
+    .foyer .route{min-height:320px;padding:26px}
+    .foyer .routeArt{width:49%;bottom:12%;right:4%}
+    .routeGo{font-size:17px} #modeSolo{padding-inline:8px}
+  }
+  @media(min-width:815px){
+    .arrival{width:min(94%,970px);grid-template-columns:1.08fr 1fr;align-items:center;gap:7%}
+    .fan{width:82%;margin-bottom:30px}
+    .splash .meowWord{font-size:clamp(76px,8vw,92px)}
+    .splash p{font-size:18px}
+    .entryFace{padding:16px 0;width:min(100%,388px);margin:auto}
+    .entryFace h2{font-size:33px;text-align:left;margin-bottom:24px}
+    .entryFace .divide{margin:22px 0}
+  }
+  @media(max-width:689px){.pickWrap{max-width:460px}.foyer .routeArt{width:min(36%,155px)}}
+  @media(max-width:365px){.foyer{padding-inline:15px}.foyer .routeArt{width:30%;bottom:13%}.routeText>span{font-size:14px}#modeSolo{font-size:15px}}
+  @media(max-height:745px) and (max-width:814px){
+    .arrival{gap:15px}.fan{width:min(72%,28vh)}.splash .meowWord{font-size:48px}
+    .splash p{font-size:14px;margin-top:4px}.entryFace h2{font-size:22px;margin-bottom:10px}
+    .foyer .divide{margin:9px 0}.foyer .foyerBtn,.nickBox{min-height:48px}.foyer .foyerBtn{padding:9px}
+  }
+  </style>
+  <section id="entry" class="screen scroll foyer on" aria-labelledby="welcomeTitle">
+    <div class="arrival">
+      <div class="splash">
+        <div class="fan" aria-hidden="true">
+          <i class="spark"></i><i class="spark"></i><i class="spark"></i>
+          <div class="playing"><img alt="" src="covers/vote.webp"><span>♠</span></div>
+          <div class="playing"><img alt="" src="covers/poker.webp"><span>♦</span></div>
+          <div class="playing"><img alt="" src="covers/alibi.webp" fetchpriority="high"><span>♥</span></div>
+        </div>
+        <h1 class="meowWord">เมียวเล่า</h1>
+        <p>เกมปาร์ตี้ภาษาไทย เล่นได้ทุกวง</p>
+      </div>
+      <div class="entryFace" data-loading>
+        <h2 id="welcomeTitle" tabindex="-1">เข้าเล่นเกม</h2>
+        <p id="inviteNote" hidden></p>
+        <div id="entryOptions">
+          <button type="button" id="openGoogle" class="foyerBtn white">เข้าสู่ระบบด้วย Google</button>
+          <div id="mpGoogle" hidden></div>
+          <p id="googleHelp" class="subtext" hidden></p>
+          <div class="divide">หรือ</div>
+        </div>
+        <form id="entryForm">
+          <label for="entryName">ชื่อเล่นของคุณ</label>
+          <div class="nickBox">
+            <input id="entryName" type="text" autocomplete="nickname" maxlength="14" enterkeyhint="done" placeholder="พิมพ์ชื่อเล่น">
+            <button type="button" id="rollName" aria-label="สุ่มชื่อเล่น">
+              <svg viewBox="0 0 24 24" aria-hidden="true"><g transform="rotate(15 12 12)"><rect x="3.5" y="3.5" width="17" height="17" rx="4"/><path stroke-width="3" d="M8 8h.01M16 8h.01M12 12h.01M8 16h.01M16 16h.01"/></g></svg>สุ่ม
+            </button>
+          </div>
+          <button type="submit" id="enterGame" class="foyerBtn"><span id="entryAction">เล่นแบบ Guest</span><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 12h15m-6-6 6 6-6 6"/></svg></button>
+          <p class="subtext" id="entryHint">จำชื่ออัตโนมัติในเบราว์เซอร์นี้ เปลี่ยนได้ทุกเมื่อ</p>
+        </form>
+        <p id="mpAccountNote" role="status" hidden></p>
+        <div id="mpSigned" hidden>
+          <div><button id="mpLogout" class="pill" type="button">ออกจากระบบ</button>
+          <button id="mpForget" class="pill" type="button">ลบโปรไฟล์เกม</button></div>
+          <div id="mpForgetBox" hidden>
+            <p>ลบชื่อเล่นและออกจากเกมทุกเครื่อง ย้อนคืนไม่ได้ บัญชี Google ยังอยู่ตามเดิม</p>
+            <button type="button" class="pill" id="mpForgetYes">ยืนยันลบโปรไฟล์</button>
+            <button type="button" class="pill" id="mpForgetNo">ยกเลิก</button>
+          </div>
+        </div>
+        <button id="guestExit" class="textAction" type="button" hidden>เลิกจำ Guest เครื่องนี้</button>
+        <button id="entryBack" class="textAction" type="button" hidden>กลับไปเลือกโหมด</button>
+        <a class="privacy" href="privacy.html" target="_blank" rel="noopener">ข้อมูลที่เมียวเล่าเก็บ</a>
+      </div>
     </div>
-    <p class="safe">เปลี่ยนโหมดได้ทุกเมื่อ</p>
   </section>
-  <section id="menu" class="screen scroll on" aria-label="เมนูเกม">
+  <section id="mode" class="screen scroll foyer" aria-labelledby="pickTitle">
+    <div class="pickWrap">
+      <div class="pickBar">
+        <b class="meowWord">เมียวเล่า</b>
+        <button id="editMe" type="button" aria-label="จัดการโปรไฟล์">
+          <img src="covers/alibi.webp" alt=""><span><b id="myNick"></b><small id="myLogin"></small></span>
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 15v4h4L20 8l-4-4zM13 7l4 4"/></svg>
+        </button>
+      </div>
+      <div id="pickBody">
+        <h2 id="pickTitle" tabindex="-1">วันนี้เล่นแบบไหนดี?</h2>
+        <div class="routes">
+          <button id="modeLan" type="button" class="route">
+            <svg class="routeArt" viewBox="0 0 160 135" aria-hidden="true">
+              <g transform="rotate(-13 70 83)"><rect x="22" y="33" width="60" height="93" rx="11" fill="#fff4d8"/><rect x="28" y="40" width="48" height="70" rx="6" fill="#ff8765"/><path d="M48 117h8M36 82l1-21 10 7q5-2 10 0l10-7 1 21q-2 11-16 11T36 82Z" fill="#fff4d8"/><path d="M45 79v2m14-2v2m-9 4 2 1 2-1"/></g>
+              <g transform="rotate(14 101 85)"><rect x="74" y="47" width="57" height="81" rx="10" fill="#25203e"/><rect x="80" y="54" width="45" height="62" rx="5" fill="#bba7ff"/><path d="M100 122h6" stroke="#fff4d8"/><path fill="#fff4d8" d="M88 90q1-4 7-4l6-8q3-3 6 2l4 6q6 2 6 6t-7 5q-9-3-15 0-8 0-7-7Z"/><path stroke-width="5" d="M88 80v.1m8-9v.1m13-1v.1m9 9v.1"/></g>
+              <path stroke-width="5.5" d="M73 17q26-21 52 0M82 26q17-14 34 0M92 35q7-6 14 0"/><path d="M12 25h12m-6-6v12m119 10h11m-5.5-5.5v11"/>
+            </svg>
+            <span class="routeText"><b>ห้อง LAN</b><span>เล่นกับคนใน Wi-Fi เดียวกัน</span></span>
+            <span class="routeGo">สร้างหรือเข้าห้อง <span aria-hidden="true">→</span></span>
+          </button>
+          <button id="modeOnline" type="button" class="route">
+            <svg class="routeArt" viewBox="0 0 160 135" aria-hidden="true">
+              <g transform="rotate(17 77 72)"><circle cx="77" cy="72" r="52" fill="#e2d5ff"/><ellipse cx="77" cy="72" rx="26" ry="52" fill="#9b83ee"/><path d="M25 72h104M77 20v104M36 41q42 22 82 0M36 103q42-22 82 0"/></g>
+              <path d="M37 61Q-6 102 21 111T129 73" stroke-dasharray="5 7"/>
+              <path fill="#ffcb50" d="m81 38 67-23-18 65-16-21-13 9 1-17Z"/><path d="m101 68 8-17 39-36-46 36m7 0 5 8"/><path d="M18 25h16m-8-8v16m88 82h12m-6-6v12"/>
+            </svg>
+            <span class="routeText"><b>ออนไลน์</b><span>คนละที่ก็เล่นด้วยกันได้</span></span>
+            <span class="routeGo">ดูห้องออนไลน์ <span aria-hidden="true">→</span></span>
+          </button>
+        </div>
+        <button type="button" id="modeSolo">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><rect x="6" y="2" width="12" height="20" rx="3"/><path d="M11 18h2"/></svg>
+          <b>เล่นเครื่องเดียว</b> <span>ส่งมือถือให้กัน</span><i aria-hidden="true">→</i>
+        </button>
+      </div>
+      <div id="lanHelp" hidden>
+        <h2 tabindex="-1" id="lanTitle">เชื่อมต่อห้อง LAN</h2>
+        <p>ต่อ Wi-Fi เดียวกับเครื่องกลาง แล้วเปิดลิงก์ที่เจ้าของห้องแชร์ หรือกรอกที่อยู่เครื่องกลางด้านล่าง</p>
+        <form id="lanForm">
+          <label for="lanAddress">ที่อยู่เครื่องกลางในวง Wi-Fi</label>
+          <input id="lanAddress" placeholder="เช่น 192.168.1.25:8790" inputmode="url" autocomplete="off" autocapitalize="off" spellcheck="false" required>
+          <p id="lanError" role="alert" hidden></p>
+          <button type="submit" class="foyerBtn">ไปที่ห้อง LAN →</button>
+        </form>
+        <details><summary>อยากเปิดเครื่องกลางเอง</summary>
+          <p id="lanInstructions">บนคอมที่มี Node.js เข้าโฟลเดอร์ <code>server</code> ของเกม ติดตั้งด้วย <code>npm install</code> ครั้งแรก แล้วรัน <code>npm run lan</code> เปิดลิงก์ที่แสดงบนมือถือ เลือก Guest แล้วสร้างห้อง ใช้เฉพาะ Wi-Fi ที่ไว้ใจได้</p>
+        </details>
+        <button id="lanBack" class="textAction" type="button">← เลือกโหมดอื่น</button>
+      </div>
+    </div>
+  </section>
+  <section id="menu" class="screen scroll" aria-label="เมนูเกม">
     <div class="brand">
-      <h1>วง<span>เหล้า</span></h1>
+      <h1>เมียวเล่า</h1>
       <p>เลือกเกม แล้ววางมือถือกลางวงได้เลย</p>
       <button type="button" class="pill" id="modeChange" style="margin-top:10px">เปลี่ยนโหมดการเล่น</button>
     </div>
@@ -381,18 +599,6 @@ h2.title{font-family:var(--display);font-weight:800;font-size:38px;line-height:1
   #mpProfile b{font:700 21px var(--display);overflow-wrap:anywhere;flex:1}
   .mpAvatar{display:grid;place-items:center;flex:none;width:44px;height:44px;border-radius:50%;background:#3a2a46;color:var(--story);font:700 21px var(--display)}
   #mpIdentity{display:grid;gap:6px}
-  #mpAccount{padding:10px 13px;background:var(--panel);border:1px solid var(--line);border-radius:15px}
-  #mpAccount summary{cursor:pointer;list-style:none;display:flex;align-items:center;justify-content:space-between;gap:9px;min-height:32px}
-  #mpAccount summary::-webkit-details-marker{display:none}
-  #mpAccount summary::after{content:"＋";color:var(--story);font:600 20px var(--display)}
-  #mpAccount[open] summary::after{content:"−"}
-  #mpAccount[open] summary{margin-bottom:9px}
-  #mpAccount summary b{font:600 16px var(--display)}
-  #mpAccount summary small{margin-left:auto;color:var(--muted)}
-  #mpAccount p{font-size:14px;color:var(--muted);margin:6px 0;line-height:1.55}
-  #mpAccount a{color:var(--story)}
-  #mpAccount #mpAccountNote{color:var(--never)}
-  #mpGoogle{display:grid;justify-items:start;max-width:100%;overflow:hidden}
   #mpSigned>div{display:flex;gap:7px;flex-wrap:wrap}
   #mpSaveName,#mpRenameSave{color:var(--ink);background:var(--dare);padding:10px 14px}
   #mpRename{display:grid;gap:6px}
@@ -409,6 +615,11 @@ h2.title{font-family:var(--display);font-weight:800;font-size:38px;line-height:1
   #mpLock{width:21px;height:21px;accent-color:var(--story)}
   #mpDirectory{border-top:1px solid var(--line);padding-top:12px}
   #mpDirectory h3{font:700 21px var(--display);margin:0}
+  #mpFilter{display:grid;grid-template-columns:1fr auto;align-items:center;color:var(--muted);gap:4px;font-size:15px}
+  #mpFilter .addrow{grid-column:1/-1}
+  #mpSearch{background:var(--panel);font-size:16px}
+  #mpFilter label{min-height:44px;display:flex;align-items:center;gap:8px;cursor:pointer}
+  #mpUnlocked{width:19px;height:19px;margin:0;accent-color:var(--story)}
   #mpRooms{display:grid;gap:8px}
   #mpRooms .hint{padding:12px 0}
   .roompick{display:flex;align-items:center;gap:12px;background:var(--panel);border:2px solid var(--line);border-radius:16px;padding:12px;text-align:left;cursor:pointer}
@@ -1044,28 +1255,11 @@ h2.title{font-family:var(--display);font-weight:800;font-size:38px;line-height:1
   .mpword{flex:1;min-height:180px;border-radius:28px;border:0;background:var(--dare);color:var(--ink);font-family:var(--display);font-weight:800;font-size:clamp(40px,13vw,72px);cursor:pointer;padding:20px;overflow-wrap:anywhere}
   .mpword.hid{background:var(--panel);color:var(--muted);font-size:24px;border:2px dashed var(--muted)}
   </style>
-  <section id="mpJoin" class="screen scroll" aria-label="เล่นออนไลน์">
+  <section id="mpJoin" class="screen scroll" aria-labelledby="mpJoinTitle">
     <div class="bar"><button type="button" class="pill" id="mpBackMode">&larr; เปลี่ยนโหมด</button><span id="mpStatus" aria-live="polite"></span></div>
     <h2 class="title" id="mpJoinTitle">ห้องออนไลน์</h2>
-    <details id="mpAccount" hidden>
-      <summary><b id="mpAccountTitle">จำชื่อข้ามเครื่อง</b><small id="mpAccountTag">Google</small></summary>
-      <div id="mpGuest">
-        <p>เล่นด้วยชื่อเล่นได้เลย หรือใช้ Google เพื่อเรียกชื่อเดิมบนมือถือและคอม</p>
-        <div id="mpGoogle"></div>
-        <p>เพื่อนเห็นเฉพาะชื่อเล่นที่คุณเลือก <a href="privacy.html" target="_blank" rel="noopener">ข้อมูลที่เว็บเก็บ</a></p>
-      </div>
-      <div id="mpSigned" hidden>
-        <p>ล็อกอินด้วย Google แล้ว เว็บจะจำชื่อเล่นล่าสุดเมื่อเปลี่ยนเครื่อง เพื่อนในห้องจะไม่เห็นอีเมลของคุณ</p>
-        <div><button id="mpLogout" class="pill" type="button">ออกจากระบบ</button>
-          <button id="mpForget" class="pill" type="button">ลบโปรไฟล์เกม</button></div>
-        <div id="mpForgetBox" hidden>
-          <p>ลบชื่อเล่นที่บันทึกกับ Google และออกจากระบบเกมทุกเครื่อง ย้อนคืนไม่ได้ บัญชี Google ยังอยู่ตามเดิม</p>
-          <button type="button" class="pill" id="mpForgetYes">ยืนยันลบโปรไฟล์</button>
-          <button type="button" class="pill" id="mpForgetNo">ยกเลิก</button>
-        </div>
-      </div>
-      <p id="mpAccountNote" role="status" hidden></p>
-    </details>
+    <div id="lanStartHint"><span id="mpNetwork" class="hint"></span><button type="button" id="lanTips" aria-expanded="false" hidden>วิธีเปิดบนมือถือ</button></div>
+    <div id="lanGuide" hidden></div>
     <div id="mpProfile" hidden>
       <span class="mpAvatar" aria-hidden="true" id="mpInitial"></span>
       <b id="mpNickname"></b>
@@ -1076,10 +1270,6 @@ h2.title{font-family:var(--display);font-weight:800;font-size:38px;line-height:1
       <div class="addrow"><input id="mpName" type="text" maxlength="14" placeholder="ใส่ชื่อเล่นเพื่อเข้าเล่น" autocomplete="nickname" enterkeyhint="done"><button class="btn" id="mpSaveName" type="button" hidden>ใช้ชื่อนี้</button></div>
     </div>
     <p id="mpJoinError" role="alert" hidden></p>
-    <div id="mpDirectory" class="mpstack" hidden>
-      <div class="bar"><h3 id="mpRoomCount">ห้องที่เปิดอยู่</h3><button class="pill" type="button" id="mpRefresh">รีเฟรช</button></div>
-      <div id="mpRooms" aria-live="polite"></div>
-    </div>
     <div id="mpCreateArea" class="mpstack">
       <div class="addrow" id="mpNewPinRow" hidden><input type="password" inputmode="numeric" maxlength="8" autocomplete="new-password" id="mpNewPin" placeholder="ตั้งรหัสผ่าน 4–8 หลัก" aria-label="ตั้งรหัสผ่านห้อง"></div>
       <div class="addrow">
@@ -1094,6 +1284,15 @@ h2.title{font-family:var(--display);font-weight:800;font-size:38px;line-height:1
     <div class="addrow" id="mpCodeRow">
       <input id="mpCodeIn" type="text" inputmode="numeric" pattern="[0-9]*" maxlength="4" placeholder="หรือใส่เลขห้อง 4 หลัก" autocomplete="off" aria-label="เลขห้อง">
       <button class="btn" id="mpJoinBtn" type="button">เข้าห้อง</button>
+    </div>
+    <div id="mpDirectory" class="mpstack" hidden>
+      <div class="bar"><h3 id="mpRoomCount">ห้องที่เปิดอยู่</h3><button class="pill" type="button" id="mpRefresh">รีเฟรช</button></div>
+      <div id="mpFilter" hidden>
+        <div class="addrow"><input type="search" id="mpSearch" placeholder="ค้นหาชื่อโฮสต์หรือเลขห้อง" aria-label="ค้นหาชื่อโฮสต์หรือเลขห้อง" autocomplete="off" maxlength="32"></div>
+        <label><input type="checkbox" id="mpUnlocked"> เฉพาะห้องไม่ล็อก</label>
+        <small id="mpMatch" role="status"></small>
+      </div>
+      <div id="mpRooms" aria-live="polite"></div>
     </div>
     <a id="mpOnlineLink" href="https://wongluea.rikaworks.com/" hidden>ดูห้องที่เปิดอยู่หรือตั้งรหัสผ่านที่เว็บหลัก</a>
     <p class="hint" id="mpClaudeNote" hidden>การเล่นใน Claude ต้องเข้าสู่ระบบและได้รับสิทธิ์เข้าห้องก่อน</p>
@@ -2143,99 +2342,122 @@ h2.title{font-family:var(--display);font-weight:800;font-size:38px;line-height:1
   /* ================= MULTI-PHONE (room capability) =================
      The host phone keeps the game state in its own presence; players send
      actions through their presence (a counter + action). No event topics. */
+  var rmCanLan=false, rmLan=false, rmLanOnly=false, rmGoogle=false;
   var RM=null, rmState="wait", rmP=null, rmDirectory=false, rmClaude=!!(window.claude&&window.claude.use);
   function loadJs(src){return new Promise(function(ok,no){var sc=document.createElement("script");sc.src=src;sc.onload=ok;sc.onerror=no;document.head.appendChild(sc)})}
   try{
     if(rmClaude) rmP=window.claude.use("room").then(function(r){RM=r;rmState=r?"ok":"no";mpStatus();return r},function(){rmState="no";mpStatus();return null});
     else // Keep the main site on one room service even when discovery is temporarily unavailable.
-      rmP=(location.hostname==="wongluea.rikaworks.com"?Promise.resolve({directory:true}):
+      rmP=(location.hostname==="wongluea.rikaworks.com"?Promise.resolve({directory:true,google:true}):
         fetch("server.json",{cache:"no-store"}).then(function(r){if(!r.ok)throw 0;return r.json()})).then(function(info){
         rmDirectory=info.directory===true;
-        return loadJs("net-ws.js?v=b85e6ad9f0de");
+        rmCanLan=info.lan===true;rmLanOnly=info.lanOnly===true;rmGoogle=info.google===true;
+        return loadJs("net-ws.js?v=f7acc69b1213");
       },function(){
         return loadJs("https://cdn.jsdelivr.net/npm/peerjs@1.5.4/dist/peerjs.min.js").then(function(){return loadJs("net.js?v=d9362c176495")});
       }).then(function(){
         RM=window.WLNet; rmDirectory=rmDirectory&&!!RM&&typeof RM.watch==="function";
         rmState="ok";mpStatus();
-        var saved=rmDirectory&&RM.seat&&RM.seat();
-        if(saved&&saved.resume&&$("mpJoin").classList.contains("on")&&(!mp.pending||mp.pending===saved.code))
-          mpEnter(saved.code,saved.host,saved.name,"",0,saved.resume);
-        else mpRefresh();
         return RM;
       },function(){rmState="no";mpStatus();return null});
   }catch(e){rmState="no"}
   var mp={room:null,code:"",host:false,me:null,act:0,lastA:"",st:null,seen:{},deck:[],liar:null,showWord:false,spoken:"",turnSeen:"",unsub:null,err:""};
   var mpRooms=[], mpListKey="", mpWatch=null, mpRetry=null, mpNick="", mpEditing=false;
-  var mpAccount=null,googleLoading=false,authBusy=false;
+  var mpAccount=null, authBusy=false, googleScript=null, googleAttempt=0;
+  var guestName=load("wongluea-myname",""), guestKey="meow-guest", identityReady=false;
+  var invite=new URLSearchParams(location.search), requested=invite.get("lan")==="1";
+  mp.pending=/^\d{4}$/.test(invite.get("room")||"")?invite.get("room"):"";
   function mpRemember(name){
     if(mpAccount?.signedIn)mpAccount.name=name;
-    else save("wongluea-myname",name);
+    else {guestName=name;save("wongluea-myname",name)}
   }
-  function mpSaved(){
-    return mpAccount?.signedIn?mpAccount.name:load("wongluea-myname","");
-  }
+  function mpSaved(){return mpAccount?.signedIn?mpAccount.name:guestName}
   function mpProfileInfo(d){
+    if(mpAccount&&mpAccount.version!==d.version){
+      // A different tab changed the login. Do not carry nicknames to the other profile.
+      if(!mp.room&&!mp.busy){mpStopWatch();location.reload()}
+      return;
+    }
     mpAccount=d;
-    $("mpAccount").hidden=false;
-    $("mpGuest").hidden=d.signedIn;
-    $("mpSigned").hidden=!d.signedIn;
-    $("mpAccountTitle").textContent=d.signedIn?"เชื่อม Google แล้ว":"จำชื่อข้ามเครื่อง";
-    $("mpAccountTag").textContent=d.signedIn?"จัดการ":"Google";
     $("mpStorageLabel").textContent=d.signedIn?"· จำไว้กับบัญชีนี้":"· จำไว้ในเครื่องนี้";
     if(!mpEditing&&d.signedIn){
-      mpNick="";$("mpName").value=d.name;
-      mpStatus();
+      mpNick="";$("mpName").value=d.name;mpStatus();
     }
   }
   function accountNote(text){
     $("mpAccountNote").textContent=text;
     $("mpAccountNote").hidden=!text;
   }
+  function lockEntry(lock){
+    authBusy=lock;
+    $("entry").querySelectorAll("button,input").forEach(function(b){b.disabled=lock});
+    $("entry").setAttribute("aria-busy",String(lock));
+  }
   async function authPost(action,data){
     const headers={"Content-Type":"application/json"};
     if(mpAccount?.version)headers["X-Profile-Version"]=mpAccount.version;
-    const r=await fetch("/auth/"+action,{method:"POST",headers:headers,
-      credentials:"same-origin",body:JSON.stringify(data||{}),cache:"no-store"});
-    if(!r.ok)throw Error("account");
-    return r.json();
+    const ctl=new AbortController(), timer=setTimeout(()=>ctl.abort(),12000);
+    try{
+      const r=await fetch("/auth/"+action,{method:"POST",headers:headers,signal:ctl.signal,
+        credentials:"same-origin",body:JSON.stringify(data||{}),cache:"no-store"});
+      const result=await r.json();
+      if(!r.ok)throw Error(result.error||"account");
+      return result;
+    }finally{clearTimeout(timer)}
   }
   async function changeAccount(action,data){
-    if(authBusy||mp.busy||mp.room||!$("mpJoin").classList.contains("on"))return;
-    authBusy=true;mpStatus();accountNote("กำลังเชื่อมต่อ…");
+    if(authBusy||!$("entry").classList.contains("on"))return;
+    lockEntry(true);accountNote("กำลังเชื่อมต่อ…");
     try{
       await authPost(action,data);
-      mpStopWatch();
-      if(mp.pending)location.replace(location.pathname+"?room="+encodeURIComponent(mp.pending));
-      else location.reload();
+      save(guestKey,false);
+      location.reload();
     }catch(e){
-      authBusy=false;mpStatus();
-      accountNote("ทำรายการไม่สำเร็จ โหลดหน้าใหม่เพื่อลองอีกครั้ง หรือเล่นด้วยชื่อเล่นต่อได้");
+      lockEntry(false);
+      $("openGoogle").hidden=false;$("mpGoogle").hidden=true;
+      accountNote("ทำรายการไม่สำเร็จ ลองอีกครั้งหรือโหลดหน้าใหม่");
     }
   }
-  $("mpAccount").ontoggle=async function(){
-    if(!this.open||!mpAccount?.clientId||googleLoading)return;
-    googleLoading=true;accountNote("กำลังโหลดปุ่ม Google…");
+  $("openGoogle").onclick=async function(){
+    const help=$("googleHelp");
+    if(!mpAccount?.clientId){
+      help.hidden=false;
+      help.textContent="Google ใช้ได้บนเว็บหลักเท่านั้น ที่นี่เล่นด้วย Guest ได้เลย";
+      if(location.hostname!=="wongluea.rikaworks.com"){
+        const a=document.createElement("a");a.textContent=" เปิดเว็บหลัก";a.href="https://wongluea.rikaworks.com/";help.append(a);
+      }
+      return;
+    }
+    const attempt=++googleAttempt;
+    this.disabled=true;accountNote("กำลังโหลดปุ่ม Google…");
     try{
-      const [challenge]=await Promise.all([authPost("start"),loadJs("https://accounts.google.com/gsi/client?hl=th")]);
+      googleScript=googleScript||loadJs("https://accounts.google.com/gsi/client?hl=th");
+      const [challenge]=await Promise.all([authPost("start"),googleScript]);
+      if(attempt!==googleAttempt||!$("entry").classList.contains("on"))return;
       const gis=window.google.accounts.id;
       gis.initialize({client_id:mpAccount.clientId,nonce:challenge.nonce,auto_select:false,
-        callback:function(result){changeAccount("google",{credential:result.credential})}});
-      gis.renderButton($("mpGoogle"),{theme:"outline",size:"large",locale:"th",text:"signin_with",shape:"pill"});
+        callback:function(result){if(attempt===googleAttempt)changeAccount("google",{credential:result.credential})}});
+      this.hidden=true;
+      $("mpGoogle").hidden=false;$("mpGoogle").replaceChildren();
+      gis.renderButton($("mpGoogle"),{theme:"outline",size:"large",locale:"th",text:"signin_with",shape:"pill",width:Math.min(390,$("entryOptions").clientWidth)});
+      help.hidden=false;help.textContent="จำชื่อเล่นข้ามเครื่อง เพื่อนเห็นเฉพาะชื่อที่คุณเลือก";
       accountNote("");
     }catch(e){
-      googleLoading=false;accountNote("โหลด Google ไม่ได้ ลองเปิดใหม่ หรือเล่นด้วยชื่อเล่นได้เลย");
-    }
+      if(attempt!==googleAttempt)return;
+      googleScript=null;this.hidden=false;$("mpGoogle").hidden=true;
+      accountNote("โหลด Google ไม่ได้ ลองอีกครั้งหรือเล่นแบบ Guest");
+    }finally{if(attempt===googleAttempt)this.disabled=authBusy}
   };
   $("mpLogout").onclick=function(){changeAccount("logout")};
   $("mpForget").onclick=function(){$("mpForgetBox").hidden=false};
   $("mpForgetNo").onclick=function(){$("mpForgetBox").hidden=true};
   $("mpForgetYes").onclick=function(){changeAccount("forget")};
-  var mpTaken="ชื่อนี้มีคนใช้ออนไลน์อยู่ ลองใช้ชื่ออื่น";
+  var mpTaken="ชื่อนี้มีคนใช้อยู่ ลองใช้ชื่ออื่น";
   function mpStatus(){
     var pc=mp.pending||"", busy=!!mp.busy||authBusy;
     var live=!!mpListKey&&rmDirectory&&!busy;
     $("mpStatus").classList.toggle("live",live);
-    $("mpStatus").textContent=busy?"กำลังเข้าห้อง…":rmState==="no"?"เชื่อมต่อไม่ได้":live?"ออนไลน์":rmDirectory||rmState==="wait"?"กำลังเชื่อมต่อ…":rmClaude?"Claude":"ใช้แค่ชื่อเล่น";
+    $("mpStatus").textContent=busy?"กำลังเข้าห้อง…":rmState==="no"?"เชื่อมต่อไม่ได้":live?(rmLan?"เชื่อมต่อ LAN":"ออนไลน์"):rmDirectory||rmState==="wait"?"กำลังเชื่อมต่อ…":rmClaude?"Claude":"ใช้แค่ชื่อเล่น";
     $("mpSaveName").hidden=!rmDirectory;
     $("mpIdentity").hidden=!!mpNick&&!mpEditing;
     $("mpProfile").hidden=!$("mpIdentity").hidden;
@@ -2247,14 +2469,14 @@ h2.title{font-family:var(--display);font-weight:800;font-size:38px;line-height:1
     $("mpLockRow").hidden=!rmDirectory; $("mpNewPinRow").hidden=!rmDirectory||!$("mpLock").checked;
     $("mpDirectory").hidden=!rmDirectory||!!pc;
     $("mpBackMode").textContent=pc?"← กลับหน้าห้อง":"← เปลี่ยนโหมด";
-    $("mpJoinTitle").textContent=pc?"เข้าห้อง "+pc:"ห้องออนไลน์";
+    $("mpJoinTitle").textContent=pc?"เข้าห้อง "+pc:rmLan?"ห้อง LAN":"ห้องออนไลน์";
     $("mpCodeIn").hidden=!!pc;
     $("mpJoinBtn").textContent=pc?"เข้าห้อง "+pc:"เข้าห้อง";
     $("mpJoinBtn").style.flex=pc?"1":"";
     $("mpJoin").querySelectorAll("button,input").forEach(function(b){ b.disabled=busy; });
     $("mpCreate").disabled=$("mpJoinBtn").disabled=busy||rmState==="no";
   }
-  function mpInitial(name){ return Array.from(name)[0]||""; }
+  function mpInitial(name){ return Array.from(name.replace(/^[เแโใไ](?=[ก-ฮ])/,""))[0]||""; }
   function mpNamed(d){
     if(!d.name){
       mpNick=""; mpEditing=true;
@@ -2281,14 +2503,25 @@ h2.title{font-family:var(--display);font-weight:800;font-size:38px;line-height:1
     if(key===mpListKey) return;
     mpRooms=list; mpListKey=key;
     $("mpRoomCount").textContent="ห้องที่เปิดอยู่ ("+list.length+")";
-    $("mpRooms").innerHTML=list.map(function(r){
+    mpRenderList();mpStatus();
+  }
+  function mpRenderList(){
+    if(!mpListKey)return;
+    const search=$("mpSearch"),query=search.value.trim().normalize("NFC").toLowerCase();
+    const open=$("mpUnlocked").checked;
+    $("mpFilter").hidden=mpRooms.length<4&&!search.value&&!open&&document.activeElement!==search;
+    const matches=mpRooms.filter(r=>(!open||!r.locked)&&(!query||r.code.includes(query)||r.host.toLowerCase().includes(query)));
+    $("mpMatch").textContent=open||query?"พบ "+matches.length+" ห้อง":"";
+    $("mpRooms").innerHTML=matches.map(function(r){
       return '<button type="button" class="roompick'+(r.locked?' pin':'')+'" data-room="'+esc(r.code)+'">'+
         '<span class="mpAvatar" aria-hidden="true">'+esc(mpInitial(r.host))+'</span><span class="roominfo"><b>'+esc(r.host)+'</b>'+
         '<small><span class="mpcode">'+esc(r.code)+'</span> · '+esc(r.count)+(r.monitor?' เครื่อง · จอไพ่จริง':' คน · '+(r.playing?'กำลังเล่น':'รอเพื่อน'))+'</small></span>'+
         '<span class="enter'+(r.locked?' locked':'')+'">'+(r.locked?'🔒 ใส่รหัส':'เข้าห้อง →')+'</span></button>';
-    }).join("")||'<p class="hint">ยังไม่มีห้อง เปิดห้องชวนเพื่อนได้เลย</p>';
-    mpStatus();
+    }).join("")||'<p class="hint">'+(mpRooms.length?"ไม่พบห้องที่ตรงกัน ลองเปลี่ยนคำค้นหาหรือตัวกรอง":
+      (rmLan?"ยังไม่มีห้อง LAN บนเครื่องกลางนี้":"ยังไม่มีห้องออนไลน์")+"<br>กดสร้างห้องใหม่แล้วส่งลิงก์ให้เพื่อน")+'</p>';
   }
+  $("mpSearch").oninput=mpRenderList;
+  $("mpUnlocked").onchange=mpRenderList;
   function mpStopWatch(){
     clearTimeout(mpRetry);
     if(mpWatch) mpWatch.close();
@@ -2298,7 +2531,7 @@ h2.title{font-family:var(--display);font-weight:800;font-size:38px;line-height:1
     if(!RM||!rmDirectory||mp.busy||mp.room||!$("mpJoin").classList.contains("on")) return;
     clearTimeout(mpRetry);
     if(mpWatch){mpWatch.refresh();return;}
-    mpWatch=RM.watch(mpNick||(mpEditing?"":mpSaved()),mpList,mpNamed,mpProfileInfo);
+    mpWatch=RM.watch(mpNick||(mpEditing?"":mpSaved()),mpList,mpNamed,mpProfileInfo,rmLan);
   }
   $("mpRefresh").onclick=mpRefresh;
   window.addEventListener("pagehide",mpStopWatch);
@@ -2309,11 +2542,11 @@ h2.title{font-family:var(--display);font-weight:800;font-size:38px;line-height:1
     $("mpCreate").textContent="+ สร้างห้องใหม่";
   }
   SHOW.mpJoin=function(){
-    $("mpName").value=mpSaved()||(mpAccount?.signedIn?"":names[0])||"";
-    $("mpAccount").open=false;$("mpForgetBox").hidden=true;
+    $("mpName").value=mpSaved()||"";
     mpNick=""; mpEditing=false;
     mp.err=""; mp.busy=false; mpClearPins();
     $("mpCodeIn").value=mp.pending||""; $("mpJoin").scrollTop=0;
+    $("mpFilter").hidden=true;$("mpSearch").value="";$("mpUnlocked").checked=false;
     mpRooms=[]; mpListKey=""; $("mpRoomCount").textContent="ห้องที่เปิดอยู่"; $("mpRooms").innerHTML='<p class="hint">กำลังค้นหาห้อง…</p>';
     mpStatus(); mpRefresh();
   };
@@ -2394,7 +2627,7 @@ h2.title{font-family:var(--display);font-weight:800;font-size:38px;line-height:1
     mp.st=host?{v:1,g:"lobby",order:[],lv:0,turn:null,ph:"draw",card:null,last:null,sb:sober,n:0,spy:null}:null;
     mp.busy=true; mpStatus();
     mp.joinErr=""; mp.t0=Date.now();
-    var opts={host:host,name:name};
+    var opts={host:host,name:name,lan:rmLan};
     if(rmDirectory){
       opts.night=!!festival;opts.alibi=!!festival?.alibi;opts.pin=pin; opts.listed=true; opts.watch=mpWatch; mpWatch=null; clearTimeout(mpRetry);
       opts.onProfile=mpProfileInfo;opts.onName=mpRoomNamed;opts.resume=resume;opts.onReaction=pkReaction;opts.onSound=pkFxPlay;
@@ -2424,7 +2657,7 @@ h2.title{font-family:var(--display);font-weight:800;font-size:38px;line-height:1
         if(e&&(e.code==="room_closed"||e.code==="replaced")){mpExitRoom();mpInvalid("ห้องปิดแล้ว เลือกห้องอื่นหรือสร้างห้องใหม่ได้เลย");return;}
         mp.err=(e&&e.code==="name_taken")?"ชื่อนี้มีคนในห้องใช้แล้ว ออกแล้วเข้าใหม่ด้วยชื่ออื่น":(e&&e.code==="not_granted")?"บัญชีนี้เข้าห้องไม่ได้ ต้องได้รับเชิญเข้าหน้าเว็บนี้ก่อน":"การเชื่อมต่อหลุด ลองออกแล้วเข้าห้องใหม่"; mpRender(mpPeers());
       });
-      try{history.replaceState(null,"",location.pathname)}catch(e){} mp.pending=""; mpPub(); show("mpRoom"); $("mpCodeTxt").textContent=code.toUpperCase(); mpTick();
+      clearInvitation(); mpPub(); show("mpRoom"); $("mpCodeTxt").textContent=code.toUpperCase(); mpTick();
     });
   }
   setInterval(function(){ if(mp.room&&$("mpRoom").classList.contains("on")&&!mp.st) mpRender(mpPeers()); },2000);
@@ -2731,7 +2964,7 @@ h2.title{font-family:var(--display);font-weight:800;font-size:38px;line-height:1
     callName:function(s,id){return laName({names:s.names,order:s.ids},id)||WL_NIGHT_CALLS[s.ids.indexOf(id)-2]},
     clip:function(i){if(mixer.fxOn&&mixer.fxVol&&!pkMuted)pkFxPlay({id:"night",index:i==="cat"?12:pkPairs[i]},true)}
   }):null;
-  function mpLink(){ var base=location.origin&&location.origin!=="null"?location.origin+location.pathname:location.href.split("?")[0]; return base+"?room="+mp.code; }
+  function mpLink(){ var base=location.origin&&location.origin!=="null"?location.origin+location.pathname:location.href.split("?")[0]; return base+"?room="+mp.code+(rmLan?"&lan=1":""); }
   function mpCopy(txt,btn){
     function ok(){
       if(!btn||btn.dataset.copied)return;
@@ -2791,6 +3024,7 @@ h2.title{font-family:var(--display);font-weight:800;font-size:38px;line-height:1
       '<div class="shelfTools">'+(party.length?'<button type="button" aria-label="คะแนนคืนนี้" data-ng="scores">'+shelfIcon("cup")+'<span>คะแนน<span>คืนนี้</span></span></button>':'')+
       '<button type="button" data-mpcopy="1" aria-label="คัดลอกลิงก์ห้อง" title="คัดลอกลิงก์ห้อง">'+shelfIcon("link")+'<span>คัดลอกลิงก์</span></button>'+
       '<button type="button" data-mpshare="1">'+shelfIcon("share")+'ชวนเพื่อน</button></div></div>'+
+      (rmLan?'<p class="shelfNote">'+(rmLanOnly?"ห้อง LAN · ให้เพื่อนเปิด "+esc(location.origin)+" บน Wi-Fi เดียวกัน":"ห้อง LAN ทดลอง · เปิดลิงก์ในคอมนี้เท่านั้น")+'</p>':'')+
       (mp.room.locked?'<p class="shelfNote">ห้องล็อกอยู่ บอกรหัสผ่านเพื่อนแยกจากลิงก์</p>':'')+
       (mp.host?mpSugHtml(st,order,nm):'<p class="shelfNote">แตะเกมที่อยากเล่นให้เจ้าของห้องเห็น แตะซ้ำเพื่อยกเลิก</p>')+
       '<div class="shelfTabs" role="group" aria-label="หมวดเกม">'+filters.map(function(f){
@@ -4309,7 +4543,7 @@ h2.title{font-family:var(--display);font-weight:800;font-size:38px;line-height:1
     if(festival)body.querySelectorAll('[data-ng="scores"]').forEach(function(b){b.onclick=festival.scores});
     body.querySelectorAll("[data-mpsg]").forEach(function(b){b.onclick=function(){ mpAct("sg:"+b.dataset.mpsg); }});
     body.querySelectorAll("[data-mpcopy]").forEach(function(b){b.onclick=function(){ mpCopy(mpLink(),b); }});
-    body.querySelectorAll("[data-mpshare]").forEach(function(b){b.onclick=function(){ if(navigator.share){ navigator.share({title:"วงเหล้า",text:"เข้าห้อง "+mp.code+" เล่นเกมด้วยกัน",url:mpLink()}).catch(function(){}); } else mpCopy(mpLink(),b); }});
+    body.querySelectorAll("[data-mpshare]").forEach(function(b){b.onclick=function(){ if(navigator.share){ navigator.share({title:"เมียวเล่า",text:"มาเล่นเมียวเล่าห้อง "+mp.code+(rmLan?" บน Wi-Fi เดียวกัน":" ด้วยกัน"),url:mpLink()}).catch(function(){}); } else mpCopy(mpLink(),b); }});
     body.querySelectorAll("[data-mpgo]").forEach(function(b){b.onclick=function(){ var g=b.dataset.mpgo; if(festival&&festival.find(g))return festival.start(g); if(g==="story") mpStartStory(0); else if(g==="spy") mpStartSpy(); else if(g==="vote") mpStartVote(); else if(g==="who") mpStartWho(); else if(g==="fast") mpStartFast(); else if(g==="wheel") mpStartWheel("names"); }});
     if(st&&st.g==="wheel"&&st.wheel){
       body.scrollTop=0;
@@ -4398,26 +4632,138 @@ h2.title{font-family:var(--display);font-weight:800;font-size:38px;line-height:1
   document.addEventListener("keydown",function(e){
     if($("play").classList.contains("on")&&(e.key===" "||e.key==="ArrowRight")&&document.activeElement.tagName!=="BUTTON"){e.preventDefault();nextCard()}
   });
-  /* ===== mode select (solo / online) ===== */
-  function setMode(m){ save("wongluea-mode",m); }
-  $("modeSolo").onclick=function(){ setMode("solo"); show("menu"); };
-  $("modeOnline").onclick=function(){ setMode("online"); mp.pending=""; show("mpJoin"); };
-  $("modeChange").onclick=function(){ show("mode"); };
+  /* Identity comes before selecting a network, including invitations and a saved seat. */
+  function rollNick(){
+    const colors=["ส้ม","มะลิ","เทา","ลาย","มอคค่า","ข้าวปั้น","ไข่ดาว","นุ่ม","ขี้เซา","นำโชค"];
+    return "แมว"+colors[Math.floor(Math.random()*colors.length)]+Math.floor(10+Math.random()*90);
+  }
+  function entryForm(edit){
+    $("entry").querySelector(".entryFace").removeAttribute("data-loading");
+    const signed=!!mpAccount?.signedIn;
+    $("welcomeTitle").textContent=signed?(mpSaved()?"โปรไฟล์ของคุณ":"ตั้งชื่อเล่น"):(edit?"เปลี่ยนชื่อหรือบัญชี":"เข้าเล่นเกม");
+    $("entryName").value=mpSaved()||rollNick();
+    $("entryAction").textContent=signed||edit?"บันทึกชื่อ":"เล่นแบบ Guest";
+    $("entryHint").textContent=signed?"เชื่อม Google แล้ว · จำชื่อเล่นนี้ข้ามเครื่อง":"จำชื่ออัตโนมัติในเบราว์เซอร์นี้ เปลี่ยนได้ทุกเมื่อ";
+    $("mpSigned").hidden=!signed;
+    $("guestExit").hidden=signed||!edit;
+    $("mpForgetBox").hidden=true;
+    $("entryBack").hidden=!edit;
+    $("entryOptions").hidden=signed||rmLanOnly;
+    $("openGoogle").hidden=false;$("mpGoogle").hidden=true;
+    $("googleHelp").hidden=true;
+    $("inviteNote").hidden=!mp.pending&&!rmLanOnly;
+    $("inviteNote").textContent=mp.pending?"คุณได้รับเชิญเข้าห้อง "+(requested||rmLanOnly?"LAN ":"")+mp.pending:"ห้อง LAN · เล่นด้วย Guest ในวง Wi-Fi นี้";
+    accountNote("");lockEntry(false);
+    show("entry");$("entry").scrollTop=0;
+    if(!signed&&mpAccount?.clientId)$("openGoogle").click();
+    if(edit)$("welcomeTitle").focus({preventScroll:true});
+  }
+  function pick(){
+    googleAttempt++;
+    $("myNick").textContent=mpSaved();
+    $("myLogin").textContent=mpAccount?.signedIn?"Google":load(guestKey,false)?"Guest":"Guest ชั่วคราว";
+    $("pickBody").hidden=false;$("lanHelp").hidden=true;
+    $("modeOnline").querySelector(".routeGo").firstChild.textContent=rmLanOnly?"เปิดเว็บหลัก ":"ดูห้องออนไลน์ ";
+    show("mode");$("mode").scrollTop=0;$("pickTitle").focus({preventScroll:true});
+  }
+  $("lanTips").onclick=function(){
+    const panel=$("lanGuide");
+    panel.hidden=!panel.hidden;
+    this.setAttribute("aria-expanded",String(!panel.hidden));
+    if(!panel.hidden)panel.innerHTML=$("lanInstructions").innerHTML;
+  };
+  function goRooms(local,seat){
+    if(!identityReady)return;
+    if(local&&!rmCanLan){
+      pick();$("lanHelp").hidden=false;$("pickBody").hidden=true;
+      $("lanError").hidden=true;$("lanTitle").focus();return;
+    }
+    if(!local&&rmLanOnly){location.assign("https://wongluea.rikaworks.com/");return}
+    rmLan=local;
+    $("mpJoin").classList.toggle("local",rmLan);
+    $("lanTips").hidden=!local||rmLanOnly;
+    $("lanGuide").hidden=true;$("lanTips").setAttribute("aria-expanded","false");
+    $("mpNetwork").textContent=rmLan?(rmLanOnly?"แชร์ลิงก์ให้เพื่อนที่ต่อ Wi-Fi เดียวกัน":"กำลังทดลอง LAN บนคอมนี้"):"สร้างห้องชวนเพื่อน หรือแตะห้องที่เปิดอยู่เพื่อเข้าร่วม";
+    $("mpStorageLabel").textContent=mpAccount?.signedIn?"· จำไว้กับบัญชีนี้":"· จำไว้ในเครื่องนี้";
+    show("mpJoin");
+    if(seat)mpEnter(seat.code,seat.host,seat.name,"",0,seat.resume);
+  }
+  function afterLogin(){
+    identityReady=true;
+    const seat=rmDirectory&&RM?.seat?.();
+    if(seat?.resume&&(!mp.pending||(mp.pending===seat.code&&requested===!!seat.lan))&&seat.name===mpSaved()){
+      goRooms(!!seat.lan,seat);
+    }else if(mp.pending||requested)goRooms(requested||rmLanOnly);
+    else pick();
+  }
+  $("rollName").onclick=function(){$("entryName").value=rollNick();accountNote("")};
+  $("entryForm").onsubmit=async function(e){
+    e.preventDefault();
+    if(authBusy)return;
+    const name=$("entryName").value.replace(/[\u0000-\u001f\u007f\u200b-\u200f\u202a-\u202e\u2060-\u206f\ufeff]/g,"").trim().replace(/\s+/g," ").normalize("NFC");
+    if(!name){accountNote("ใส่ชื่อเล่นก่อน หรือกดสุ่มชื่อ");$("entryName").focus();return}
+    if(mpAccount?.signedIn){
+      lockEntry(true);
+      try{mpAccount=await authPost("name",{name:name})}
+      catch(err){accountNote(err.message==="name"?mpTaken:"บันทึกไม่ได้ ลองโหลดหน้าใหม่อีกครั้ง");return}
+      finally{lockEntry(false)}
+    }else{
+      mpRemember(name);save(guestKey,true);
+    }
+    afterLogin();
+  };
+  $("editMe").onclick=function(){entryForm(true)};
+  $("guestExit").onclick=function(){
+    if(mpAccount?.signedIn)return;
+    guestName="";save("wongluea-myname","");save(guestKey,false);
+    identityReady=false;entryForm(false);
+  };
+  $("entryBack").onclick=pick;
+  $("modeSolo").onclick=function(){if(identityReady)show("menu")};
+  $("modeOnline").onclick=function(){goRooms(false)};
+  $("modeLan").onclick=function(){goRooms(true)};
+  $("modeChange").onclick=pick;
+  function clearInvitation(){
+    mp.pending="";requested=false;
+    try{history.replaceState(null,"",location.pathname)}catch(e){}
+  }
+  $("lanBack").onclick=function(){clearInvitation();pick()};
+  $("lanForm").onsubmit=function(e){
+    e.preventDefault();
+    const m=$("lanAddress").value.trim().match(/^(?:http:\/\/)?(\d{1,3}(?:\.\d{1,3}){3})(?::(\d{1,5}))?\/?$/i);
+    const ip=m&&m[1].split(".").map(Number),port=m&&+(m[2]||8790);
+    if(!ip||ip.some(n=>n>255)||port<1||port>65535||
+       !(ip[0]===10||ip[0]===192&&ip[1]===168||ip[0]===172&&ip[1]>=16&&ip[1]<=31)){
+      $("lanError").hidden=false;$("lanError").textContent="ใส่ IPv4 ในวง Wi-Fi เช่น 192.168.1.25:8790";return;
+    }
+    location.assign("http://"+ip.join(".")+":"+port+"/?lan=1"+(mp.pending?"&room="+mp.pending:""));
+  };
   $("mpBackMode").onclick=function(){
     if(mp.pending){
-      mp.pending=""; mp.err=""; mpClearPins(); $("mpCodeIn").value="";
-      try{history.replaceState(null,"",location.pathname)}catch(e){}
-      mpStatus(); mpRefresh(); return;
+      clearInvitation();mp.err="";mpClearPins();$("mpCodeIn").value="";
+      mpStatus();mpRefresh();return;
     }
-    mpStopWatch(); mpClearPins(); show("mode");
+    clearInvitation();mpStopWatch();mpClearPins();pick();
   };
-  renderChips(); renderTts(); renderSober(); loadVoice(["base"]);
-  (function(){
-    var rc=""; try{ rc=(new URLSearchParams(location.search).get("room")||"").replace(/\D/g,"").slice(0,4); }catch(e){}
-    if(rc.length===4){ setMode("online"); mp.pending=rc; show("mpJoin"); return; }
-    var m=load("wongluea-mode","");
-    if(m==="online") show("mpJoin"); else if(m==="solo") show("menu"); else show("mode");
-  })();
+  renderChips();renderTts();renderSober();loadVoice(["base"]);
+  async function bootEntry(){
+    lockEntry(true);accountNote("กำลังตรวจบัญชี…");
+    // Peer discovery on a static copy may take a while. Single-phone games stay available.
+    if(rmP)await Promise.race([rmP,new Promise(resolve=>setTimeout(resolve,4500))]);
+    if(rmGoogle||location.hostname==="wongluea.rikaworks.com"){
+      try{mpAccount=await authPost("profile")}
+      catch(e){
+        $("entry").querySelector(".entryFace").removeAttribute("data-loading");
+        accountNote("ตรวจบัญชีไม่ได้ ลองเชื่อมต่ออีกครั้ง");
+        $("openGoogle").textContent="ลองเชื่อมต่อใหม่";$("openGoogle").disabled=false;
+        $("openGoogle").onclick=function(){location.reload()};return;
+      }
+    }
+    lockEntry(false);
+    if(mpSaved()&&(mpAccount?.signedIn||load(guestKey,false)))afterLogin();
+    else entryForm(false);
+  }
+  bootEntry();
 })();
 </script>
 </body>

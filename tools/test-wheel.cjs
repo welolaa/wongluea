@@ -100,8 +100,15 @@ async function join(name, code, sober=false, staleData=false, listen=false) {
       w.pkChipText=w.pkStartMix=w.pkNewHand=undefined;
     }
   }
-  if (!code) click("#modeOnline");
-  find("#mpName").value = name;
+  await until(()=>find("#entry.on")&&!find("#enterGame").disabled);
+  find("#entryName").value=name;
+  click("#enterGame");
+  if(!code){
+    assert.ok(find("#mode.on"));
+    click("#modeOnline");
+  }
+  assert.ok(find("#mpJoin.on"));
+  assert.equal(find("#mpName").value,name);
   click(code ? "#mpJoinBtn" : "#mpCreate");
   await until(() => find("#mpRoom.on") && find(code ? "[data-mpsg], #mpWheel" : "[data-mpstory]"));
   return { w, find, click, result, calls, reveal:() => { assert.ok(finish); finish(); finish=null; } };

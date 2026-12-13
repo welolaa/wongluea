@@ -10,10 +10,12 @@ const { Monitor } = require("./monitor");
 const { Night,standings } = require("./night");
 const { guestView } = require("../net");
 
-const PORT = +process.env.PORT || 8790, HOST = process.env.BIND || "127.0.0.1";
+const lan=require("./lan");
+const lanOnly=require.main===module && process.argv[2]==="--lan";
+const PORT = +process.env.PORT || 8790, HOST = lanOnly?lan.host(process.argv[3]):process.env.BIND || "127.0.0.1";
 const SITE = path.resolve(process.env.SITE || path.join(__dirname, ".."));
 const auth = require("./accounts").accounts({
-  clientId:process.env.WL_GOOGLE_CLIENT_ID,
+  clientId:lanOnly?"":process.env.WL_GOOGLE_CLIENT_ID,
   directory:process.env.STATE_DIRECTORY,
   origin:process.env.WL_ORIGIN||"https://wongluea.rikaworks.com",
   site:SITE
@@ -21,13 +23,18 @@ const auth = require("./accounts").accounts({
 const TYPES = { ".css":"text/css; charset=utf-8", ".jpg":"image/jpeg", ".webp": "image/webp", ".mp3":"audio/mpeg", ".html": "text/html; charset=utf-8", ".js": "text/javascript; charset=utf-8", ".json": "application/json", ".md": "text/plain; charset=utf-8", ".png": "image/png", ".ico": "image/x-icon" };
 
 const server = http.createServer((req, res) => {
+  if(lanOnly&&!lan.direct(req,true)){res.writeHead(403);return res.end()}
   let p;
   try{p=decodeURIComponent(new URL(req.url,"http://x").pathname)}
   catch{res.writeHead(400);return res.end()}
-  if(auth&&p.startsWith("/auth/"))return auth.handle(req,res,p);
+  if(auth&&p.startsWith("/auth/"))return auth.handle(req,res,p,online.availableName);
   if (p === "/server.json" || p === "/rooms.json") {
+    const direct=lan.direct(req,lanOnly);
+    const local=lanOnly||new URL(req.url,"http://x").searchParams.get("lan")==="1";
+    if(local&&!direct){res.writeHead(403);return res.end()}
+    const {directory,rooms}=local?nearby:online;
     res.writeHead(200, { "content-type": "application/json", "cache-control": "no-store" });
-    return res.end(JSON.stringify(p === "/rooms.json" ? {rooms: directory()} : {ws:"/ws", rooms:rooms.size, directory:true}));
+    return res.end(JSON.stringify(p === "/rooms.json" ? {rooms: directory()} : {ws:"/ws", rooms:rooms.size, directory:true, lan:direct, lanOnly, google:!!auth}));
   }
   if (/(^|\/)\./.test(p) || /^\/(server|tools)\//.test(p)) { res.writeHead(404); return res.end(); } // no .git, no server code
   if (p.endsWith("/")) p += "index.html";
@@ -42,6 +49,18 @@ const server = http.createServer((req, res) => {
   });
 });
 
+// Independent relays keep codes, PINs, names, seat tokens and broadcasts in their own network.
+const online=roomService(), nearby=roomService();
+server.on("upgrade",(req,socket,head)=>{
+  let url;
+  try{url=new URL(req.url,"http://x")}catch{return socket.destroy()}
+  const local=url.searchParams.get("lan")==="1";
+  if(url.pathname!=="/ws"||(lanOnly&&!local)||(local&&!lan.direct(req,lanOnly)))return socket.destroy();
+  const {wss}=local?nearby:online;
+  wss.handleUpgrade(req,socket,head,ws=>wss.emit("connection",ws,req));
+});
+
+function roomService(){
 const rooms = new Map();
 const pinKey = randomBytes(32);
 const proof = (code, pin) => createHmac("sha256", pinKey).update(code + ":" + pin).digest();
@@ -299,7 +318,7 @@ function join(ws, d) {
   notify();
 }
 
-const wss = new WebSocketServer({ server, path: "/ws", maxPayload: 8 * 1024 });
+const wss = new WebSocketServer({ noServer:true, maxPayload: 8 * 1024 });
 wss.on("connection", (ws,req) => {
   if(auth){
     if(req.headers.origin && req.headers.origin!==auth.origin)return ws.close(1008);
@@ -362,6 +381,12 @@ wss.on("connection", (ws,req) => {
 });
 const heartbeat = setInterval(() => { for (const ws of wss.clients) { if (!ws.alive) { ws.terminate(); continue; } ws.alive = false; try { ws.ping(); } catch {} } }, 15000);
 server.on("close", () => clearInterval(heartbeat));
+function availableName(login,input){
+  const name=nickname(input);
+  return name && !taken({login},name)?name:"";
+}
+return {wss,rooms,directory,availableName};
+}
 
-if (require.main === module) server.listen(PORT, HOST, () => console.log(`wongluea on http://${HOST}:${PORT} serving ${SITE}`));
+if (require.main === module) server.listen(PORT, HOST, () => console.log(`wongluea on http://${HOST}:${PORT} ${lanOnly?"(LAN)":"serving "+SITE}`));
 module.exports = server;
