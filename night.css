@@ -168,7 +168,7 @@
 }
 
 /* Illustrated game shelves, shared by the host, guests and pass-and-play menu. */
-body:has(#menu.on,#mpRoom.on .ngChooser){
+body:has(#menu.on,#life.on,#mpRoom.on .lifeGame,#mpRoom.on .ngChooser){
   --bg:#17131f;--panel:#272130;--line:#44384f;--muted:#c7bcd1;--text:#fff8ec;--story:#d6afff;--never:#ffd25f;
   background:var(--bg)
 }
@@ -183,9 +183,9 @@ body:has(#menu.on,#mpRoom.on .ngChooser){
 #menu .coverGrid{flex-shrink:0}
 #mpRoom:has(.ngChooser){gap:9px}
 #mpRoom:has(.ngChooser) .bar{min-height:40px}
-#mpRoom:has(.ngChooser) #mpPlayers{flex:none;overflow:auto;flex-wrap:nowrap;scrollbar-width:thin}
-#mpRoom:has(.ngChooser) #mpPlayers .chip{white-space:nowrap;flex:none;min-height:36px;font-size:14px;padding:4px 12px!important;border-width:1px;background:var(--panel)}
-#mpRoom:has(.ngChooser) #mpPlayers .me{order:-1}
+#mpRoom:has(.ngChooser,.lifeGame) #mpPlayers{flex:none;overflow:auto;flex-wrap:nowrap;scrollbar-width:thin}
+#mpRoom:has(.ngChooser,.lifeGame) #mpPlayers .chip{white-space:nowrap;flex:none;min-height:36px;font-size:14px;padding:4px 12px!important;border-width:1px;background:var(--panel)}
+#mpRoom:has(.ngChooser,.lifeGame) #mpPlayers .me{order:-1}
 #mpRoom:has(.ngChooser) .mphead{margin-left:auto;order:3}
 #mpRoom:has(.ngChooser) #mpDiag{margin:0;color:var(--muted);text-align:center}
 #mpRoom:has(.ngChooser) #mpBody{scrollbar-width:thin;scrollbar-color:#554667 transparent;overscroll-behavior:contain}
@@ -259,9 +259,9 @@ body:has(#menu.on,#mpRoom.on .ngChooser){
   .coverHint{font-size:13px;line-height:1.4}
   .coverCount,.coverVote{font-size:11px;padding:4px 7px;border-radius:7px}
   .coverCount{bottom:6px;left:6px}
-  #mpRoom:has(.ngChooser) #mpPlayers .chip small{font-size:12px;margin:0}
-  #mpRoom:has(.ngChooser) #mpPlayers .chip{padding:4px 10px!important}
-  #mpRoom:has(.ngChooser) #mpPlayers .me:has(.editname) small:first-of-type{display:none}
+  #mpRoom:has(.ngChooser,.lifeGame) #mpPlayers .chip small{font-size:12px;margin:0}
+  #mpRoom:has(.ngChooser,.lifeGame) #mpPlayers .chip{padding:4px 10px!important}
+  #mpRoom:has(.ngChooser,.lifeGame) #mpPlayers .me:has(.editname) small:first-of-type{display:none}
   .shelfIntro h2{font-size:23px}
   .shelfTools svg{width:16px;height:16px}
 }

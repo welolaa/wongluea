@@ -6,13 +6,26 @@ const {Night}=require("../server/night");
 const {WL_GUIDES,WL_NIGHT,wlPhraseGroups}=require("../data");
 
 test("every cover and the physical table have narrated Thai steps",()=>{
-  const ids=new Set([...WL_NIGHT.map(g=>g.id),"party","story","kings","wheel","bomb","hilo","guess","spy","vote","who","fast","poker","monitor"]);
+  const ids=new Set([...WL_NIGHT.map(g=>g.id),"party","story","life","kings","wheel","bomb","hilo","guess","spy","vote","who","fast","poker","monitor"]);
   assert.deepEqual(new Set(Object.keys(WL_GUIDES)),ids);
   assert.equal(wlPhraseGroups().guide.length,Object.values(WL_GUIDES).flat().length);
   for(const key of ids){
     assert.ok(WL_GUIDES[key].length>=3,key);
     for(const line of WL_GUIDES[key])assert.match(line,/[ก-ฮ]/);
     assert.ok(readFileSync(require.resolve("../covers/"+(key==="monitor"?"poker":key)+".webp")).length>0);
+  }
+});
+
+test("life decks have distinct questions, options, follow-ups and Thai narration",()=>{
+  const {WL_LIFE}=require("../data");
+  const cards=WL_LIFE.flatMap(set=>set.cards);
+  assert.equal(WL_LIFE.length,3);
+  assert.ok(WL_LIFE.every(set=>set.cards.length===8));
+  assert.equal(new Set(cards.map(c=>c[0])).size,24);
+  assert.equal(wlPhraseGroups().life.length,48);
+  for(const c of cards){
+    assert.equal(c.length,5);assert.equal(new Set(c).size,5);
+    for(const text of c)assert.match(text,/[ก-ฮ]/);
   }
 });
 

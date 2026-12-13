@@ -37,7 +37,7 @@ test("Thai guides, all covers, four phones and party game controls",{
   }
   await host.tap("#modeSolo");
   const solo=await host.locator("#menu [data-guide]").evaluateAll(nodes=>nodes.map(b=>[b.dataset.guide,b.previousElementSibling.dataset.go]));
-  assert.equal(solo.length,8);
+  assert.equal(solo.length,9);
   for(const [id,screen] of solo){
     await checkGuide("#menu",id);
     await host.tap('#menu [data-go="'+screen+'"]');
@@ -98,6 +98,30 @@ test("Thai guides, all covers, four phones and party game controls",{
   await preview(host,"#menu [data-cards=kings]");
   assert.equal(await host.locator("#libList .item").count(),13);
   await host.keyboard.press("Escape");await host.waitForSelector("#lib",{state:"hidden"});
+  await preview(host,"#menu [data-cards=life]");
+  assert.equal(await host.locator("#libList .item").count(),24);
+  await host.tap("#libClose");
+  await host.tap("#menu [data-go=life]");
+  await host.selectOption("#life [data-life-players]","2");
+  await host.tap('#life [data-life=deck][data-index="1"]');
+  const questions=new Set();
+  for(let i=0;i<8;i++){
+    const q=await host.innerText("#life .lifeSky h2");
+    questions.add(q);
+    const skip=i===1;
+    await host.locator(skip?"#life [data-life=pass]":"#life [data-life=pick]").first().tap();
+    assert.equal(await host.locator("#life .lifeChoice").count(),0);
+    assert.equal(await host.locator("#life .lifeReveal").count(),0);
+    await host.tap("#life [data-life=ready]");
+    assert.equal(await host.innerText("#life .lifeSky h2"),q);
+    await host.locator(skip?"#life [data-life=pass]":"#life [data-life=pick]").first().tap();
+    if(skip)assert.match(await host.innerText("#lifeBody"),/ข้ามข้อนี้/);
+    else assert.match(await host.innerText("#life .lifeReveal span"),/คนที่ 1 · คนที่ 2/);
+    await host.tap("#life [data-life=next]");
+  }
+  assert.equal(questions.size,8);
+  await host.waitForSelector("#life [data-life-players]");
+  await host.tap("#life [data-back]");
   await host.tap("#modeChange");
   await Promise.all(pages.map(p=>p.tap("#modeOnline")));
   await host.tap("#mpCreate");await host.waitForSelector("#mpRoom.on");
@@ -107,9 +131,34 @@ test("Thai guides, all covers, four phones and party game controls",{
   }));
   await host.waitForFunction(()=>document.querySelectorAll("#mpPlayers .chip").length===4);
   const ids=await host.locator("#mpBody .coverGrid [data-guide]").evaluateAll(nodes=>nodes.map(b=>b.dataset.guide));
-  assert.equal(ids.length,18);
+  assert.equal(ids.length,19);
   for(const id of ids)await checkGuide("#mpBody .coverGrid",id);
   const friend=pages[1];
+  await host.tap("#mpBody .gameCover[data-mpgo=life]");
+  await host.tap('#mpBody [data-life=deck][data-index="2"]');
+  await Promise.all(pages.map(p=>p.waitForSelector("#mpBody [data-life=pick]")));
+  const own="คำตอบของฉัน: <b>มีสวนหลังบ้าน</b>";
+  await friend.fill("#mpBody .lifeForm input",own);
+  await host.tap('#mpBody [data-life=pick][data-index="1"]');
+  await friend.waitForFunction(()=>document.querySelector("[data-life-progress]").textContent.includes("1 จาก 4"));
+  assert.equal(await friend.inputValue("#mpBody .lifeForm input"),own);
+  await friend.tap("#mpBody .lifeForm button");
+  await friend.waitForSelector("#mpBody .lifeWaiting");
+  assert.ok(!(await pages[2].innerText("#mpBody")).includes(own));
+  await pages[2].tap("#mpBody [data-life=pass]");
+  await pages[3].tap('#mpBody [data-life=pick][data-index="1"]');
+  for(const p of pages){
+    await p.waitForSelector("#mpBody .lifeReveal");
+    assert.ok((await p.innerText("#mpBody .lifeReveal")).includes(own));
+    assert.equal(await p.locator("#mpBody .lifeReveal p").count(),2);
+    assert.doesNotMatch(await p.innerText("#mpBody .lifeReveal"),/ที · |· ที/);
+    assert.ok(await p.locator("#mpBody").evaluate(e=>e.scrollWidth<=e.clientWidth+1));
+  }
+  await host.tap("#mpBody [data-life=next]");
+  await friend.waitForSelector("#mpBody [data-life=pick]");
+  assert.equal(await friend.inputValue("#mpBody .lifeForm input"),"");
+  await host.tap("#mpBody [data-mplobby]");
+  await friend.waitForSelector("#mpBody .coverGrid");
   for(const game of ["vote","who","story"]){
     await preview(friend,"#mpBody .coverGrid [data-cards="+game+"]");
     assert.doesNotMatch(await friend.innerText("#libList"),/เฉพาะเครื่อง/);

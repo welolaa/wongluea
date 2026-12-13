@@ -582,7 +582,44 @@ async function thaiFlow(){
   console.log("PASS Thai hints, mixed device modes, concealed words, departures, false starts, empty packs and fresh decks");
 }
 
+async function lifeGame(){
+  const a=await join("ริก",null,false,false,true);
+  assert.ok(a.find("[data-mpgo=life]").disabled);
+  const code=a.find("#mpCodeTxt").textContent;
+  const b=await join("นิว",code,false,false,true), c=await join("กวาง",code);
+  await until(()=>!a.find("[data-mpgo=life]").disabled);
+  b.click("[data-mpsg=life]");
+  await until(()=>a.find(".box [data-mpgo=life]"));
+  a.click(".box [data-mpgo=life]");
+  await until(()=>b.find(".lifeTitle"));
+  assert.equal(b.find("[data-life=deck]"),null);
+  a.click("[data-life=deck]");
+  await until(()=>b.find("[data-life=pick]")&&c.find("[data-life=pick]"));
+  const prompt=a.find(".lifeSky h2").textContent;
+  await until(()=>a.calls.includes(prompt));
+  assert.ok(!b.calls.includes(prompt));
+  b.click("[data-life=listen]");await until(()=>b.calls.includes(prompt));
+  b.click("[data-life=pick]");await until(()=>b.find(".lifeWaiting"));
+  c.click("[data-life=pass]");await until(()=>a.find("[data-life-progress]").textContent.includes("2 จาก 3"));
+  assert.equal(a.find(".lifeReveal"),null);
+  b.click("#mpLeave");
+  await until(()=>a.find("[data-life-progress]").textContent.includes("1 จาก 2"));
+  a.click("[data-life=pick]");
+  await until(()=>c.find(".lifeReveal"));
+  assert.equal(c.find(".lifeReveal span").textContent,"ริก");
+  await until(()=>a.calls.includes(a.find(".lifeSky h2").textContent));
+  a.click("[data-life=next]");
+  await until(()=>c.find("[data-life=pick]"));
+  a.click("[data-life=pick]");a.click("[data-life=early]");
+  await until(()=>c.find(".lifeReveal"));
+  a.click("[data-mplobby]");await until(()=>c.find("[data-mpsg=life]"));
+  assert.equal(a.find(".box [data-mpgo=life]"),null);
+  c.click("#mpLeave");a.click("#mpLeave");
+  console.log("PASS life game: suggestions, private picks, host narration, guest replay, departures and early reveal");
+}
+
 async function run() {
+  await lifeGame();
   await thaiFlow();
   await privateDesk();
   const version=require("node:crypto").createHash("sha256").update(read("data.js").replace(/\r\n/g,"\n")).digest("hex").slice(0,12);
@@ -602,24 +639,24 @@ async function run() {
   await until(() => !host.find(start).disabled);
   const covers=p=>Array.from(p.w.document.querySelectorAll("#mpBody .gameCover:not([hidden])"));
   const images=p=>covers(p).map(b=>b.querySelector("img").getAttribute("src"));
-  assert.equal(covers(host).length,7,"PeerJS has the classic games and poker only");
+  assert.equal(covers(host).length,8,"PeerJS has the classic games and poker only");
   assert.deepEqual(images(guest),images(host));
   assert.doesNotMatch(host.find(".ngChooser").textContent,/ดื่ม/);
   const solo=[...host.w.document.querySelectorAll("#menu .gameCover img")].map(img=>img.getAttribute("src"));
-  assert.equal(solo.length,8);
+  assert.equal(solo.length,9);
   const art=new Set(solo.concat(images(host),require("../data").WL_NIGHT.map(g=>"covers/"+g.id+".webp")));
-  assert.equal(art.size,23);
+  assert.equal(art.size,24);
   for(const file of art)assert.equal(fs.readFileSync(path.join(root,file)).toString("ascii",8,12),"WEBP",file);
   host.click('.shelfTabs [data-shelf="classic"]');
-  assert.equal(covers(host).length,6);
+  assert.equal(covers(host).length,7);
   host.click('.gameCover[data-shelf="story"]');
   assert.equal(host.find('[data-setup="story"]').hidden,false);
   host.click('.shelfTabs [data-shelf="poker"]');
   assert.equal(host.find('[data-setup="poker"]').hidden,false);
   host.click('.shelfTabs [data-shelf="all"]');
   assert.equal(host.find(".coverGrid").hidden,false);
-  assert.equal(covers(host).length,7);
-  console.log("PASS 23 covers, sober labels, both roles and setup navigation");
+  assert.equal(covers(host).length,8);
+  console.log("PASS 24 covers, sober labels, both roles and setup navigation");
   guest.click(suggest);
   await until(() => host.find(start).textContent==="เล่นเลย");
   host.click(start);

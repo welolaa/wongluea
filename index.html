@@ -366,6 +366,7 @@ h2.title{font-family:var(--display);font-weight:800;font-size:38px;line-height:1
     <div class="coverGrid">
       <button class="gameCover" data-go="partySetup" type="button"><span class="coverArt"><img width="600" height="400" alt="" loading="lazy" decoding="async" src="covers/party.webp"><span class="coverCount">วางกลางโต๊ะ</span></span><b>การ์ดกลางวง</b><span class="coverHint">เปิดการ์ดแล้วทำตามโจทย์</span></button>
       <button class="gameCover" data-go="storySetup" type="button"><span class="coverArt"><img width="600" height="400" alt="" loading="lazy" decoding="async" src="covers/story.webp"><span class="coverCount">ส่งต่อกัน</span></span><b>เล่าหรือดื่ม</b><span class="coverHint">ผลัดกันเล่าเรื่อง ข้ามได้ถ้าไม่พร้อม</span></button>
+      <button class="gameCover" data-go="life" type="button"><span class="coverArt"><img width="600" height="400" alt="" loading="lazy" decoding="async" src="covers/life.webp"><span class="coverCount">ส่งต่อกัน</span></span><b>ถ้าเรามีชีวิตอีกแบบ</b><span class="coverHint">เลือกชีวิตในฝัน แล้วเปิดคำตอบพร้อมกัน</span></button>
       <button class="gameCover" data-go="bomb" type="button"><span class="coverArt"><img width="600" height="400" alt="" loading="lazy" decoding="async" src="covers/bomb.webp"><span class="coverCount">ส่งต่อกัน</span></span><b>ระเบิดเวลา</b><span class="coverHint">พูดคำไม่ซ้ำ แล้วส่งมือถือให้เพื่อน</span></button>
       <button class="gameCover" data-go="wheel" type="button"><span class="coverArt"><img width="600" height="400" alt="" loading="lazy" decoding="async" src="covers/wheel.webp"><span class="coverCount">วางกลางโต๊ะ</span></span><b>วงล้อ</b><span class="coverHint">หมุนเพื่อสุ่มชื่อหรือคำท้า</span></button>
       <button class="gameCover" data-go="kings" type="button"><span class="coverArt"><img width="600" height="400" alt="" loading="lazy" decoding="async" src="covers/kings.webp"><span class="coverCount">วางกลางโต๊ะ</span></span><b>ไพ่กฎ</b><span class="coverHint">จั่วไพ่จริงหรือสุ่มไพ่บนจอ</span></button>
@@ -452,6 +453,64 @@ h2.title{font-family:var(--display);font-weight:800;font-size:38px;line-height:1
   .level:active{transform:scale(.98)}
   .level .dots{color:var(--story);letter-spacing:4px}
   </style>
+  <style>
+  #lifeBody{flex:1;min-height:0}
+  .lifeGame{--sun:#ffcc91;--lilac:#cfc1ff;--dusk:#241f38;color:#fff8ef;flex:none;display:grid;gap:12px;min-width:0;overflow-wrap:anywhere;padding-bottom:8px}
+  .lifeGame h2,.lifeGame h3,.lifeGame p{margin:0}
+  .lifeGame h2{font:700 clamp(23px,5.9vw,29px)/1.38 var(--display);text-wrap:balance}
+  .lifeGame small,.lifeGame .lifeHint{font:400 15px/1.5 var(--body);color:#d1c9e5}
+  .lifeGame button{min-height:44px;cursor:pointer}
+  .lifeGame button:disabled{opacity:.55;cursor:default}
+  .lifeGame :focus-visible{outline:3px solid var(--sun);outline-offset:-3px}
+  .lifeArt{width:100%;display:block;aspect-ratio:2.4;max-height:225px;object-fit:cover;object-position:center 55%;border-radius:23px}
+  .lifeTitle h2{color:var(--sun);font-size:clamp(26px,7vw,32px)}
+  .lifeRoster,.lifeForm,.lifeMeta{display:flex;align-items:center;justify-content:space-between;gap:8px}
+  .lifeRoster{flex-wrap:wrap}
+  .lifeRoster select,.lifeForm input{font:inherit;font-size:16px;padding:10px 12px;border:1px solid #63567e;border-radius:12px;background:#1d192f;color:#fff;min-width:0}
+  .lifeForm input{flex:1}
+  .lifeForm input::placeholder{color:#c4b8d7}
+  .lifePicks{display:grid;gap:8px}
+  .lifePicks button{display:flex;align-items:center;gap:12px;background:var(--dusk);border:1px solid #4e426a;border-radius:15px;padding:12px;text-align:left;color:#fff8ef;font:600 17px/1.4 var(--body)}
+  .lifePicks button:active{background:#473763}
+  .lifePicks button::after{content:"›";color:var(--lilac);margin-left:auto;font-size:24px;line-height:1}
+  .lifeMark{color:#241830;background:var(--sun);border-radius:50%;width:32px;height:32px;flex:none;display:grid;place-items:center;font:700 16px var(--display)}
+  .lifePicks button:nth-child(2) .lifeMark{background:#91e5d3}
+  .lifePicks button:nth-child(3) .lifeMark{background:var(--lilac)}
+  .lifePicks small{display:block;margin-top:2px;font-size:14px}
+  .lifeSky{position:relative;isolation:isolate;overflow:hidden;border-radius:23px;background:radial-gradient(ellipse at 95% 155%,#db7059 0%,#763962 35%,transparent 68%),#33255a;padding:14px 18px 22px;border:1px solid #635082}
+  .lifeSky::before,.lifeSky::after{content:"";position:absolute;border:1px solid #ffd49342;border-radius:50%;width:80%;height:120%;transform:rotate(-20deg);right:-22%;bottom:-72%;z-index:-1}
+  .lifeSky::after{right:-15%;bottom:-85%}
+  .lifeMeta{margin-bottom:9px;color:#ffe2b5;font-size:15px}
+  .lifeMeta button{background:#211a39aa;border:1px solid #a58bc8;border-radius:30px;display:flex;align-items:center;gap:6px;padding:6px 12px;font-size:15px}
+  .lifeGame .btn{background:var(--sun);color:#281833;padding:11px 16px}
+  .lifeGame .pill{background:transparent;border-color:#574965;color:var(--lilac)}
+  .lifeWaiting{display:grid;gap:10px;justify-items:center;text-align:center;padding:14px}
+  .lifeWaiting strong{color:var(--sun);font:700 23px var(--display)}
+  .lifeWaiting .btn{width:100%}
+  .lifeChoice{display:grid;gap:10px}
+  .lifeTurn{display:flex;align-items:center;justify-content:space-between;gap:8px}
+  .lifeTurn strong{color:var(--sun);font-size:17px}
+  .lifeTurn .pill{flex:none;padding-inline:12px}
+  @media(max-width:540px){
+    #mpBody .lifeGame{gap:9px}
+    #mpBody .lifeSky{padding:9px 13px 15px}
+    #mpBody .lifeMeta{margin-bottom:5px}
+    #mpBody .lifePicks button{padding:9px 11px}
+  }
+  .lifeReveal{display:grid;gap:8px}
+  .lifeReveal p{padding:10px 14px;border-left:3px solid #ba9afa;background:var(--dusk);border-radius:3px 14px 14px 3px;font-size:16px}
+  .lifeReveal b{display:block;font:600 18px/1.5 var(--display);color:#ffdaaf}
+  .lifeReveal span{color:#d8cbea}
+  .lifeFoot{display:flex;flex-wrap:wrap;justify-content:center;gap:8px}
+  .lifeFoot .btn{flex:1}
+  @media(prefers-reduced-motion:no-preference){.lifeReveal{animation:lifeIn .35s ease-out}}
+  @keyframes lifeIn{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:none}}
+  </style>
+  <section id="life" class="screen" aria-label="ถ้าเรามีชีวิตอีกแบบ">
+    <div class="bar"><button type="button" class="pill" data-back>← เมนู</button></div>
+    <div id="lifeBody" class="scroll" aria-live="polite"></div>
+  </section>
+
   <section id="storySetup" class="screen scroll" aria-label="เลือกระดับ">
     <div class="bar"><button type="button" class="pill" data-back>&larr; เมนู</button></div>
     <h2 class="title" style="color:var(--story)">เล่าหรือดื่ม</h2>
@@ -1737,10 +1796,10 @@ h2.title{font-family:var(--display);font-weight:800;font-size:38px;line-height:1
 </dialog>
 <script defer src="card-scan.js"></script>
 <script src="tabletop.js?v=8d63276b6b74"></script>
-<link rel="stylesheet" href="night.css?v=d0760c4beeca">
+<link rel="stylesheet" href="night.css?v=6c6cc863a6ad">
 <script src="night.js?v=fe6b58a2ea5c"></script>
-<script id="gameData" src="data.js?v=52a3e457edb6"></script>
-<script src="voice.js?v=b1d8038c028d"></script>
+<script id="gameData" src="data.js?v=87f2acb8ae70"></script>
+<script src="voice.js?v=69d971adfe5f"></script>
 <script>
 (function(){
   /* ================= HELPERS ================= */
@@ -1784,13 +1843,13 @@ h2.title{font-family:var(--display);font-weight:800;font-size:38px;line-height:1
 
   /* On-demand rules. A local playback session never changes the room mixer. */
   const guideIcon='<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M3 17V12a9 9 0 0118 0v5"/><rect x="3" y="13" width="5" height="8" rx="2"/><rect x="16" y="13" width="5" height="8" rx="2"/></svg>';
-  const soloGuide={partySetup:"party",play:"party",storySetup:"story",story:"story",bomb:"bomb",wheel:"wheel",kings:"kings",hilo:"hilo",guessSetup:"guess",guess:"guess",spySetup:"spy",spy:"spy"};
+  const soloGuide={partySetup:"party",play:"party",storySetup:"story",story:"story",life:"life",bomb:"bomb",wheel:"wheel",kings:"kings",hilo:"hilo",guessSetup:"guess",guess:"guess",spySetup:"spy",spy:"spy"};
   const guides=$("guideBox"),guideNames={party:"การ์ดกลางวง",bomb:"ระเบิดเวลา",kings:"ไพ่กฎ",hilo:"สูงหรือต่ำ",guess:"ทายคำใบ้",monitor:"จอกลางโป๊กเกอร์"};
   let guideId,guideToken=0,guideAudio,guideReading=false,guideRate=1;
   function guideName(id){
     return S(guideNames[id]||mpClassics.find(g=>g.id===id)?.t||window.WL_NIGHT?.find(g=>g.id===id)?.t||id);
   }
-  const cardGames=["party","story","vote","who","kings"];
+  const cardGames=["party","story","life","vote","who","kings"];
   function cardButton(id,bar=false){
     if(!cardGames.includes(id))return "";
     const icon='<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><rect x="7" y="3" width="14" height="17" rx="3"/><path d="M3 7v12q0 4 4 4h9M10 9h8m-8 4h6"/></svg>';
@@ -1859,6 +1918,7 @@ h2.title{font-family:var(--display);font-weight:800;font-size:38px;line-height:1
     const online=roomActive();
     const tips={
       party:"อ่านโจทย์บนการ์ด ทำตามหรือข้าม แล้วแตะการ์ดเพื่อเปิดใบถัดไป",
+      life:online?"ตอบจากมือถือของตัวเอง เมื่อทุกคนส่งหรือข้ามแล้ว เกมจะเปิดคำตอบพร้อมชื่อ เจ้าของห้องเปิดก่อนครบได้":"เลือกจำนวนคนแล้วส่งมือถือวนกันทีละคน พอตอบหรือข้ามครบทุกคน วางจอกลางวงแล้วชวนกันเล่า",
       story:online?"เมื่อถึงตาคุณ กดหยิบการ์ด เลือกเล่าหรือข้าม แล้วเกมจะเปลี่ยนคนให้เอง":"ให้คนที่ถึงตาหยิบการ์ด เลือกเล่าหรือข้าม แล้วส่งมือถือให้คนถัดไป",
       kings:"ถ้าใช้ไพ่จริง ให้แตะเฉพาะหน้าไพ่ที่จั่วได้ เช่น เจอ 7 โพแดง ให้แตะ 7",
       guess:"คนทายห้ามดูจอ เพื่อนเป็นคนกด “ถูก!” หรือ “ข้าม” ลองทายให้ได้อย่างน้อย 5 คำ",
@@ -2423,6 +2483,172 @@ h2.title{font-family:var(--display);font-weight:800;font-size:38px;line-height:1
     b.onclick=function(){sLevel=+b.dataset.level;sDeck=buildStory();turn=0;sCount=0;show("story");showPass(true)};
   });
 
+  /* ================= ถ้าเรามีชีวิตอีกแบบ ================= */
+  let lifeSolo=null;
+  function lifeClean(value){
+    return String(value).replace(/[\u0000-\u001f\u007f\u200b-\u200f\u202a-\u202e\u2066-\u2069]/g,"").trim().normalize().slice(0,60);
+  }
+  function lifeRound(set,token){
+    const deck=shuffle(WL_LIFE[set].cards.map((_,i)=>i));
+    return {set,deck,index:0,token,phase:"pick",ready:[]};
+  }
+  function lifeCard(v){return WL_LIFE[v.set].cards[v.deck[v.index]]}
+  function lifeLine(v){
+    if(v.phase==="setup")return "";
+    if(v.phase==="reveal")return v.results.length?lifeCard(v)[4]:"";
+    return lifeCard(v)[0];
+  }
+  // Before the reveal, only attendance travels in the host's public state.
+  function lifeSync(v,answers,order,early=false){
+    for(const peer of answers.keys())if(!order.includes(peer))answers.delete(peer);
+    v.ready=order.filter(id=>answers.has(id));
+    if(!v.ready.length||(!early&&v.ready.length<order.length))return;
+    v.phase="reveal";
+    v.results=v.ready.filter(id=>answers.get(id)).map(id=>[id,answers.get(id)]);
+    answers.clear();
+  }
+  function lifeAdvance(v){
+    if(v.index+1>=v.deck.length)return {phase:"setup"};
+    return {...v,index:v.index+1,token:v.token+1,phase:"pick",ready:[],results:undefined};
+  }
+  function lifeIntro(online,host,count){
+    const msg=online?(host?"เลือกชุดคำถาม ทุกคนตอบบนมือถือของตัวเอง":"รอเจ้าของห้องเลือกชุดคำถาม ระหว่างนี้เปิดดูการ์ดได้"):
+      "ตอบทีละคนแล้วส่งมือถือให้เพื่อน เปิดคำตอบพร้อมกันเมื่อครบทุกคน";
+    let html='<img class="lifeArt" src="covers/life.webp" alt=""><div class="lifeTitle"><h2>ถ้าเรามีชีวิตอีกแบบ</h2><p class="lifeHint">'+msg+'</p></div>';
+    if(!online){
+      html+='<label class="lifeRoster">เล่นกี่คน<select data-life-players>'+
+        Array.from({length:15},(_,i)=>'<option value="'+(i+2)+'"'+(i+2===count?' selected':'')+'>'+(i+2)+' คน</option>').join("")+'</select></label>';
+      if(names.length)html+='<small data-life-names>'+esc(lifeSeats(count).join(" · "))+'</small>';
+    }
+    if(online&&host&&count<2)html+='<p class="lifeHint">รอเพื่อนเข้ามาอีกคนก่อนเริ่ม</p>';
+    if(host)html+='<div class="lifePicks">'+WL_LIFE.map((s,i)=>
+      '<button type="button" data-life="deck" data-index="'+i+'"'+(count<2?' disabled':'')+'><span class="lifeMark" aria-hidden="true">'+["☀","✦","♡"][i]+'</span><span>'+s.title+' · '+s.cards.length+' ใบ<small>'+s.hint+'</small></span></button>').join("")+'</div>';
+    return html;
+  }
+  function lifeQuestion(v){
+    const set=WL_LIFE[v.set],card=lifeCard(v),revealed=v.phase==="reveal";
+    return '<div class="lifeSky"><div class="lifeMeta"><span>'+set.title+' · '+(v.index+1)+'/'+v.deck.length+'</span>'+
+      (lifeLine(v)?'<button type="button" data-life="listen">'+guideIcon+' ฟัง</button>':'')+'</div>'+
+      (revealed&&v.results.length?'<p>'+card[0]+'</p><h2 style="margin-top:12px">'+card[4]+'</h2>':'<h2>'+card[0]+'</h2>')+'</div>';
+  }
+  function lifeResults(v,order,nm){
+    const groups=new Map();
+    for(const [id,text] of v.results){
+      if(!order.includes(id))continue;
+      if(!groups.has(text))groups.set(text,[]);
+      groups.get(text).push(nm(id));
+    }
+    if(!groups.size)return '<p class="lifeHint">ข้ามข้อนี้ได้เลย ลองเปิดใบใหม่กัน</p>';
+    return '<div class="lifeReveal">'+Array.from(groups,([answer,people])=>
+      '<p><b>'+esc(answer)+'</b><span>'+people.map(esc).join(" · ")+'</span></p>').join("")+
+      '</div><p class="lifeHint">ใครอยากเล่าเพิ่ม เริ่มได้เลย ไม่ต้องเล่าครบทุกคน</p>';
+  }
+  function lifeHtml(v,order,nm,me,host,online){
+    let h='<div class="lifeGame">';
+    if(v.phase==="setup")h+=lifeIntro(online,host,order.length);
+    else if(v.phase==="pass"){
+      h+='<img class="lifeArt" src="covers/life.webp" alt=""><div class="lifeWaiting"><small>ส่งมือถือให้</small><strong>'+esc(nm(me))+'</strong>'+
+        '<button class="btn" type="button" data-life="ready">พร้อมตอบแล้ว</button></div>';
+    }else{
+      const card=lifeCard(v);
+      h+=lifeQuestion(v);
+      if(v.phase==="reveal"){
+        h+=lifeResults(v,order,nm);
+        if(host)h+='<div class="lifeFoot"><button type="button" class="btn" data-life="next">'+
+          (v.index+1===v.deck.length?"ครบชุดแล้ว · เลือกชุดใหม่":"คำถามถัดไป")+'</button></div>';
+        else h+='<small>เจ้าของห้องจะเปิดคำถามถัดไป</small>';
+      }else{
+        const status=online?'<small data-life-progress></small>':
+          '<strong>'+(names[me]?esc(nm(me))+' · ':'')+'คนที่ '+(v.ready.length+1)+' จาก '+order.length+'</strong>';
+        if(v.ready.includes(me)){
+          h+=status;
+          h+='<div class="lifeWaiting"><strong>ส่งแล้ว</strong><span>รอเพื่อนอีกนิด แล้วค่อยเปิดพร้อมกัน</span>'+
+            (host?'<button type="button" class="pill" data-life="early">เปิดเฉพาะคำตอบที่ส่งแล้ว</button>':'')+'</div>';
+        }else{
+          h+='<div class="lifeChoice"><div class="lifeTurn">'+status+'<button class="pill" type="button" data-life="pass">ขอผ่าน</button></div>'+
+            '<small>แตะคำตอบเพื่อส่ง ทุกคนจะเห็นชื่อตอนเปิด</small><div class="lifePicks">'+
+            card.slice(1,4).map((text,i)=>'<button type="button" data-life="pick" data-index="'+(i+1)+'"><span class="lifeMark">'+["ก","ข","ค"][i]+'</span>'+esc(text)+'</button>').join("")+
+            '</div><form class="lifeForm"><input maxlength="60" aria-label="คำตอบของฉัน" placeholder="หรือพิมพ์คำตอบเอง" autocomplete="off" required><button class="btn" type="submit" disabled>ส่ง</button></form></div>';
+        }
+      }
+    }
+    if(online&&host)h+='<div class="lifeFoot"><button class="pill" type="button" data-mplobby="1">เปลี่ยนเกม</button></div>';
+    return h+'</div>';
+  }
+  function lifeSeats(count){return Array.from({length:count},(_,i)=>names[i]||"คนที่ "+(i+1))}
+  function lifeDraw(speakNow=false){
+    const {round:v,seats}=lifeSolo,order=seats.map((_,i)=>i),body=$("lifeBody");
+    body.innerHTML=lifeHtml(v,order,id=>seats[id],order[v.ready?.length||0],true,false);
+    body.scrollTop=0;
+    if(speakNow){
+      const line=lifeLine(v);
+      if(line)autoSay(line);else stopSpeak();
+    }
+  }
+  SHOW.life=function(){
+    lifeSolo={round:{phase:"setup"},answers:new Map(),seats:lifeSeats(names.length>=2?names.length:4)};
+    lifeDraw();
+  };
+  LEAVE.push(()=>{if(lifeSolo){lifeSolo=null;$("lifeBody").replaceChildren()}});
+  function mpStartLife(){
+    if(mp.st.order.length<2)return;
+    mpHostDo(st=>{st.g="life";st.life={phase:"setup"};mp.lifeAnswers=new Map()});
+  }
+  function lifeMove(online,action,index,text){
+    const v=online?mp.st?.life:lifeSolo?.round;
+    if(!v||online&&mp.st.g!=="life")return;
+    if(action==="listen"){
+      const line=lifeLine(v);
+      if(line)say(line);
+      return;
+    }
+    if(action==="ready"&&v.phase==="pass"&&!online){v.phase="pick";lifeDraw();return}
+    if(v.phase==="pick"&&["pick","write","pass"].includes(action)){
+      const answer=action==="pass"?"":lifeClean(action==="pick"?lifeCard(v)[index]:text);
+      if(!answer&&action!=="pass")return;
+      if(online){mpAct("life:"+v.token+":"+answer);return}
+      const order=lifeSolo.seats.map((_,i)=>i);
+      lifeSolo.answers.set(order[v.ready.length],answer);
+      lifeSync(v,lifeSolo.answers,order);
+      if(v.phase==="pick")v.phase="pass";
+      lifeDraw(v.phase==="reveal");
+      return;
+    }
+    if(online&&!mp.host)return;
+    if(action==="deck"&&v.phase==="setup"&&WL_LIFE[index]){
+      if(online){
+        if(mp.st.order.length>=2)mpHostDo(st=>{st.life=lifeRound(index,st.v+1)});
+      }else{
+        lifeSolo.seats=lifeSeats(+$("lifeBody").querySelector("[data-life-players]").value);
+        lifeSolo.round=lifeRound(index,1);lifeDraw(true);
+      }
+    }else if(action==="early"&&online&&v.phase==="pick"&&v.ready.includes(mp.me)){
+      mpHostDo(st=>lifeSync(v,mp.lifeAnswers,st.order,true));
+    }else if(action==="next"&&v.phase==="reveal"){
+      if(online)mpHostDo(st=>{st.life=lifeAdvance(v)});
+      else{lifeSolo.round=lifeAdvance(v);lifeDraw(true)}
+    }
+  }
+  for(const body of [$("lifeBody"),$("mpBody")]){
+    const online=body.id==="mpBody";
+    body.addEventListener("click",e=>{
+      const b=e.target.closest("button[data-life]");
+      if(b)lifeMove(online,b.dataset.life,+b.dataset.index);
+    });
+    body.addEventListener("input",e=>{
+      const input=e.target;
+      if(input.matches(".lifeForm input"))input.form.querySelector("button").disabled=!lifeClean(input.value);
+      if(input.matches("[data-life-players]")){
+        const line=body.querySelector("[data-life-names]");
+        if(line)line.textContent=lifeSeats(+input.value).join(" · ");
+      }
+    });
+    body.addEventListener("submit",e=>{
+      if(!e.target.matches(".lifeForm"))return;
+      e.preventDefault();lifeMove(online,"write",null,e.target.querySelector("input").value);
+    });
+  }
+
   /* ================= KINGS (real cards) ================= */
   var realKings=0,virtualKings=0,virtualStarted=false,vDeck=[], lastRank=null, lastSuit;
   function rankDesc(r){ return r[0]==="K"&&sober ? K_SOBER : S(r[3]); }
@@ -2576,6 +2802,7 @@ h2.title{font-family:var(--display);font-weight:800;font-size:38px;line-height:1
   $("addText").addEventListener("keydown",function(e){if(e.key==="Enter"){e.preventDefault();addCard()}});
   // Read the card definitions, never the draw pile, private answers or shuffle order.
   function libGroups(){
+    if(libTab==="life")return WL_LIFE.map((set,i)=>({key:String(i),title:set.title,items:set.cards.map(c=>({text:c[0]}))}));
     if(libTab==="kings")return [{key:"rules",title:"กฎตามหน้าไพ่",items:RANKS.map(r=>({text:r[0]+" · "+S(r[2])+" — "+rankDesc(r)}))}];
     if(libTab==="who")return [{key:"who",title:"คำถาม",items:WHO_Q.filter(t=>!libSober||!ALC[t]).map(text=>({text}))}];
     if(libTab==="story"){
@@ -2664,6 +2891,7 @@ h2.title{font-family:var(--display);font-weight:800;font-size:38px;line-height:1
     $("libList").scrollTop=0;
     if(libEditing)fillAddType();
     $("libHint").textContent=libEditing?"แตะการ์ดเพื่อเปิดหรือปิด ใบที่ปิดจะไม่ถูกสุ่ม":
+      tab==="life"?"ดูคำถามล่วงหน้าได้ คำตอบของเพื่อนจะเปิดพร้อมกันในเกม":
       libGuest&&tab!=="who"?"แสดงเฉพาะการ์ดมาตรฐาน เจ้าของห้องอาจเลือกการ์ดต่างจากนี้":
       tab==="kings"?"ดูวิธีเล่นของไพ่ทั้ง 13 หน้าได้โดยไม่ต้องจั่ว":"เปิดดูได้โดยไม่เปลี่ยนตาเล่น";
     renderLib();
@@ -3247,7 +3475,7 @@ h2.title{font-family:var(--display);font-weight:800;font-size:38px;line-height:1
     clearTimeout(mp.fastT);clearTimeout(mp.fastLocalT);
     mp.fastLocal=null;mp.myAns=null;mp.myVote=null;mp.showWord=false;
     mp.spyRound=mp.whoR=mp.fastR=mp.voteR=null;
-    mp.votes={};mp.answers={};mp.taps={};mp.turnSeen="";
+    mp.votes={};mp.answers={};mp.taps={};mp.turnSeen="";mp.lifeAnswers=null;
   }
   function mpEnter(code,host,name,pin,tries,resume){
     if(mp.busy||mp.room) return;
@@ -3361,6 +3589,7 @@ h2.title{font-family:var(--display);font-weight:800;font-size:38px;line-height:1
         st.vote.n=Object.keys(mp.votes).length;
         if(st.vote.n&&st.vote.n===order.length)mpVoteReveal(true);
       }
+      if(st.g==="life"&&st.life?.phase==="pick")lifeSync(st.life,mp.lifeAnswers,order);
       if(st.g==="who"&&st.who.ph==="write"){
         Object.keys(mp.answers).forEach(function(id){if(!order.includes(id))delete mp.answers[id]});
         st.who.n=Object.keys(mp.answers).length;
@@ -3392,6 +3621,13 @@ h2.title{font-family:var(--display);font-weight:800;font-size:38px;line-height:1
     var st=mp.st, k=a.indexOf(":"), verb=k<0?a:a.slice(0,k), arg=k<0?"":a.slice(k+1);
     if(verb==="sg"&&st.g==="lobby"&&mp.host&&peer!==mp.me&&MPG.some(function(g){return g.id===arg})){
       st.sug=st.sug||{}; if(st.sug[peer]===arg) delete st.sug[peer]; else st.sug[peer]=arg; return true;
+    }
+    if(st.g==="life"&&verb==="life"){
+      const round=st.life,cut=arg.indexOf(":");
+      if(round?.phase!=="pick"||arg.slice(0,cut)!==String(round.token)||cut<1||!st.order.includes(peer)||mp.lifeAnswers.has(peer))return false;
+      mp.lifeAnswers.set(peer,lifeClean(arg.slice(cut+1)));
+      lifeSync(round,mp.lifeAnswers,st.order);
+      return true;
     }
     if(st.g==="vote"&&st.vote&&st.vote.ph==="vote"&&verb==="vote"&&st.order.indexOf(arg)>-1){
       mp.votes[peer]=arg; st.vote.n=st.order.filter(function(id){return mp.votes[id]}).length;
@@ -3599,7 +3835,7 @@ h2.title{font-family:var(--display);font-weight:800;font-size:38px;line-height:1
     }
     frame(t0);
   }
-  var mpClassics=[{id:"story",t:"เล่าหรือดื่ม",min:2},{id:"spy",t:"คนโกหก",min:3},{id:"vote",t:"โหวตลับ",min:3},{id:"who",t:"ใครพิมพ์",min:3},{id:"fast",t:"กดเร็วชนะ",min:2},{id:"wheel",t:"วงล้อ",min:2},{id:"poker",t:"โป๊กเกอร์",min:2}];
+  var mpClassics=[{id:"story",t:"เล่าหรือดื่ม",min:2},{id:"life",t:"ถ้าเรามีชีวิตอีกแบบ",min:2},{id:"spy",t:"คนโกหก",min:3},{id:"vote",t:"โหวตลับ",min:3},{id:"who",t:"ใครพิมพ์",min:3},{id:"fast",t:"กดเร็วชนะ",min:2},{id:"wheel",t:"วงล้อ",min:2},{id:"poker",t:"โป๊กเกอร์",min:2}];
   var MPG=mpClassics;
   var festival=window.WLNight&&typeof WL_NIGHT!=="undefined"&&typeof WL_NIGHT_CALLS!=="undefined"?window.WLNight({
     mp:mp,guide:guide,esc:esc,box:liveBox,load:load,save:save,say:liveSpeak,stop:clearSound,tone:sfx,
@@ -3644,7 +3880,7 @@ h2.title{font-family:var(--display);font-weight:800;font-size:38px;line-height:1
   function mpCatalogue(st,order,nm){
     var party=mp.room.party&&festival?WL_NIGHT:[];
     var games=party.concat(mpClassics);
-    var subtitles={story:"เลือกหัวข้อแล้วผลัดกันเล่า",spy:"ฟังคำใบ้แล้วหาคนที่ได้คำต่าง",vote:"แตะชื่อคนที่ตรงกับคำถามที่สุด",who:"อ่านคำตอบแล้วทายว่าใครพิมพ์",fast:"รอปุ่มเป็นสีเขียวแล้วแตะให้ไว",wheel:"สุ่มชื่อหรือคำท้า",poker:mp.room.party?"เล่นบนจอหรือตั้งโต๊ะไพ่จริง":"จัดชิปแล้วแจกไพ่"};
+    var subtitles={life:"เลือกชีวิตในฝัน แล้วเปิดคำตอบพร้อมกัน",story:"เลือกหัวข้อแล้วผลัดกันเล่า",spy:"ฟังคำใบ้แล้วหาคนที่ได้คำต่าง",vote:"แตะชื่อคนที่ตรงกับคำถามที่สุด",who:"อ่านคำตอบแล้วทายว่าใครพิมพ์",fast:"รอปุ่มเป็นสีเขียวแล้วแตะให้ไว",wheel:"สุ่มชื่อหรือคำท้า",poker:mp.room.party?"เล่นบนจอหรือตั้งโต๊ะไพ่จริง":"จัดชิปแล้วแจกไพ่"};
     var hostKeys={spy:"data-mpspy",vote:"data-mpvote",who:"data-mpwho",fast:"data-mpfast"};
     var sug=st.sug||{}, tally={};
     order.forEach(function(id){if(sug[id])tally[sug[id]]=(tally[sug[id]]||0)+1});
@@ -3698,6 +3934,7 @@ h2.title{font-family:var(--display);font-weight:800;font-size:38px;line-height:1
   }
   function mpLobby(){ if(mp.room.table)return mp.room.play("lobby"); mpHostDo(function(st){
     clearTimeout(mp.wheelTimer); delete st.wheel;
+    delete st.life;mp.lifeAnswers=null;
     var c=st.g==="poker"&&st.poker.clock;
     if(c&&c.min&&!c.paused){pkClockChange(c,"pause",Date.now());c.auto=true;}
     st.g="lobby"; st.card=null;
@@ -3712,7 +3949,8 @@ h2.title{font-family:var(--display);font-weight:800;font-size:38px;line-height:1
     clearTimeout(mp.wheelTimer);
     if(mp.room){ try{mp.unsub&&mp.unsub()}catch(e){} mp.room.presence({c:null,st:null,act:null,r:null,nm:null}).catch(function(){}); if(!mp.lobby) mp.room.leave().catch(function(){}); }
     $("mpRoom").classList.remove("atPoker");
-    mp.room=null; mp.st=null; mp.pending=""; show("mpJoin");
+    if(mp.st?.g==="life"){$("mpBody").replaceChildren();mp.lastH=""}
+    mp.room=null; mp.st=null; mp.pending=""; mp.lifeAnswers=null;mp.lastA=""; show("mpJoin");
   }
   $("mpLeave").onclick=mpExitRoom;
   $("mpPlayers").onclick=function(e){
@@ -5622,6 +5860,10 @@ h2.title{font-family:var(--display);font-weight:800;font-size:38px;line-height:1
       key=[st.n,st.ph,st.turn].join("|");
       if(st.ph==="card"&&st.card) words=[st.card.t];
       if(st.ph==="draw"&&st.turn===mp.me) words=["ถึงตาคุณแล้ว"];
+    }else if(st.g==="life"&&v&&mp.host&&v.phase!=="setup"){
+      key=v.token+"|"+v.phase;
+      const line=lifeLine(v);
+      if(line)words=[line];
     }else if(st.g==="spy"&&v){
       key=v.r+"|"+v.rev;
       if(!v.cancelled)words=[v.rev?wlSpyReveal(v.word,v.lw):"ดูคำของตัวเอง แล้วเก็บไว้เป็นความลับ"];
@@ -5738,7 +5980,12 @@ h2.title{font-family:var(--display);font-weight:800;font-size:38px;line-height:1
       host:mp.hostPeer,open:p.open,bank:Object.keys(p.bank||{}).length,paused:c&&c.paused,left:c&&c.left,level:c&&c.i};
     if(words.length&&!mp.quiet)pokerHeadline(p,words,tableSay);
   }
-  function mpLiveText(st,order){ var el=$("mpLive"); if(!el||!st) return;
+  function mpLiveText(st,order){
+    if(st?.g==="life"&&st.life?.phase==="pick"){
+      const progress=$("mpBody").querySelector("[data-life-progress]");
+      if(progress)progress.textContent="ตอบหรือข้ามแล้ว "+st.life.ready.length+" จาก "+order.length+" คน";
+    }
+    var el=$("mpLive"); if(!el||!st) return;
     var start=$("mpBody").querySelector("[data-mpwhostart]");
     if(start)start.disabled=!st.who.n;
     var reveal=$("mpBody").querySelector("[data-mpvotereveal]");
@@ -5775,6 +6022,9 @@ h2.title{font-family:var(--display);font-weight:800;font-size:38px;line-height:1
   function mpRender(ps){
     if(!$("mpRoom").classList.contains("on")) return;
     var st=mp.st, body=$("mpBody"), names_={};
+    if(mp.lastA.startsWith("life:")&&st&&(st.g!=="life"||st.life?.phase!=="pick"||st.life.ready.includes(mp.me))){
+      mp.lastA="";mpPub();
+    }
     if(st&&st.g!=="lobby"&&(mp.shelf==="story"||mp.shelf==="poker"))mp.shelf="all";
     syncTableSpeaker(st);
     const ruleId=st?.g==="night"?mp.room.table.game:st?.g;
@@ -5851,6 +6101,9 @@ h2.title{font-family:var(--display);font-weight:800;font-size:38px;line-height:1
         if(mp.host) h+='<div class="row2"><button class="btn" style="background:var(--vote)" type="button" data-mpvote="1"'+(order.length<3?' disabled':'')+'>'+(order.length<3?'รออีก '+(3-order.length)+' คน':'ข้อต่อไป')+'</button><button class="btn ghost" type="button" data-mplobby="1">เปลี่ยนเกม</button></div>';
       }
     }
+    else if(st.g==="life"&&st.life){
+      h+=lifeHtml(st.life,order,nm,mp.me,mp.host,true);
+    }
     else if(st.g==="who"&&st.who){
       var wq=st.who; if(mp.whoR!==wq.r){ mp.whoR=wq.r; mp.myAns=null; }
       h+='<div class="card" data-type="dare" style="flex:none;min-height:120px;cursor:default"><span class="tag">ใครพิมพ์ · รอบ '+wq.r+'</span><div class="main" style="font-size:clamp(22px,6.5vw,32px)">'+esc(wq.q)+'</div></div>';
@@ -5906,6 +6159,7 @@ h2.title{font-family:var(--display);font-weight:800;font-size:38px;line-height:1
         }
       }});
     }
+    if(st?.g==="life")body.scrollTop=0;
     if(st&&(st.g!==mp.audioGame||st.g==="poker"&&st.poker&&(!mp.pkSeen||st.poker.h!==mp.pkSeen.h||st.poker.res&&!mp.pkSeen.res)))body.scrollTop=0;
     mpLiveText(st,order); mpTableAudio(st);
     if(mp.room&&mp.room.isPeer&&!conn) body.insertAdjacentHTML("afterbegin",'<div class="box">การเชื่อมต่อหลุด กำลังเชื่อมต่อใหม่…</div>');
@@ -5921,7 +6175,7 @@ h2.title{font-family:var(--display);font-weight:800;font-size:38px;line-height:1
     body.querySelectorAll("[data-mpsg]").forEach(function(b){b.onclick=function(){ mpAct("sg:"+b.dataset.mpsg); }});
     body.querySelectorAll("[data-mpcopy]").forEach(function(b){b.onclick=function(){ mpCopy(mpLink(),b); }});
     body.querySelectorAll("[data-mpshare]").forEach(function(b){b.onclick=function(){ if(navigator.share){ navigator.share({title:"เมียวเล่า",text:"มาเล่นเมียวเล่าห้อง "+mp.code+(rmLan?" บน Wi-Fi เดียวกัน":" ด้วยกัน"),url:mpLink()}).catch(function(){}); } else mpCopy(mpLink(),b); }});
-    body.querySelectorAll("[data-mpgo]").forEach(function(b){b.onclick=function(){ var g=b.dataset.mpgo; if(festival&&festival.find(g))return festival.start(g); if(g==="story") mpStartStory(0); else if(g==="spy") mpStartSpy(); else if(g==="vote") mpStartVote(); else if(g==="who") mpStartWho(); else if(g==="fast") mpStartFast(); else if(g==="wheel") mpStartWheel("names"); }});
+    body.querySelectorAll("[data-mpgo]").forEach(function(b){b.onclick=function(){ var g=b.dataset.mpgo; if(festival&&festival.find(g))return festival.start(g); if(g==="life")mpStartLife(); else if(g==="story") mpStartStory(0); else if(g==="spy") mpStartSpy(); else if(g==="vote") mpStartVote(); else if(g==="who") mpStartWho(); else if(g==="fast") mpStartFast(); else if(g==="wheel") mpStartWheel("names"); }});
     if(st&&st.g==="wheel"&&st.wheel){
       body.scrollTop=0;
       mpWheelDraw(st.wheel,order.map(nm));
