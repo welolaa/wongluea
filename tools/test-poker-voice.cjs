@@ -9,6 +9,22 @@ const deck=()=> "As Ah Ks Kh Qs Qh 2d 3s 4c 8h 9d".split(" ");
 const cfg={start:100,sb:5,bb:10};
 const make=()=>w.pkNewHand(null,["a","b","c"],cfg,deck());
 
+test("sober cards, rules and audio replace verbs after ง and keep water and beverage nouns",()=>{
+  assert.equal(w.wlS("ทุกคนในวงดื่ม",true),"ทุกคนในวงรับโทษ");
+  assert.equal(w.wlS("เลือกเครื่องดื่มหรือน้ำดื่ม",true),"เลือกเครื่องดื่มหรือน้ำดื่ม");
+  assert.equal(w.wlS("ดื่ม",false),"ดื่ม");
+  const clean=phrase=>assert.doesNotMatch(phrase.replace(/พักดื่มน้ำเปล่า|เครื่องดื่ม|น้ำดื่ม/g,""),/ดื่ม|เหล้า|เมาจน|ยี่ห้อเบียร์|ชนแก้ว/);
+  for(const [type,raw] of [...Object.entries(w.GEN).flatMap(([t,rows])=>rows.map(x=>[t,x])),...Object.values(w.PACKDATA).flat()]){
+    if(!w.ALC[raw])clean(w.wlPartySpeech(type,raw,true));
+  }
+  for(const text of [...Object.values(w.STORY).flat(),...w.BOMB_CATS])if(!w.ALC[text])clean(text);
+  for(const [i] of w.RANKS.entries()){
+    const phrase=w.wlKingSpeech(i,true);
+    clean(phrase);assert.ok(w.WL_AUDIO[phrase],phrase);
+  }
+  for(const [label,text] of w.DARE_WHEEL)if(!label.startsWith("ดื่ม"))clean(w.wlS(text,true));
+});
+
 test("Thai clips map to real, unique, loadable MP3 slots and versioned scripts",()=>{
   for(const file of ["data.js","voice.js"]){
     const sha=require("node:crypto").createHash("sha256").update(read(file)).digest("hex").slice(0,12);

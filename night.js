@@ -18,7 +18,7 @@ window.WLNight=function({mp,esc,box,load,save,say,stop,tone,clip,callName,motion
     const botsPicker=bluff?'<label>เพิ่มบอท <select name="bots">'+[0,1,2,3,4,5].map(n=>'<option value="'+n+'">'+(n?n+' ตัว':'ไม่เพิ่ม')+'</option>').join("")+'</select></label>':"";
 
     const setup=id==="alibi"?'<div class="abSetup">'+siteImgCover+'<label>เวลาคุยรวมสองช่วง<select name="minutes"><option value="2">2 นาที</option><option value="4" selected>4 นาที</option><option value="6">6 นาที</option></select></label></div>':"";
-    box("night",g.icon+" "+g.t,setup+'<p>'+g.rule+'</p><div class="coachRow"><button type="button" class="guideLink" data-guide="'+id+'">อ่าน / ฟังกติกา</button>'+botsPicker+'</div><p class="hint">เลือกผู้เล่น '+g.min+'–'+(g.max||12)+' คน • เอาเครื่องทีวีออกจากรายการเพื่อใช้เป็นจอกลาง ผู้เข้าทีหลังเป็นผู้ชม</p>'+
+    box("night",g.icon+" "+g.t,setup+'<p>'+g.rule+'</p><div class="coachRow"><button type="button" class="guideLink" data-guide="'+id+'">อ่านหรือฟังกติกา</button>'+botsPicker+'</div><p class="hint">เลือกผู้เล่น'+(bluff?'รวมบอท':'')+' '+g.min+'–'+(g.max||12)+' คน ถ้าใช้ทีวีเป็นจอกลาง ให้เอาเครื่องหมายถูกออกจากชื่อทีวี คนที่เข้าทีหลังจะดูได้อย่างเดียว</p>'+
       '<div class="lmSelect">'+players.map((m,i)=>'<label><input name="player" type="checkbox" value="'+esc(m.peer)+'" '+(i<(g.max||12)?'checked':'')+'><span>'+esc(m.presence.nm)+(m.sameTab?' · คุณ':'')+'</span></label>').join("")+'</div>'+
       '<button type="submit" class="lmBtn hot" id="ngGo">เริ่มเกม</button>',fd=>{
         const ids=fd.getAll("player"),bots=bluff?+fd.get("bots"):0;
@@ -62,7 +62,7 @@ window.WLNight=function({mp,esc,box,load,save,say,stop,tone,clip,callName,motion
   function drawing(){
     return '<div class="ngSketch"><canvas id="ngCanvas" width="480" height="320" aria-label="กระดานวาดภาพ"></canvas><div class="ngColors">'+
       palette.map((color,i)=>btn("ink",'<i style="background:'+color+'"></i>',i,"ngSwatch")).join("")+
-      btn("undo","ย้อน")+'</div><div class="ngRow"><small id="ngLeft"></small>'+btn("draw","ส่งรูป","","ngHot")+'</div></div>';
+      btn("undo","เลิกทำ")+'</div><div class="ngRow"><small id="ngLeft"></small>'+btn("draw","ส่งรูป","","ngHot")+'</div></div>';
   }
   // The full atlas is public. Only the server associates a place with this round.
   const siteImg=i=>'<img src="places/'+i+'.webp" alt="" width="600" height="400">';
@@ -72,7 +72,7 @@ window.WLNight=function({mp,esc,box,load,save,say,stop,tone,clip,callName,motion
       const art=siteImg(i)+'<b>'+esc(t)+'</b>';
       return allow?'<label><input type="radio" value="'+i+'" name="where"><span>'+art+'</span></label>':'<div>'+art+'</div>';
     }).join("");
-    box("night",allow?"เดาได้ครั้งเดียว":"แผนที่ 30 สถานที่",
+    box("night",allow?"เดาได้ครั้งเดียว":"เลือกจาก 30 สถานที่",
       '<div id="abAtlas">'+tiles+'</div>'+(allow?'<div class="abConfirm"><small>เดาถูกชนะทันที เดาผิดคนในชนะ</small><button type="submit" class="lmBtn hot" id="abSend" disabled>เลือกสถานที่ก่อน</button></div>':""),
       fd=>{
         if(!allow||s.seq!==current()?.seq||!fd.has("where"))return;
@@ -108,9 +108,9 @@ window.WLNight=function({mp,esc,box,load,save,say,stop,tone,clip,callName,motion
         (k==="twist"&&p.turn!==p.switchAt?'<small>'+esc(p.twist)+'</small>':"")+
         '<p>'+esc(interview(s))+'</p>'+
         (s.playing?'<small>'+(a===me()?"ตาคุณถาม · ใช้คำถามนี้หรือคิดเองก็ได้":b===me()?"ตาคุณตอบ · อย่าหลุดชื่อสถานที่":"ฟังดี ๆ ใครตอบไม่เข้ากับที่นี่?")+'</small>':"")+
-        (canPass?btn("passMic","ส่งไมค์ให้ "+name(s,b),p.turn,"ngHot"):'<small>ตอบแล้วให้คนถามส่งไมค์ต่อ</small>')+'</section>';
+        (canPass?btn("passMic","ส่งไมค์ให้ "+name(s,b),p.turn,"ngHot"):'<small>เมื่อตอบจบ ให้คนถามกดส่งไมค์</small>')+'</section>';
     }else if(k==="vote"){
-      body+=title("ลงคะแนนลับ · เลือกได้ครั้งเดียว","ใครคือสายลับ?")+(m.can?choice(s):wait(s,"รอเปิดตัวสายลับ"));
+      body+=title("ลงคะแนนลับ · เลือกได้ครั้งเดียว","ใครคือสายลับ?")+(m.can?choice(s):wait(s,"รอผลโหวต"));
     }
     if(s.playing){
       const card=m.agent?'<div class="abCovert">'+siteImgCover+'<b>คุณคือสายลับ</b><p>คุณไม่รู้ว่าอยู่ที่ไหน ฟังคำใบ้แล้วสวมบทให้เนียน</p>'+
@@ -128,35 +128,35 @@ window.WLNight=function({mp,esc,box,load,save,say,stop,tone,clip,callName,motion
     switch(game){
       case "alibi":return caseFile(s);
       case "fib":
-        if(k==="ask")return title("ห้ามอ่านโจทย์ออกเสียง","ใครได้คำถามต่างจากเพื่อน?")+(can?secret(prompt(m.question))+submit() :wait(s));
+        if(k==="ask")return title("แอบอ่านคำถาม แล้วพิมพ์คำตอบ","ใครได้คำถามต่างจากเพื่อน?")+(can?secret(prompt(m.question))+submit() :wait(s));
         h=title(end?"คำถามของคนส่วนใหญ่":"โจทย์หลัก · เปิดคำตอบ",esc(p.question));
         h+=list(ids.map(i=>'<b>'+name(s,i)+(end&&p.odd===i?" 🎭":"")+'</b><span>'+esc(p.replies[i]||"ไม่ตอบ")+'</span>'+(end?'<em>'+(p.tally[i]||0)+' เสียง</em>':"")));
-        if(k==="talk")return h+prompt("แก้ตัวได้เลย ใครดูน่าสงสัยที่สุด?");
+        if(k==="talk")return h+prompt("คุยกันก่อนโหวต ใครน่าจะได้คำถามต่างจากเพื่อน?");
         return h+(end?"":can?title("โหวตลับ","ใครได้โจทย์ต่าง?")+choice(s):wait(s,"รอผลโหวต"));
       case "fuse":
         h=title(end?"ระเบิดแล้ว":"หมวด · "+esc(p.topic),name(s,p.turn)+(end?" รับเต็ม ๆ":" ถือระเบิด"))+
           '<div class="ngBomb" aria-hidden="true">'+(end?"💥":"💣")+'</div>';
-        if(!end)h+=can?'<input id="ngText" maxlength="40" placeholder="ตอบแล้วแตะชื่อเพื่อน" autocomplete="off" aria-label="คำตอบ">'+choice(s,ids.filter(i=>i!==user&&!s.offline.includes(i)),"pass"):wait(s,"รอลุ้นว่าใครจะได้รับ");
+        if(!end)h+=can?'<input id="ngText" maxlength="40" placeholder="พิมพ์คำใหม่ แล้วแตะชื่อเพื่อน" autocomplete="off" aria-label="คำตอบ">'+choice(s,ids.filter(i=>i!==user&&!s.offline.includes(i)),"pass"):wait(s,"รอลุ้นว่าใครจะได้รับ");
         return h+list(p.chain.slice(-5).reverse().map(t=>'<b>'+name(s,t.id)+'</b><span>'+esc(t.text)+'</span>'));
       case "ink":
-        if(k==="gallery")return title("นิทรรศการ · "+(p.page+1)+" / "+ids.length,"จากต้นฉบับไปถึงไหนแล้ว?")+inkBook(s,p.pages[0]);
-        if(k==="vote"||end)return title("นิทรรศการ",end?"ผลงานทั้งวง":"โหวตเรื่องที่เพี้ยนที่สุด")+
+        if(k==="gallery")return title("เรื่องที่ "+(p.page+1)+" / "+ids.length,"จากประโยคแรกกลายเป็นอะไร?")+inkBook(s,p.pages[0]);
+        if(k==="vote"||end)return title("รวมผลงาน",end?"ผลงานทั้งวง":"โหวตเรื่องที่เพี้ยนที่สุด")+
           (can?"":end?"":wait(s,"รอผลโหวต"))+p.pages.map((chain,i)=>'<details class="ngChain" '+(i===0?"open":"")+'><summary>เรื่องของ '+name(s,ids[i])+(end?" · "+(p.tally[ids[i]]||0)+" เสียง":"")+'</summary>'+inkBook(s,chain)+
           (can&&user!==ids[i]?btn("pick","โหวตเรื่องนี้",ids[i],"ngHot"):"")+'</details>').join("");
         h=title("ขั้น "+(p.step+1)+" / "+p.steps,({seed:"แต่งประโยคตั้งต้น",draw:"วาดตามประโยค",guess:"รูปนี้คืออะไร?"})[k]);
         if(!can)return h+wait(s);
-        if(m.previous)h+=!m.previous.value?prompt("เพื่อนส่งกระดาษเปล่า ลองมั่วดูเลย"):m.previous.draw?
+        if(m.previous)h+=!m.previous.value?prompt("เพื่อนส่งไม่ทัน ลองคิดต่อเองได้เลย"):m.previous.draw?
           '<canvas class="ngPicture" width="480" height="320" data-art="'+esc(m.previous.value)+'"></canvas>':prompt(m.previous.value);
         return h+(k==="draw"?drawing():submit("ส่งต่อ",k==="seed"?"เช่น แมวขี่ช้างไปตลาด":"เดามาเลย"));
       case "village":{
         h=title((k==="night"?"คืน":"วัน")+"ที่ "+p.day+" · เหลือ "+s.alive.length+" คน",end?"เปิดบทบาท":k==="night"?"🌙 หมู่บ้านหลับแล้ว":k==="day"?"ตามหาคนทรยศ":"โหวตคนออก");
         if(end)return h+list(ids.map(i=>'<b>'+name(s,i)+'</b><span>'+esc(p.roles[i])+'</span>'))+list(p.events.map(esc));
         if(m.role){
-          const text=m.role==="คนทรยศ"?"เลือกคนออกจากหมู่บ้าน":m.role==="หมอ"?"เลือกคนช่วย รวมถึงตัวเอง":m.role==="นักสืบ"?"ตรวจบทเพื่อนหนึ่งคน":"พักผ่อน รอให้ถึงเช้า";
+          const text=m.role==="คนทรยศ"?"เลือกคนออกจากหมู่บ้าน":m.role==="หมอ"?"เลือกคนที่จะช่วย เลือกตัวเองได้":m.role==="นักสืบ"?"เลือกเพื่อน 1 คนเพื่อดูว่าอยู่ฝ่ายไหน":"พักผ่อน รอให้ถึงเช้า";
           h+=secret(prompt(m.role)+(m.investigation?prompt(m.investigation):"")+(k==="night"&&can?'<p>'+text+'</p>'+choice(s,s.alive.filter(i=>i!==user||m.role==="หมอ")):""));
         }
         if(k==="vote"&&can)h+=choice(s);
-        else if(k==="night")h+=wait(s,s.alive.includes(user)?"รอแสงแรก":"นั่งชมจากนอกหมู่บ้าน");
+        else if(k==="night")h+=wait(s,s.alive.includes(user)?"รอให้ถึงตอนเช้า":"นั่งชมจากนอกหมู่บ้าน");
         else h+=prompt(s.alive.map(i=>s.names[i]).join(" · "));
         return h+list(p.events.slice(-4).reverse().map(esc));
       }
@@ -173,15 +173,15 @@ window.WLNight=function({mp,esc,box,load,save,say,stop,tone,clip,callName,motion
         h=title("จำเลย · "+name(s,p.roles[2]),esc(p.case))+list(p.lines.map((row,j)=>'<b>'+roles[j]+' · '+name(s,row.id)+'</b><span>'+esc(row.text)+'</span>'));
         if(end)return h;
         if(k==="vote")return h+(can?'<div class="ngGrid">'+btn("pick","ผิดจริง","yes","ngOption")+btn("pick","ยกฟ้อง","no","ngOption")+'</div>':wait(s,"รอลูกขุนตัดสิน"));
-        h+=title("ถึงคิวแถลง",roles[i]+" · "+name(s,p.roles[i]));
+        h+=title("ถึงตาพูดหรือพิมพ์",roles[i]+" · "+name(s,p.roles[i]));
         return h+(can?submit("แถลง","คำแถลงสั้น ๆ")+btn("pick","พูดจบแล้ว ไปต่อ","แถลงด้วยวาจา"):wait(s,"ฟังคำแถลงก่อน"));
       }
       case "keys":
-        if(k==="ready")return title("แป้นจะสลับทุกครั้งที่แตะ","เตรียมนิ้วให้พร้อม");
-        h=title("พิมพ์เองหรือแตะคำให้เรียงตามนี้",esc(p.text));
+        if(k==="ready")return title("ปุ่มคำจะสลับที่ทุกครั้งที่แตะ","เตรียมนิ้วให้พร้อม");
+        h=title("พิมพ์หรือแตะคำตามนี้ แล้วกดส่ง",esc(p.text));
         return h+(can?submit("ส่ง","เว้นวรรคหรือไม่ก็ได้")+'<div id="ngKeys" class="ngWords"></div>'+btn("erase","ลบคำล่าสุด"):"");
       case "box":{
-        h=title("กล่อง "+p.lot+" / 5",k==="bid"?"🎁 ราคาเท่าไหร่ดี?":end?"สรุปการประมูล":"เปิดกล่องแล้ว");
+        h=title("กล่อง "+p.lot+" / 5",k==="bid"?"🎁 จะเสนอราคากี่เหรียญ?":end?"สรุปการประมูล":"เปิดกล่องแล้ว");
         if(can)h+='<form id="ngForm"><input id="ngText" type="number" min="0" step="1" max="'+p.cash[user]+'" required inputmode="numeric" placeholder="สูงสุด '+p.cash[user]+'" aria-label="ราคาเสนอ"><button class="ngBtn ngHot">เสนอราคา</button></form>'+btn("num","ผ่านกล่องนี้",0);
         else if(k==="bid")h+=wait(s,"รอเปิดราคา");
         const last=p.history.at(-1);
@@ -190,16 +190,17 @@ window.WLNight=function({mp,esc,box,load,save,say,stop,tone,clip,callName,motion
       }
       case "unique":
         h=title("รอบ "+p.lap+" / 5 · เหลือ "+s.alive.length+" คน",esc(p.topic));
-        if(k==="write")return h+(can?submit("ส่ง","พิมพ์คำที่คิดว่าไม่ซ้ำ",38):wait(s,s.alive.includes(user)?"รอเพื่อนตอบ":"ตกรอบแล้ว ลุ้นเพื่อนต่อ"));
-        return h+list(p.replies.map(r=>'<b>'+name(s,r.id)+'</b><span>'+esc(r.text)+'</span><em>'+(r.safe?"รอด":"ชน / ข้าม")+'</em>'));
+        if(k==="write")return h+(can?submit("ส่ง","พิมพ์คำในหมวดนี้ให้ไม่ซ้ำ",38):wait(s,s.alive.includes(user)?"รอเพื่อนตอบ":"ตกรอบแล้ว ลุ้นเพื่อนต่อ"));
+        if(!end&&s.cue==="again")h+=prompt("รอบนี้ไม่มีใครผ่าน ทุกคนในรอบนี้ได้ลองใหม่");
+        return h+list(p.replies.map(r=>'<b>'+name(s,r.id)+'</b><span>'+esc(r.text)+'</span><em>'+(r.safe?"ผ่าน":!end&&s.cue==="again"?"ลองใหม่":"ตกรอบ")+'</em>'));
       case "bluff":{
         const claim=p.claim;
         h=title("ไพ่กองกลาง "+p.pile+" ใบ · ตา "+p.moves,end?"จบเกม":k==="challenge"?"เปิดไพ่พิสูจน์":name(s,p.turn)+(k==="play"?" ลงไพ่":" จะเชื่อไหม?"));
         if(claim&&k!=="play")h+=prompt(s.names[claim.id]+" อ้างว่าเป็น "+(claim.rank==="T"?"10":claim.rank)+" จำนวน "+claim.count+" ใบ");
         if(p.check)h+='<div class="ngWords">'+p.check.cards.map(chip).join("")+'</div>'+prompt((p.check.lied?"โกหก! ":"พูดจริง! ")+s.names[p.check.loser]+" เก็บ "+p.check.count+" ใบ");
-        if(can&&k==="doubt")h+='<div class="ngGrid">'+btn("pick","เชื่อ แล้วเล่นต่อ","trust","ngOption")+btn("pick","จับโกหก","call","ngHot")+'</div>';
+        if(can&&k==="doubt")h+='<div class="ngGrid">'+btn("pick","เชื่อ","trust","ngOption")+btn("pick","จับโกหก","call","ngHot")+'</div>';
         if(m.cards&&!end)h+=secret('<div class="ngHand">'+m.cards.map(c=>btn("card",chip(c),c,"ngFace",!can||k!=="play")).join("")+'</div>'+
-          (can&&k==="play"?'<div class="ngRow"><label>อ้างหน้า <select id="ngRank">'+[..."A23456789TJQK"].map(r=>'<option value="'+r+'">'+(r==="T"?"10":r)+'</option>').join("")+'</select></label>'+btn("lay","ลงไพ่ (0)","","ngHot",true)+'</div>':""));
+          (can&&k==="play"?'<div class="ngRow"><label>บอกว่าเป็นไพ่ <select id="ngRank">'+[..."A23456789TJQK"].map(r=>'<option value="'+r+'">'+(r==="T"?"10":r)+'</option>').join("")+'</select></label>'+btn("lay","ลงไพ่ (0)","","ngHot",true)+'</div>':""),can&&k==="play"?"ดูไพ่แล้วเลือก 1–4 ใบ":"ดูไพ่ในมือ");
         return h+list(ids.map(i=>'<b>'+name(s,i)+'</b><span>'+p.counts[i]+' ใบ</span>'));
       }
     }
@@ -227,17 +228,19 @@ window.WLNight=function({mp,esc,box,load,save,say,stop,tone,clip,callName,motion
       $("ngLeft").textContent="พื้นที่เหลือ "+Math.floor((4500-paths.join(".").length)/45)+"%";
     }
     function point(e){
-      if(pointer!==e.pointerId||paths.join(".").length>4495)return;
+      if(pointer!==e.pointerId||!paths.length)return;
+      if(paths.join(".").length>4496)return feedback("พื้นที่วาดเต็มแล้ว กดเลิกทำหรือส่งรูปนี้");
       const r=cv.getBoundingClientRect(),xy=hex((e.clientX-r.left)/r.width)+hex((e.clientY-r.top)/r.height);
       if(paths.at(-1).length>1&&paths.at(-1).endsWith(xy))return;
       paths[paths.length-1]+=xy;change();
     }
     cv.onpointerdown=e=>{
-      if(pointer!==null||paths.length>=110||paths.join(".").length>4493)return;
+      if(pointer!==null)return;
+      if(paths.length>=110||paths.join(".").length>4494)return feedback("พื้นที่วาดเต็มแล้ว กดเลิกทำหรือส่งรูปนี้");
       pointer=e.pointerId;cv.setPointerCapture(pointer);paths.push(String(color));point(e);
     };
     cv.onpointermove=point;cv.onlostpointercapture=cv.onpointercancel=cv.onpointerup=e=>{if(e.pointerId===pointer)pointer=null};
-    draw={undo(){paths.pop();change()},value:()=>paths.join("."),pick(i){
+    draw={undo(){pointer=null;paths.pop();change()},value:()=>paths.join("."),pick(i){
       color=i;document.querySelectorAll(".ngSwatch").forEach((b,j)=>{b.setAttribute("aria-label",["ดำ","แดง","น้ำเงิน","เขียว","ส้ม","ม่วง","ยางลบ"][j]);b.setAttribute("aria-pressed",String(j===i))});
     }};
     draw.pick(0);change();
@@ -247,6 +250,7 @@ window.WLNight=function({mp,esc,box,load,save,say,stop,tone,clip,callName,motion
     for(let i=words.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[words[i],words[j]]=[words[j],words[i]]}
     $("ngKeys").innerHTML=words.map(w=>btn("word",esc(w),w)).join("");
   }
+  const hasAnswer=text=>!!text.replace(/[\p{P}\p{Z}\s\u200b-\u200f\ufeff]/gu,"");
   function feedback(msg){
     const note=$("ngNote");if(note)note.textContent=msg;
   }
@@ -266,7 +270,7 @@ window.WLNight=function({mp,esc,box,load,save,say,stop,tone,clip,callName,motion
     else if(op==="num")send(+v);
     else if(op==="peek")secretFlip();
     else if(op==="pass"){
-      if(!$("ngText").value.trim())return feedback("ใส่คำตอบก่อนส่งให้เพื่อน");
+      if(!hasAnswer($("ngText").value))return feedback("พิมพ์คำในหมวดนี้ก่อนแตะชื่อเพื่อน");
       send({target:v,text:$("ngText").value});
     }else if(op==="word"){$("ngText").value=($("ngText").value+" "+v).trim();shuffleKeys(s)}
     else if(op==="erase")$("ngText").value=$("ngText").value.trim().split(" ").slice(0,-1).join(" ");
@@ -276,6 +280,7 @@ window.WLNight=function({mp,esc,box,load,save,say,stop,tone,clip,callName,motion
     else if(op==="card"){
       if(selected.includes(v))selected=selected.filter(c=>c!==v);
       else if(selected.length<4)selected.push(v);
+      else return feedback("ลงได้ครั้งละไม่เกิน 4 ใบ แตะไพ่ที่เลือกไว้เพื่อเอาออก");
       b.setAttribute("aria-pressed",String(selected.includes(v)));
       const lay=document.querySelector('[data-ng="lay"]');lay.disabled=!selected.length;lay.textContent="ลงไพ่ ("+selected.length+")";
     }else if(op==="lay"&&selected.length)send({cards:selected,rank:$("ngRank").value});
@@ -291,7 +296,7 @@ window.WLNight=function({mp,esc,box,load,save,say,stop,tone,clip,callName,motion
       if(document.fullscreenElement===room)document.exitFullscreen().catch(()=>{});
       else if(room.requestFullscreen)room.requestFullscreen().catch(()=>feedback("เครื่องนี้ไม่รองรับเต็มจอ"));
     }else if(op==="lobby"&&s.key!=="end"){
-      box("night","กลับไปเลือกเกม?",'<p>รอบนี้จะจบโดยไม่ให้คะแนน คะแนนรอบก่อนยังอยู่</p><button type="submit" class="lmBtn hot">กลับล็อบบี้</button>',()=>{if(current()?.seq===s.seq)send(null,"lobby")});
+      box("night","กลับไปเลือกเกม?",'<p>รอบนี้จะจบโดยไม่ให้คะแนน คะแนนรอบก่อนยังอยู่</p><button type="submit" class="lmBtn hot">กลับไปเลือกเกม</button>',()=>{if(current()?.seq===s.seq)send(null,"lobby")});
     }else if(["again","lobby","skip"].includes(op))send(null,op);
   }
   const memes={
@@ -385,11 +390,12 @@ window.WLNight=function({mp,esc,box,load,save,say,stop,tone,clip,callName,motion
     // An offline peer or host handover can redraw this phase before submission.
     const keepDraft=!changed&&s.mine.can&&s.playing;
     const textDraft=keepDraft&&$("ngText")?$("ngText").value:"";
+    const handDraft=keepDraft&&$("ngRank")?{rank:$("ngRank").value,cards:selected.slice()}:null;
     const artDraft=keepDraft&&draw?draw.value():"";
     last=signature;privateOpen=false;draw=null;selected=[];
     const actions=mp.host?((s.result?btn("again","เล่นอีกครั้ง","","ngHot",s.offline.length>0):"")+
       (alibi&&["brief","trail","twist"].includes(s.key)?btn("skip",{brief:"เริ่มคุย",trail:"เข้าเหตุป่วน",twist:"เริ่มโหวต"}[s.key]):"")+
-      (["talk","day","gallery","between","auction","challenge"].includes(s.key)?btn("skip","ไปต่อ","","ngHot"):"")+btn("lobby","เลือกเกม")):"";
+      (["talk","day","gallery","between","auction","challenge"].includes(s.key)?btn("skip",({talk:"เริ่มโหวต",day:"เริ่มโหวต",gallery:s.p.page+1<s.ids.length?"ดูเรื่องถัดไป":"เริ่มโหวต",between:"เริ่มรอบถัดไป",auction:s.p.lot<5?"เปิดประมูลกล่องถัดไป":"ดูผลรวม",challenge:"เล่นต่อ"})[s.key],"","ngHot"):"")+btn("lobby","เปลี่ยนเกม")):"";
     const extra=s.progress&&s.progress[1]>1?'<span id="ngDone">'+s.progress.join(" / ")+'</span>':"";
     const prompt=s.result?result(s):meme(s);
     const idle=!s.result&&!s.playing&&["ask","draw","seed","guess","deal","night","write","bid","ready"].includes(s.key);
@@ -407,10 +413,15 @@ window.WLNight=function({mp,esc,box,load,save,say,stop,tone,clip,callName,motion
     if($("ngForm"))$("ngForm").onsubmit=e=>{
       e.preventDefault();const t=$("ngText").value.trim();
       if(s.game==="keys"&&t.replace(/\s/g,"")!==s.p.text.replace(/\s/g,""))return feedback("ยังไม่ตรง ลองเช็กคำอีกที");
-      if(t)send(s.game==="box"?Number(t):t);
+      if(!hasAnswer(t))return feedback("กรอกคำตอบก่อนกดส่ง");
+      send(s.game==="box"?Number(t):t);
     };
     if($("ngKeys"))shuffleKeys(s);
     if(textDraft&&$("ngText"))$("ngText").value=textDraft;
+    if(handDraft&&$("ngRank")){
+      $("ngRank").value=handDraft.rank;
+      body.querySelectorAll('[data-ng="card"]').forEach(b=>{if(handDraft.cards.includes(b.dataset.value))b.click()});
+    }
     if($("ngCanvas"))sketch(artDraft);
     body.querySelectorAll("[data-art]").forEach(c=>paint(c,c.dataset.art.split(".")));
     if(changed){lastSound=s.seq;body.scrollTop=0;stop();audio(s)}

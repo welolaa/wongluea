@@ -206,6 +206,16 @@ async function pokerAudio(){
   await until(()=>!a.find("[data-pkstart]").disabled);
   for(const p of [a,b])p.w.Math.random=()=>0;
   assert.ok(a.find('[data-pkmins="10"].on'));
+  for(const d of [500,5,10,25,100])a.click('[data-pkden="'+d+'"]');
+  assert.ok(a.find("[data-pkstart]").disabled);
+  assert.match(a.find(".pkcfg").textContent,/ยังตั้งบลายด์ไม่ได้/);
+  a.click('[data-pkmins="-1"]');
+  a.find("#pkMinutes").dispatchEvent(new a.w.Event("input"));
+  assert.ok(a.find("[data-pkstart]").disabled);
+  for(const d of [5,10,25,100,500])a.click('[data-pkden="'+d+'"]');
+  a.click('[data-pkmins="10"]');
+  assert.ok(!a.find("[data-pkstart]").disabled);
+  a.click('[data-pksb="5"]');
   a.click("[data-pkstart]");
   await until(()=>a.calls.includes("ตาคุณครับ")&&b.calls.length>0);
   assert.ok(!b.calls.includes("ตาคุณครับ"));
@@ -299,6 +309,11 @@ async function otherGameAudio(){
   assert.ok(!b.calls.some(x=>x.includes("คำของวงคือ")));
   await heard(()=>a.click("[data-mpreveal]"),/คำของวงคือ/);await lobby();
   await heard(()=>a.click("[data-mpvote]"),/ใครมีโอกาสมากที่สุด/);
+  assert.equal(a.find("[data-mpvotereveal]").disabled,true,"No scores without votes");
+  a.click("[data-mpvotereveal]");
+  assert.ok(a.find("[data-mpvoteto]"));
+  b.click("[data-mpvoteto]");
+  await until(()=>!a.find("[data-mpvotereveal]").disabled);
   await heard(()=>a.click("[data-mpvotereveal]"),/ปิดโหวต/);await lobby();
   await heard(()=>a.click("[data-mpwho]"),/./);
   assert.equal(a.find("[data-mpwhostart]").disabled,true,"Can't reveal an empty answer list");
@@ -479,7 +494,80 @@ async function privateDesk(){
   console.log("PASS five recorded names, pre-game pairing and phone start after approval");
 }
 
+async function thaiFlow(){
+  const a=await join("แป้ง",null,true),code=a.find("#mpCodeTxt").textContent;
+  const b=await join("มีน",code,false),c=await join("แบงค์",code,true);
+  await until(()=>!a.find("[data-mpspy]").disabled);
+  a.click('[data-mpstory="1"]');a.click('[data-mpact="draw"]');a.click('[data-mpact="tell"]');
+  await until(()=>b.find('[data-mpact="draw"]'));
+  b.click('[data-mpact="draw"]');
+  await until(()=>b.find('[data-mpact="drink"]'));
+  assert.doesNotMatch(b.find("#mpBody .how").textContent,/ดื่ม/);
+  a.click("[data-mplobby]");await until(()=>c.find("[data-mpsg]"));
+  a.click("[data-mpspy]");await until(()=>b.find("[data-mpword]"));
+  b.click("[data-mpword]");
+  Object.defineProperty(b.w.document,"hidden",{configurable:true,value:true});
+  b.w.document.dispatchEvent(new b.w.Event("visibilitychange"));
+  assert.ok(b.find("[data-mpword].hid"));
+  c.click("#mpLeave");
+  await until(()=>a.find("#mpBody").textContent.includes("แจกคำใหม่"));
+  assert.ok(a.find("[data-mpspy]").disabled);
+  await until(()=>!b.find("[data-mpword]"));
+  a.click("[data-mplobby]");await until(()=>b.find("[data-mpsg]"));
+  a.click("[data-mpfast]");await until(()=>b.find("[data-mptap]"));
+  a.click("[data-mptap]");b.click("[data-mptap]");
+  await until(()=>a.find(".bars"));
+  assert.match(a.find("#mpBody").textContent,/ไม่มีใครกดทัน/);
+  b.click("#mpLeave");await until(()=>a.find("[data-mpfast]").disabled);
+  a.click("#mpLeave");a.click("#mpBackMode");a.click("#modeSolo");
+  a.click("[data-go=partySetup]");
+  const pack=a.find("#packs [aria-pressed=true]");
+  assert.ok(pack);pack.click();
+  assert.ok(a.find("#partyStart").disabled);
+  assert.match(a.find("#partyHint").textContent,/เลือก/);
+  a.click("#packs button");assert.ok(!a.find("#partyStart").disabled);
+  a.click(".screen.on [data-back]");a.click("[data-go=storySetup]");
+  assert.doesNotMatch(a.find("#storySetup").textContent,/ดื่ม|เรื่องเมา/);
+  a.click('[data-level="2"]');a.click("#drawBtn");
+  a.click("#drinkBtn");a.click("#drinkBtn");
+  assert.match(a.find("#storyCount").textContent,/เล่นไปแล้ว 1 ตา/);
+  a.click(".screen.on [data-back]");a.click("[data-go=kings]");
+  for(let i=0;i<52;i++)a.click("#vDraw");
+  assert.equal(a.find("#kCount").textContent,"4/4");
+  assert.match(a.find("#vdeckCount").textContent,/หมด/);
+  a.click("#ranks button:last-child");
+  assert.equal(a.find("#kCount").textContent,"1/4","Real kings are separate from virtual kings");
+  a.click("#vDraw");
+  assert.match(a.find("#kCount").textContent,/^[01]\/4$/);
+  a.click("#ranks button:last-child");
+  assert.equal(a.find("#kCount").textContent,"2/4");
+  a.click(".screen.on [data-back]");a.click("[data-go=wheel]");a.click('[data-wmode="dares"]');
+  assert.match(a.find("#wReset").textContent,/คำท้า/);
+  a.click(".screen.on [data-back]");a.click("[data-go=bomb]");
+  const now=a.w.Date.now;
+  a.click("#bombBtn");a.w.Date.now=()=>now()+50000;a.click("#bombBtn");a.w.Date.now=now;
+  assert.match(a.find("#bombLead").textContent,/0 ครั้ง/);
+  assert.ok(a.find("#bombCard.boom"));
+  a.click(".screen.on [data-back]");a.click("[data-go=guessSetup]");
+  const interval=a.w.setInterval;a.w.setInterval=(fn,ms)=>interval(fn,ms===800?1:ms);
+  a.click("#guessStart");a.click("#gGo");await until(()=>!a.find("#gBtns").hidden);
+  let correct=0;
+  while(correct<500&&!a.find("#gBtns").hidden){a.click("#gOk");correct++}
+  assert.equal(a.find("#gTime").textContent,"ครบทุกคำแล้ว");
+  assert.equal(a.find("#gScore").textContent,"ถูก "+correct+" คำ");
+  a.w.setInterval=interval;
+  a.click(".screen.on [data-back]");
+  // No swaps during shuffle, so the first card is an ace and higher must lose.
+  const random=a.w.Math.random;
+  a.w.Math.random=()=>0.999999;
+  a.click("[data-go=hilo]");a.w.Math.random=random;
+  a.click("#hlHi");await until(()=>a.find("#hlMsg.bad"));
+  assert.ok(a.find("#hlMsg.bad"));assert.doesNotMatch(a.find("#hlMsg").textContent,/ดื่ม|อึก/);
+  console.log("PASS Thai hints, mixed device modes, concealed words, departures, false starts, empty packs and fresh decks");
+}
+
 async function run() {
+  await thaiFlow();
   await privateDesk();
   const version=require("node:crypto").createHash("sha256").update(read("data.js").replace(/\r\n/g,"\n")).digest("hex").slice(0,12);
   assert.ok(html.includes('src="data.js?v='+version+'"'), "Update the data.js cache version to "+version);

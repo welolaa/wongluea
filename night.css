@@ -296,6 +296,7 @@ body:has(#menu.on,#mpRoom.on .ngChooser){
 #guideBox #guidePlay{display:flex;align-items:center;justify-content:center;gap:6px;flex:1;font:700 17px var(--display);background:#ffd15c;color:#181329!important}
 #guideBox #guidePlay[aria-pressed=true]{background:#aef1d9}
 #guideStatus,#guideTime{margin:4px 0 9px;text-align:center;font-size:14px;color:#d5cbe3}
+#guideQuick{margin:0 0 10px;padding:10px 14px;border-left:3px solid #aef1d9;background:#28373a;border-radius:0 12px 12px 0;color:#d9fff0;font:600 16px/1.55 var(--body)}
 #guideSteps{display:grid;gap:7px;padding:0;margin:0;list-style:none}
 #guideSteps button{display:flex;align-items:flex-start;gap:11px;background:#302a43;color:#fffbf5;text-align:left;padding:13px;width:100%;border-radius:16px;border:1px solid transparent;font:400 16px/1.55 var(--body)}
 #guideSteps span{display:grid;place-items:center;width:26px;height:26px;flex:none;border-radius:50%;background:#423656;color:#e0caff;font:700 15px var(--display)}
