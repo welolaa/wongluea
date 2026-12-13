@@ -15,7 +15,7 @@
   let assets;
   function loadHost(){
     return assets??=Promise.all([
-      import("./room-core.js?v=d60cc125539e"),import("./net.js?v=d3b02feb4c5a"),
+      import("./room-core.js?v=a7cace5affc8"),import("./net.js?v=d3b02feb4c5a"),
       import("./phone-engine/poker.js?v=ba22946fef5b"),
       import("./phone-engine/alibi.js?v=6e05e37b0a40").then(()=>import("./phone-engine/night.js?v=040108872a27")),
       import("./phone-engine/odds.js?v=4ae947fc21c0").then(()=>import("./phone-engine/monitor.js?v=8ce0c40b62db"))
@@ -64,7 +64,7 @@
     function publish(row){
       if(!row||done)return;
       summary=row;
-      signal({t:"info",count:row.count,playing:row.playing,monitor:!!row.monitor,host:row.host});
+      signal({t:"info",count:row.count,playing:row.playing,monitor:!!row.monitor,host:row.host,avatar:row.avatar});
     }
     function accept(client,raw){
       if(typeof raw!=="string"||raw.length>8192||client.readyState!==1)return;
@@ -97,7 +97,7 @@
       else if(guest?.readyState==="open")guest.send(raw);
     }
     function announce(){
-      signal({t:"host",code,host:summary?.host||hello.name,locked:summary?.locked||!!hello.pin});
+      signal({t:"host",code,host:summary?.host||hello.name,avatar:summary?.avatar||hello.avatar,locked:summary?.locked||!!hello.pin});
     }
     function introduce(id){
       if(peers.size>=32||peers.has(id))return;

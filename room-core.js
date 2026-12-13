@@ -30,7 +30,7 @@ function directory() {
     // Older hosts do not send a directory flag. Every connected room is visible.
     if (!room.owner.ws) continue;
     // Never expose presence, guest names, game data or login material here.
-    list.push({code, host:room.owner.pres.nm, count:[...room.members.values()].filter(m=>m.ws).length,
+    list.push({code, host:room.owner.pres.nm, ...(room.owner.pres.avatar?{avatar:room.owner.pres.avatar}:{}), count:[...room.members.values()].filter(m=>m.ws).length,
       locked:!!room.proof, playing:playing(room),...(room.table?.monitor?{monitor:true}:{})});
   }
   return list;
@@ -244,6 +244,9 @@ function join(ws, d) {
     if (host) room.owner = member;
     room.members.set(id, member);
   }
+  const profile=auth?.profile(ws.login);
+  const avatar=profile?.avatar??d.avatar;
+  if(Number.isInteger(avatar)&&avatar>=1&&avatar<=20)member.pres.avatar=avatar;
   member.night=d.night===1&&member.party;
   member.alibi=d.alibi===1;
   ws.watching = false; ws.nick = null;
@@ -252,7 +255,7 @@ function join(ws, d) {
     if(!mobileHost&&!room.owner.ws)promote(room);
     room.table.connection(member.id,true);
   }
-  if(auth)send(ws,auth.profile(ws.login));
+  if(profile)send(ws,profile);
   send(ws, {t:"joined", id:ws.id, name:member.pres.nm, resume:member.resume, locked:!!room.proof,party:member.party,host:member===room.owner});
   broadcast(room);
   notify();

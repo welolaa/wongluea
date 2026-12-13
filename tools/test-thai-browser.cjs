@@ -20,11 +20,38 @@ test("Thai guides, all covers, four phones and party game controls",{
     await p.route("**/*",r=>new URL(r.request().url()).origin===root?r.continue():r.abort());
     await p.goto(root,{waitUntil:"domcontentloaded"});
     await p.waitForSelector("#entry.on #enterGame:enabled");
+    await p.tap("#catToggle");
+    await p.tap('[data-cat="'+({360:8,390:17,412:2,375:4})[width]+'"]');
     await p.fill("#entryName",name);await p.tap("#enterGame");
     return p;
   }
   const pages=await Promise.all(["นุ่น","ลูกแก้ว","ที","โกโก้"].map((name,i)=>guest(name,[360,390,412,375][i])));
   const host=pages[0];
+  const position=(p,sel)=>p.locator(sel).evaluate(e=>getComputedStyle(e).backgroundPosition);
+  const firstCat=await position(host,"#myCat");
+  await host.tap("#editMe");
+  assert.equal(await host.locator("#catGrid button").count(),20);
+  assert.equal(await host.getAttribute('[data-cat="8"]',"aria-pressed"),"true");
+  const positions=await host.locator("#catGrid .catFace").evaluateAll(items=>items.map(e=>getComputedStyle(e).backgroundPosition));
+  assert.equal(new Set(positions).size,20);
+  assert.equal(firstCat,positions[7]);
+  await host.tap("#shuffleCat");
+  assert.notEqual(await position(host,"#catPreview"),firstCat);
+  await host.tap("#entryBack");assert.equal(await position(host,"#myCat"),firstCat);
+  await host.tap("#editMe");
+  for(const width of [320,1024,360]){
+    await host.setViewportSize({width,height:780});
+    assert.ok(await host.locator("#entry").evaluate(e=>e.scrollWidth<=e.clientWidth+1));
+    assert.ok(await host.locator("[data-cat='20']").evaluate(e=>e.clientWidth>=44&&e.clientHeight>=44));
+  }
+  await host.tap('[data-cat="20"]');await host.tap("#enterGame");
+  await host.waitForSelector("#mode.on");
+  await host.reload({waitUntil:"domcontentloaded"});await host.waitForSelector("#mode.on");
+  assert.equal(await position(host,"#myCat"),positions[19]);
+  assert.equal(await host.innerText("#myNick"),"นุ่น");
+  await pages[3].tap("#editMe");await pages[3].tap("#guestExit");
+  assert.equal(await position(pages[3],"#catPreview"),positions[0]);
+  await pages[3].fill("#entryName","โกโก้");await pages[3].tap("#enterGame");
   async function checkGuide(parent,id){
     await host.tap(parent+' [data-guide="'+id+'"]');
     await host.waitForSelector("#guideBox[open]");
@@ -126,10 +153,18 @@ test("Thai guides, all covers, four phones and party game controls",{
   await Promise.all(pages.map(p=>p.tap("#modeOnline")));
   await host.tap("#mpCreate");await host.waitForSelector("#mpRoom.on");
   const code=await host.innerText("#mpCodeTxt");
+  await pages[1].waitForSelector(".roompick .catFace");
+  assert.equal(await position(pages[1],".roompick .catFace"),positions[19]);
+  assert.equal(await position(pages[1],"#mpInitial .catFace"),positions[16]);
   await Promise.all(pages.slice(1).map(async p=>{
     await p.fill("#mpCodeIn",code);await p.tap("#mpJoinBtn");await p.waitForSelector("#mpRoom.on");
   }));
   await host.waitForFunction(()=>document.querySelectorAll("#mpPlayers .chip").length===4);
+  for(const page of pages){
+    await page.waitForFunction(()=>document.querySelectorAll("#mpPlayers .catFace").length===4);
+    const portraits=await page.locator("#mpPlayers .catFace").evaluateAll(nodes=>nodes.map(e=>getComputedStyle(e).backgroundPosition));
+    assert.deepEqual(new Set(portraits),new Set([positions[19],positions[16],positions[1],positions[0]]));
+  }
   const ids=await host.locator("#mpBody .coverGrid [data-guide]").evaluateAll(nodes=>nodes.map(b=>b.dataset.guide));
   assert.equal(ids.length,19);
   for(const id of ids)await checkGuide("#mpBody .coverGrid",id);

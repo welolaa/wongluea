@@ -50,17 +50,19 @@ function accounts({clientId,origin,directory,site}){
     return s&&s.until>Date.now()?s.user:null;
   }
   function sessionKey(req){return hash(readCookie(req,sessionCookie))}
-  function updateName(key,name){
+  // Keep the original nickname records readable by older versions. A rename alone keeps the cat.
+  function updateName(key,name,avatar){
     const user=account(key);
-    if(user && db.profiles[user]!==name){
+    if(user && (db.profiles[user]!==name || (avatar!==undefined && db.avatars?.[user]!==avatar))){
       const next=structuredClone(db);
       next.profiles[user]=name;
+      if(avatar!==undefined)(next.avatars??={})[user]=avatar;
       commit(next);
     }
   }
   function profile(key){
     const user=account(key);
-    return {t:"profile",signedIn:!!user, name:user?db.profiles[user]||"":"", clientId:user?"":clientId,
+    return {t:"profile",signedIn:!!user, avatar:user?db.avatars?.[user]||null:null, name:user?db.profiles[user]||"":"", clientId:user?"":clientId,
       // Prevent an old tab from signing out or deleting a different account on a shared phone.
       version:user?hash("profile:"+key):""};
   }
@@ -81,11 +83,13 @@ function accounts({clientId,origin,directory,site}){
           if(raw.length>512)return reply(413,{error:"size"});
         }
         let input;
-        try{input=JSON.parse(raw)?.name}catch{return reply(400,{error:"name"})}
+        try{input=JSON.parse(raw)}catch{return reply(400,{error:"name"})}
+        const avatar=input?.avatar;
+        if(avatar!==undefined&&(!Number.isInteger(avatar)||avatar<1||avatar>20))return reply(400,{error:"avatar"});
         if(!account(session))return reply(409,{error:"changed"});
-        const name=availableName(session,input);
+        const name=availableName(session,input?.name);
         if(!name)return reply(409,{error:"name"});
-        updateName(session,name);
+        updateName(session,name,avatar);
         return reply(200,profile(session));
       }
       if(p==="/auth/start"){
@@ -101,6 +105,7 @@ function accounts({clientId,origin,directory,site}){
         if(user){
           if(p==="/auth/forget"){
             delete next.profiles[user];
+            if(next.avatars)delete next.avatars[user];
             for(const [id,s] of Object.entries(next.sessions))if(s.user===user)delete next.sessions[id];
           }else delete next.sessions[session];
           commit(next);

@@ -32,9 +32,9 @@ test("phone pairing stays separate from the online game server", {timeout:10000}
   watcher.send({t:"watch"});
   assert.deepEqual(await watcher.read(),{t:"rooms",rooms:[]});
   const code="5246";
-  a.send({t:"host",host:"โฮสต์",locked:true,code,pin:"0000",resume:"hidden"});
+  a.send({t:"host",host:"โฮสต์",avatar:9,locked:true,code,pin:"0000",resume:"hidden"});
   assert.deepEqual(await a.read(),{t:"ready"});
-  assert.deepEqual(await watcher.read(),{t:"rooms",rooms:[{host:"โฮสต์",code,locked:true,count:1,playing:false}]});
+  assert.deepEqual(await watcher.read(),{t:"rooms",rooms:[{host:"โฮสต์",avatar:9,code,locked:true,count:1,playing:false}]});
   assert.equal((await info("/server.json")).rooms,1);
   assert.deepEqual((await info("/rooms.json")).rooms,[]);
   other.send({t:"watch"});
@@ -53,9 +53,9 @@ test("phone pairing stays separate from the online game server", {timeout:10000}
   b.send({t:"answer",sdp,resume:"hidden"});
   assert.deepEqual(await a.read(),{t:"answer",id,sdp});
   a.send({t:"offer",id,sdp});
-  a.send({t:"info",playing:true,count:2,hands:["private"]});
+  a.send({t:"info",playing:true,count:2,avatar:"ignore",hands:["private"]});
   const state=await watcher.read();
-  assert.deepEqual(state.rooms,[{host:"โฮสต์",code,locked:true,playing:true,count:2,monitor:false}]);
+  assert.deepEqual(state.rooms,[{host:"โฮสต์",avatar:9,code,locked:true,playing:true,count:2,monitor:false}]);
   a.close();
   assert.deepEqual(await b.read(),{t:"err",code:"room_closed"});
   assert.deepEqual(await watcher.read(),{t:"rooms",rooms:[]});

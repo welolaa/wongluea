@@ -182,7 +182,55 @@ h2.title{font-family:var(--display);font-weight:800;font-size:38px;line-height:1
   .pickBar{display:flex;justify-content:space-between;align-items:center;gap:16px;margin-bottom:clamp(32px,7vh,72px)}
   .pickBar .meowWord{margin-left:.35em;font-size:clamp(26px,8vw,38px);flex:none}
   #editMe{font-size:15px;min-width:0;padding:4px 0 4px 6px;text-align:left;line-height:1.3}
-  #editMe img{width:40px;height:40px;object-fit:cover;border-radius:50%;border:2px solid var(--sun)}
+  /* The atlas contains five columns and four rows. Keep each portrait square at every size. */
+  .catFace{display:inline-block;flex:none;aspect-ratio:1;width:100%;border-radius:50%;background:#33254b url("covers/cats.webp") no-repeat;background-size:500% 400%;vertical-align:middle}
+  #editMe .catFace{width:44px;box-shadow:0 0 0 2px var(--sun)}
+  #editMe .catFace+span{margin-left:3px}
+  #entry.editProfile .arrival{display:block;width:min(100%,432px)}
+  #entry.editProfile :is(.splash,.divide){display:none}
+  #entry.editProfile .entryFace{width:100%;display:flex;flex-direction:column;padding:0;position:relative}
+  #entry.editProfile #welcomeTitle{font-size:24px;line-height:44px;margin:0 0 12px;text-align:center}
+  #entry.editProfile #entryBack{position:absolute;left:0;top:0;margin:0;padding:7px 2px;color:var(--lilac);font-size:15px}
+  #entry.editProfile #entryOptions{order:1;padding-top:16px;border-top:1px solid var(--edge);margin-top:8px}
+  #entry.editProfile :is(#guestExit,.privacy){order:2}
+  #catBar{display:flex;align-items:center;gap:12px;margin-bottom:12px}
+  #catToggle{display:flex;align-items:center;gap:14px;text-align:left;background:none;padding:3px;min-width:0;flex:1;border-radius:16px}
+  #catToggle .catFace{width:56px;box-shadow:0 0 0 3px var(--sun)}
+  #catToggle .catName{display:block;font:700 20px/1.3 var(--display);color:var(--milk)}
+  #catToggle small{color:var(--lilac);font:500 14px var(--body)}
+  #catToggle small::after{content:"⌄";display:inline-block;font-size:18px;margin-left:5px;line-height:1.2}
+  #catToggle[aria-expanded=true] small::after{transform:rotate(180deg)}
+  #shuffleCat{min-height:44px;border-radius:14px;padding:8px 13px;color:var(--milk);background:#393053;display:flex;align-items:center;gap:5px;white-space:nowrap;font-size:15px}
+  #shuffleCat svg{color:var(--sun);width:19px}
+  #catGrid{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:clamp(7px,2.3vw,13px);margin:16px 0 20px;padding:2px}
+  #catGrid button{display:block;border-radius:32%;background:none;position:relative;aspect-ratio:1;padding:0;min-width:0;line-height:0}
+  #catGrid .catFace{border-radius:inherit;height:100%}
+  #catGrid button[aria-pressed=true]{box-shadow:0 0 0 2px #19152c,0 0 0 5px var(--sun)}
+  #catGrid button[aria-pressed=true]::after{content:"✓";position:absolute;bottom:-5px;right:-5px;display:grid;place-items:center;background:var(--sun);color:var(--night);border:2px solid var(--night);width:19px;height:19px;border-radius:50%;font:800 14px/1 var(--body)}
+  #catGrid button:focus-visible{outline:3px solid white;outline-offset:3px}
+  #entry.editProfile #catToggle .catFace{width:clamp(68px,10vh,88px)}
+  #entry.editProfile .catName{font-size:23px}
+  #entry.editProfile #entryHint{margin:8px 0}
+  #mpPlayers .catFace{width:25px;margin-left:-6px}
+  #mpRoom.atPoker #mpPlayers .catFace{width:18px;margin-left:-4px}
+  #mpJoin .roompick .mpAvatar:has(.catFace){display:grid}
+  @media(max-width:370px){
+    #mpJoin .roompick .mpAvatar{width:32px;height:32px}
+    #catBar{gap:7px}#catToggle{gap:10px}#shuffleCat{padding-inline:9px}
+    #entry.editProfile #welcomeTitle{font-size:21px}
+    #entry.editProfile #catToggle .catFace{width:60px}
+  }
+  @media(min-width:815px){
+    #entry.editProfile .arrival{width:min(94%,790px)}
+    #entry.editProfile #welcomeTitle{font-size:33px;margin-bottom:24px}
+    #entry.editProfile #entryForm:has(#catGrid:not([hidden])){display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.1fr);grid-template-rows:auto auto auto auto auto;column-gap:48px;align-items:center}
+    #entry.editProfile #catGrid{grid-column:2;grid-row:1/6;margin:4px 0 16px}
+    #entry.editProfile #entryForm:has(#catGrid[hidden]){max-width:420px;width:100%;margin:auto}
+    #entry.editProfile #entryOptions{align-self:center;width:min(100%,370px)}
+    #entry.editProfile #catBar{margin-bottom:20px}
+    #entry.editProfile #catToggle .catFace{width:92px}
+    #catGrid button:hover .catFace{filter:brightness(1.1)}
+  }
   #editMe span{min-width:0} #myNick{display:block;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
   #myLogin{font:400 13px var(--body);display:block;color:var(--dim)} #editMe svg{width:17px;color:var(--dim)}
   .routes{display:grid;gap:16px}
@@ -266,6 +314,14 @@ h2.title{font-family:var(--display);font-weight:800;font-size:38px;line-height:1
           <div class="divide">หรือ</div>
         </div>
         <form id="entryForm">
+          <div id="catBar">
+            <button id="catToggle" type="button" aria-expanded="false" aria-controls="catGrid">
+              <span class="catFace" id="catPreview" aria-hidden="true"></span>
+              <span><b class="catName" id="catName" aria-live="polite"></b><small id="catHint">เลือกรูปแมว</small></span>
+            </button>
+            <button type="button" id="shuffleCat"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 6h3c5 0 7 12 12 12h3m-3-3 3 3-3 3M3 18h3c2 0 3-2 4-3m4-6c2-3 3-3 7-3m-3-3 3 3-3 3"/></svg>สุ่มแมว</button>
+          </div>
+          <div id="catGrid" role="group" aria-label="เลือกรูปโปรไฟล์แมว" hidden></div>
           <label for="entryName">ชื่อเล่นของคุณ</label>
           <div class="nickBox">
             <input id="entryName" type="text" autocomplete="nickname" maxlength="14" enterkeyhint="done" placeholder="พิมพ์ชื่อเล่น">
@@ -281,13 +337,13 @@ h2.title{font-family:var(--display);font-weight:800;font-size:38px;line-height:1
           <div><button id="mpLogout" class="pill" type="button">ออกจากระบบ</button>
           <button id="mpForget" class="pill" type="button">ลบโปรไฟล์เกม</button></div>
           <div id="mpForgetBox" hidden>
-            <p>ลบชื่อเล่นและออกจากเกมทุกเครื่อง ย้อนคืนไม่ได้ บัญชี Google ยังอยู่ตามเดิม</p>
+            <p>ลบชื่อเล่นกับรูปแมวที่เลือก และออกจากเกมทุกเครื่อง ย้อนคืนไม่ได้ บัญชี Google ยังอยู่ตามเดิม</p>
             <button type="button" class="pill" id="mpForgetYes">ยืนยันลบโปรไฟล์</button>
             <button type="button" class="pill" id="mpForgetNo">ยกเลิก</button>
           </div>
         </div>
         <button id="guestExit" class="textAction" type="button" hidden>เลิกจำ Guest เครื่องนี้</button>
-        <button id="entryBack" class="textAction" type="button" hidden>กลับไปเลือกโหมด</button>
+        <button id="entryBack" class="textAction" type="button" hidden>ยกเลิก</button>
         <a class="privacy" href="privacy.html" target="_blank" rel="noopener">ข้อมูลที่เมียวเล่าเก็บ</a>
       </div>
     </div>
@@ -297,7 +353,7 @@ h2.title{font-family:var(--display);font-weight:800;font-size:38px;line-height:1
       <div class="pickBar">
         <b class="meowWord">เมียวเล่า</b>
         <button id="editMe" type="button" aria-label="จัดการโปรไฟล์">
-          <img src="covers/alibi.webp" alt=""><span><b id="myNick"></b><small id="myLogin"></small></span>
+          <span class="catFace" id="myCat" aria-hidden="true"></span><span><b id="myNick"></b><small id="myLogin"></small></span>
           <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 15v4h4L20 8l-4-4zM13 7l4 4"/></svg>
         </button>
       </div>
@@ -3203,9 +3259,9 @@ h2.title{font-family:var(--display);font-weight:800;font-size:38px;line-height:1
         rmDirectory=info.directory===true;
         rmPhone=info.phone===true&&typeof window.RTCPeerConnection==="function";
         rmCanLan=rmPhone||info.lan===true;rmLanOnly=info.lanOnly===true;rmGoogle=info.google===true;
-        return loadJs("net-ws.js?v=51d4cf1ea400").then(async function(){
+        return loadJs("net-ws.js?v=9c53bfbd3214").then(async function(){
           if(!rmPhone)return;
-          try{await loadJs("net-phone.js?v=2f53c433ffea")}
+          try{await loadJs("net-phone.js?v=422dcc27a3c3")}
           catch{rmPhone=false;rmCanLan=info.lan===true}
         });
       },function(){
@@ -3299,7 +3355,7 @@ h2.title{font-family:var(--display);font-weight:800;font-size:38px;line-height:1
       this.hidden=true;
       $("mpGoogle").hidden=false;$("mpGoogle").replaceChildren();
       gis.renderButton($("mpGoogle"),{theme:"outline",size:"large",locale:"th",text:"signin_with",shape:"pill",width:Math.min(390,$("entryOptions").clientWidth)});
-      help.hidden=false;help.textContent="จำชื่อเล่นข้ามเครื่อง เพื่อนเห็นเฉพาะชื่อที่คุณเลือก";
+      help.hidden=false;help.textContent="จำโปรไฟล์ข้ามเครื่อง เพื่อนเห็นชื่อเล่นกับรูปแมวที่คุณเลือก";
       accountNote("");
     }catch(e){
       if(attempt!==googleAttempt)return;
@@ -3344,7 +3400,7 @@ h2.title{font-family:var(--display);font-weight:800;font-size:38px;line-height:1
     }
     mpNick=d.name;
     mpRemember(mpNick);
-    $("mpInitial").textContent=mpInitial(mpNick);
+    $("mpInitial").innerHTML=catIcon(currentCat());
     $("mpNickname").textContent=mpNick;
     if(!mpEditing) $("mpName").value=mpNick;
     mpStatus();
@@ -3374,7 +3430,7 @@ h2.title{font-family:var(--display);font-weight:800;font-size:38px;line-height:1
     $("mpMatch").textContent=open||query?"พบ "+matches.length+" ห้อง":"";
     $("mpRooms").innerHTML=matches.map(function(r){
       return '<button type="button" class="roompick'+(r.locked?' pin':'')+'" data-room="'+esc(r.code)+'">'+
-        '<span class="mpAvatar" aria-hidden="true">'+esc(mpInitial(r.host))+'</span><span class="roominfo"><b>'+esc(r.host)+'</b>'+
+        '<span class="mpAvatar" aria-hidden="true">'+(validCat(r.avatar)?catIcon(r.avatar):esc(mpInitial(r.host)))+'</span><span class="roominfo"><b>'+esc(r.host)+'</b>'+
         '<small><span class="mpcode">'+esc(r.code)+'</span> · '+esc(r.count)+(r.monitor?' เครื่อง · จอไพ่จริง':' คน · '+(r.playing?'กำลังเล่น':'รอเพื่อน'))+'</small></span>'+
         '<span class="enter'+(r.locked?' locked':'')+'">'+(r.locked?'🔒 ใส่รหัส':'เข้าห้อง →')+'</span></button>';
     }).join("")||'<p class="hint">'+(mpRooms.length?"ไม่พบห้องที่ตรงกัน ลองเปลี่ยนคำค้นหาหรือตัวกรอง":
@@ -3488,7 +3544,7 @@ h2.title{font-family:var(--display);font-weight:800;font-size:38px;line-height:1
     mp.st=host?{v:1,g:"lobby",order:[],lv:0,turn:null,ph:"draw",card:null,last:null,sb:sober,n:0,spy:null}:null;
     mp.busy=true; mpStatus();
     mp.joinErr=""; mp.t0=Date.now();
-    var opts={host:host,name:name,lan:rmLan&&rmPhone?"phone":rmLan};
+    var opts={host:host,name:name,avatar:currentCat(),lan:rmLan&&rmPhone?"phone":rmLan};
     if(rmDirectory){
       opts.night=!!festival;opts.alibi=!!festival?.alibi;opts.pin=pin; opts.listed=true; opts.watch=mpWatch; mpWatch=null; clearTimeout(mpRetry);
       opts.onProfile=mpProfileInfo;opts.onName=mpRoomNamed;opts.resume=resume;opts.onReaction=pkReaction;opts.onSound=pkFxPlay;
@@ -3528,7 +3584,7 @@ h2.title{font-family:var(--display);font-weight:800;font-size:38px;line-height:1
       var c=mp.st.poker.clock;
       c.left=pkClockLeft(c,Date.now());
     }
-    mp.room.presence({c:mp.code,r:mp.host?"host":"p",nm:mp.name,act:{n:mp.act,a:mp.lastA},st:mp.host?mp.st:null}).catch(function(){});
+    mp.room.presence({c:mp.code,r:mp.host?"host":"p",nm:mp.name,avatar:currentCat(),act:{n:mp.act,a:mp.lastA},st:mp.host?mp.st:null}).catch(function(){});
   }
   function mpPeers(){
     if(!mp.room) return [];
@@ -6043,7 +6099,9 @@ h2.title{font-family:var(--display);font-weight:800;font-size:38px;line-height:1
     $("mpPlayers").innerHTML=order.map(function(id){
       var p=ps.filter(function(x){return x.peer===id})[0], cls="chip"+(id===mp.me?" me":"")+(st&&((st.g==="story"&&st.turn===id)||(st.g==="poker"&&st.poker&&st.poker.toAct===id))?" turn":"")+(st&&st.g==="poker"&&st.poker&&st.poker.folded.indexOf(id)>-1&&!st.poker.res?" out":"");
       var edit=id===mp.me&&rmDirectory;
-      return (edit?'<button type="button"':'<span')+' class="'+cls+'" style="padding:4px 14px">'+esc(nm(id))+(id===mp.me?'<small>คุณ</small>':'')+(p&&p.presence.r==="host"?'<small>เจ้าของห้อง</small>':'')+(edit?'<small class="editname">เปลี่ยนชื่อ</small></button>':'</span>');
+      const avatar=p?.presence.avatar;
+      const portrait=validCat(avatar)?catIcon(avatar):"";
+      return (edit?'<button type="button"':'<span')+' class="'+cls+'" style="padding:4px 14px">'+portrait+esc(nm(id))+(id===mp.me?'<small>คุณ</small>':'')+(p&&p.presence.r==="host"?'<small>เจ้าของห้อง</small>':'')+(edit?'<small class="editname">เปลี่ยนชื่อ</small></button>':'</span>');
     }).join("");
     var h="";
     if(mp.err) h+='<div class="box">'+esc(mp.err)+'</div>';
@@ -6276,13 +6334,51 @@ h2.title{font-family:var(--display);font-weight:800;font-size:38px;line-height:1
     const colors=["ส้ม","มะลิ","เทา","ลาย","มอคค่า","ข้าวปั้น","ไข่ดาว","นุ่ม","ขี้เซา","นำโชค"];
     return "แมว"+colors[Math.floor(Math.random()*colors.length)]+Math.floor(10+Math.random()*90);
   }
+  const catNames=["ส้มจี๊ด","โบชมพู","จันทร์เจ้า","วิเชียร","พี่เท่","สามสี","ด็อกเตอร์","กบอ๊บ","ดีเจเหมียว","ทานตะวัน",
+    "สตรอว์เบอร์รี","ทักซิโด้","ขี้เซา","เจ้าหญิง","ต้นกล้า","อวกาศ","เจ้าป่า","เป็ดน้อย","หน้ามุ่ย","หมวกแดง"];
+  const guestCatKey="meow-guest-avatar";
+  function validCat(id){return Number.isInteger(id)&&id>=1&&id<=catNames.length}
+  function currentCat(){
+    const id=mpAccount?.signedIn?mpAccount.avatar:guestCat;
+    return validCat(id)?id:1;
+  }
+  function catPosition(id){
+    const i=validCat(id)?id-1:0;
+    return (i%5)*25+"% "+Math.floor(i/5)*100/3+"%";
+  }
+  function catIcon(id){
+    return '<span class="catFace" aria-hidden="true" style="background-position:'+catPosition(id)+'"></span>';
+  }
+  let guestCat=load(guestCatKey,null),draftCat=1;
+  function chooseCat(id){
+    if(!validCat(id))return;
+    draftCat=id;
+    $("catName").textContent=catNames[id-1];
+    $("catPreview").style.backgroundPosition=catPosition(id);
+    for(const b of $("catGrid").children)b.setAttribute("aria-pressed",String(+b.dataset.cat===id));
+  }
+  function expandCats(open){
+    $("catGrid").hidden=!open;
+    $("catToggle").setAttribute("aria-expanded",String(open));
+    $("catHint").textContent=open?"ซ่อนตัวเลือก":"เลือกรูปแมว";
+  }
+  $("catGrid").innerHTML=catNames.map((name,i)=>'<button type="button" data-cat="'+(i+1)+'" aria-label="'+name+'" title="'+name+'">'+catIcon(i+1)+'</button>').join("");
+  $("catGrid").onclick=e=>{
+    const b=e.target.closest("button[data-cat]");
+    if(b)chooseCat(+b.dataset.cat);
+  };
+  $("catToggle").onclick=()=>expandCats($("catGrid").hidden);
+  $("shuffleCat").onclick=()=>chooseCat((draftCat+Math.floor(Math.random()*(catNames.length-1)))%catNames.length+1);
   function entryForm(edit){
+    $("entry").classList.toggle("editProfile",edit);
+    chooseCat(currentCat());
+    expandCats(edit);
     $("entry").querySelector(".entryFace").removeAttribute("data-loading");
     const signed=!!mpAccount?.signedIn;
-    $("welcomeTitle").textContent=signed?(mpSaved()?"โปรไฟล์ของคุณ":"ตั้งชื่อเล่น"):(edit?"เปลี่ยนชื่อหรือบัญชี":"เข้าเล่นเกม");
+    $("welcomeTitle").textContent=signed?(mpSaved()?"โปรไฟล์ของคุณ":"ตั้งชื่อเล่น"):(edit?"โปรไฟล์ของคุณ":"เข้าเล่นเกม");
     $("entryName").value=mpSaved()||rollNick();
-    $("entryAction").textContent=signed||edit?"บันทึกชื่อ":"เล่นแบบ Guest";
-    $("entryHint").textContent=signed?"เชื่อม Google แล้ว · จำชื่อเล่นนี้ข้ามเครื่อง":"จำชื่ออัตโนมัติในเบราว์เซอร์นี้ เปลี่ยนได้ทุกเมื่อ";
+    $("entryAction").textContent=signed||edit?"บันทึกโปรไฟล์":"เล่นแบบ Guest";
+    $("entryHint").textContent=signed?"จำชื่อกับรูปแมวข้ามเครื่องด้วย Google":"จำชื่อกับรูปแมวในเบราว์เซอร์นี้ เปลี่ยนได้ทุกเมื่อ";
     $("mpSigned").hidden=!signed;
     $("guestExit").hidden=signed||!edit;
     $("mpForgetBox").hidden=true;
@@ -6300,6 +6396,8 @@ h2.title{font-family:var(--display);font-weight:800;font-size:38px;line-height:1
   function pick(){
     googleAttempt++;
     $("myNick").textContent=mpSaved();
+    $("myCat").style.backgroundPosition=catPosition(currentCat());
+    $("editMe").setAttribute("aria-label","จัดการโปรไฟล์ "+mpSaved()+" · "+catNames[currentCat()-1]);
     $("lanSubtitle").textContent=rmPhone?"มือถือเป็นโฮสต์ · Wi-Fi เดียวกัน":"เล่นกับคนใน Wi-Fi เดียวกัน";
     $("myLogin").textContent=mpAccount?.signedIn?"Google":load(guestKey,false)?"Guest":"Guest ชั่วคราว";
     $("pickBody").hidden=false;$("lanHelp").hidden=true;
@@ -6349,10 +6447,11 @@ h2.title{font-family:var(--display);font-weight:800;font-size:38px;line-height:1
     if(!name){accountNote("ใส่ชื่อเล่นก่อน หรือกดสุ่มชื่อ");$("entryName").focus();return}
     if(mpAccount?.signedIn){
       lockEntry(true);
-      try{mpAccount=await authPost("name",{name:name})}
+      try{mpAccount=await authPost("name",{name:name,avatar:draftCat})}
       catch(err){accountNote(err.message==="name"?mpTaken:"บันทึกไม่ได้ ลองโหลดหน้าใหม่อีกครั้ง");return}
       finally{lockEntry(false)}
     }else{
+      guestCat=draftCat;save(guestCatKey,guestCat);
       mpRemember(name);save(guestKey,true);
     }
     afterLogin();
@@ -6360,6 +6459,7 @@ h2.title{font-family:var(--display);font-weight:800;font-size:38px;line-height:1
   $("editMe").onclick=function(){entryForm(true)};
   $("guestExit").onclick=function(){
     if(mpAccount?.signedIn)return;
+    guestCat=null;save(guestCatKey,null);
     guestName="";save("wongluea-myname","");save(guestKey,false);
     identityReady=false;entryForm(false);
   };

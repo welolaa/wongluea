@@ -19,6 +19,7 @@ function network(req){
 function phoneDirectory(auth){
   const wss=new WebSocketServer({noServer:true,maxPayload:24576});
   const rooms=new Map();
+  const cat=id=>Number.isInteger(id)&&id>=1&&id<=20?{avatar:id}:{};
   const clean=name=>typeof name==="string"?name.normalize("NFC").replace(/[\u0000-\u001f\u007f\u200b-\u200f\u202a-\u202e\u2060-\u206f\ufeff]/g,"").trim().replace(/\s+/g," ").slice(0,14):"";
   function allowed(req){
     const h=req.headers;
@@ -68,7 +69,7 @@ function phoneDirectory(auth){
           if(rooms.has(id))return error("room_taken");
           const host=clean(d.host);
           if(!host)return error("invalid");
-          room={id,scope,owner:ws,pending:new Map(),row:{code:d.code,host,locked:!!d.locked,count:1,playing:false}};
+          room={id,scope,owner:ws,pending:new Map(),row:{code:d.code,host,...cat(d.avatar),locked:!!d.locked,count:1,playing:false}};
           rooms.set(id,room);
           send(ws,{t:"ready"});
           return notify(scope);
@@ -83,7 +84,7 @@ function phoneDirectory(auth){
       }
       if(ws===room.owner&&d.t==="info"){
         if(!Number.isSafeInteger(d.count)||d.count<1||d.count>128)return;
-        const next={...room.row,count:d.count,playing:!!d.playing,monitor:!!d.monitor,host:clean(d.host)||room.row.host};
+        const next={...room.row,...cat(d.avatar),count:d.count,playing:!!d.playing,monitor:!!d.monitor,host:clean(d.host)||room.row.host};
         if(JSON.stringify(next)!==JSON.stringify(room.row)){room.row=next;notify(scope)}
         return;
       }

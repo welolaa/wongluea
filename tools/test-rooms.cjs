@@ -91,7 +91,7 @@ test("public directory, optional locks and session lifecycle", {timeout:10000}, 
   await rejected({pin:pin.slice(1)},"wrong_pin");
   await rejected({host:true},"room_taken");
   await rejected({name:" โฮสต์ ",pin},"name_taken");
-  const guest=await enter({pin});
+  const guest=await enter({pin,avatar:21});
   const pres=(await guest.next("all")).pres;
   assert.deepEqual(Object.keys(pres[owner.reply.id]).sort(),["c","nm","r","st"]);
   assert.equal(pres[owner.reply.id].nm,"โฮสต์");
@@ -154,12 +154,13 @@ test("public directory, optional locks and session lifecycle", {timeout:10000}, 
   await rejected({host:true,name:"June"},"name_taken");
   await rejected({host:true,name:"legacy"},"name_taken");
   await rejected({code:"8888",name:"Ju\u200bne"},"name_taken");
-  phone.send({t:"join",code:"8888",name:"June",reconnect:true});
+  phone.send({t:"join",code:"8888",name:"June",avatar:18,reconnect:true});
   const joined=await phone.next("joined");
   assert.deepEqual(await viewer.next(),{t:"rooms",rooms:[{...row,count:2}]});
   await rename(phone,"legacy",{code:"name_taken"});
   await rename(phone,"จูน",{name:"จูน"});
-  assert.equal((await phone.next("all")).pres[joined.id].nm,"จูน");
+  const renamed=(await phone.next("all")).pres[joined.id];
+  assert.equal(renamed.nm,"จูน");assert.equal(renamed.avatar,18);
   await rename(viewer,"June",{name:"June"});
   await rename(legacy,"June",{code:"name_taken"});
   await rename(legacy,"นาย",{name:"นาย"});
