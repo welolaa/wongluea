@@ -29,7 +29,10 @@ test("physical poker on two screens, reload, showdown and next hand without a lo
   const status=async()=>(await fetch(root+"/server.json")).json();
 
   await tablet.tap("#entry [data-desk-start]");
-  await tablet.fill("#lmNames","บีม, ต้น, แมว");
+  await tablet.tap(".deskCount [data-op='3']");
+  for(const [i,n] of ["บีม","ต้น","แมว"].entries())await tablet.fill("#seatName"+i,n);
+  await tablet.tap(".deskNext");
+  await tablet.tap(".deskNext");
   await tablet.tap("#lmStart");await tablet.waitForSelector(".liveBoard");
   assert.equal((await status()).remotes,0);
   await play("pair");
@@ -107,5 +110,67 @@ test("physical poker on two screens, reload, showdown and next hand without a lo
   await tablet.waitForSelector("[data-live=allow]");
   await tablet.tap("#deskPair [data-live=close]");await other.waitForSelector("#padCode");
   assert.equal((await status()).remotes,0);
+  // A new table is only a draft until the operator explicitly starts it.
+  await tablet.tap("#mpLeave");await play("end");await play("end");
+  await tablet.tap("#entry [data-desk-start]");
+  await tablet.tap(".deskCount [data-op='4']");
+  for(const [i,n] of ["บีม","ริก","ฟ้า","ปิง"].entries())await tablet.fill("#seatName"+i,n);
+  await tablet.tap(".deskNext");
+  await tablet.selectOption("#lmDealer","1");
+  await tablet.tap('#deskPlan [data-lcseat="0"]');await tablet.tap('#deskPlan [data-lcseat="1"]');
+  assert.equal(await tablet.inputValue("#lmDealer"),"0");
+  await tablet.tap(".deskNext");
+  assert.equal((await status()).remotes,0);
+  await play("preparePhone");
+  await phone.goto(await tablet.getAttribute("#deskLocal","href"),{waitUntil:"domcontentloaded"});
+  await play("allow");await phone.waitForSelector(".deskLineup");
+  assert.equal(await phone.locator("[data-live=startDesk]").count(),0);
+  await input("leave");
+  await tablet.waitForFunction(()=>document.querySelector("#deskConnect button")?.textContent.includes("เชื่อม"));
+  await play("preparePhone");
+  await phone.goto(await tablet.getAttribute("#deskLocal","href"),{waitUntil:"domcontentloaded"});
+  await play("staff");await phone.waitForSelector("[data-live=startDesk]");
+  assert.equal(await tablet.evaluate(()=>window.MeowTable.read("table")),null);
+  assert.equal(await tablet.evaluate(()=>window.MeowTable.read("tablet")),null);
+  assert.equal(await phone.locator(".floorCtl").count(),0);
+  await input("startDesk");await phone.waitForSelector(".floorCtl");
+  await tablet.waitForSelector(".liveBoard");
+  assert.equal((await status()).rooms,0);
+  assert.ok((await tablet.innerText(".lmPot")).includes("15"));
+  const note=async(id,a,v)=>{
+    await phone.tap('[data-player="'+id+'"]');
+    if(v)await phone.fill(".floorPlay input",String(v));
+    await phone.tap('[data-op="'+a+'"]');
+    await phone.waitForFunction(()=>document.querySelector(".padNote")?.textContent.includes("อัปเดต"));
+  };
+  const pick=async list=>{
+    for(const card of list){
+      await phone.tap('#lcDeck [data-lcsuit="'+card[1]+'"]');
+      await cards([card]);
+    }
+  };
+  const board=async list=>{await input("board");await pick(list);await phone.tap("#lcPublish")};
+  await note(3,"raise",50);await note(0,"call");await note(1,"fold");await note(2,"call");
+  await board(["Ad","Kd","7c"]);await waitForBoard("เปิดเทิร์น");
+  await note(2,"check");await note(3,"raise",100);await note(0,"raise",300);
+  await note(2,"fold");await note(3,"call");
+  await board(["2h"]);await waitForBoard("เปิดริเวอร์");
+  await note(3,"allin",650);await note(0,"call");
+  assert.match(await tablet.innerText(".lmPot"),/2,055/);
+  await input("duel");
+  await phone.tap('[data-lcplayer="0"]');await pick(["Ks","Kh"]);
+  await phone.tap('[data-lcplayer="3"]');await pick(["As","Ah"]);
+  await phone.tap("#lcPublish");await tablet.waitForSelector(".laDuel");
+  assert.match(await tablet.innerText(".laDuel"),/2\.3%/);
+  await input("countRiver");await tablet.waitForSelector(".laCount");
+  await waitForBoard("ใส่ริเวอร์ที่เปิด");
+  assert.equal(await tablet.evaluate(()=>window.MeowTable.read("table").p.board.length),4);
+  await board(["Kc"]);await tablet.waitForSelector(".lcScores",{timeout:2300});
+  assert.match(await tablet.innerText(".lcScores .top"),/ริก/);
+  await phone.tap('[data-op="save"]');await phone.fill('#lmForm [name=pot]',"2055");
+  await phone.tap("#lmForm button[type=submit]");
+  await phone.getByRole("heading",{name:/มือ 2/}).waitFor();
+  assert.equal(await tablet.evaluate(()=>window.MeowTable.read("table").p.history[0].pot),2055);
+  await input("leave");await tablet.waitForSelector(".linkPhone[data-ready=false]");
   assert.deepEqual(errors,[]);
 });

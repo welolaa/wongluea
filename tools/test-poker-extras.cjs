@@ -19,6 +19,25 @@ function start(t,count=2,cfg={}){
   return g;
 }
 
+test("online heads-up outs use exposed cards only, count down, and highlight a river reversal",t=>{
+  const g=start(t,4,{start:1000,sb:5}),p=g.p;
+  g.board=["Ad","Kd","7c","2h","Kc"];
+  p.hands={p0:["Ks","Kh"],p1:["4c","4d"],p2:["3s","6h"],p3:["As","Ah"]};
+  const act=(i,action,to)=>assert.ok(g.ask("p"+i,"move",{action,to}));
+  act(3,"raise",50);act(0,"call");act(1,"fold");act(2,"call");
+  g.tick();act(2,"check");act(3,"raise",100);act(0,"raise",300);act(2,"fold");act(3,"call");
+  g.tick();act(3,"allin");
+  assert.equal(g.view("p1").chase,undefined);assert.equal(g.view("p1").hands.p0,undefined);
+  act(0,"call");
+  const turn=g.view("p1");
+  assert.ok(turn.remaining>3200);assert.equal(turn.odds.p0,2.3);
+  assert.deepEqual(turn.chase,{id:"p0",outs:["Kc"]});
+  assert.equal(turn.hands.p2,undefined);
+  g.board[4]="5c";g.advance();
+  assert.deepEqual(g.view("p1").chase,turn.chase);
+  g.board[4]="Kc";g.tick();g.tick();
+  assert.ok(p.upset);assert.equal(p.res.pay.p0,2055);assert.equal(p.chase,undefined);
+});
 test("private strength, real draws, wheel and exactly five highlighted cards",()=>{
   assert.match(pkHint(["As","Ac"],[]),/แพร์ A/);
   assert.match(pkHint(["As","2s"],["3s","4s","Qd"]),/ลุ้นฟลัช.*ลุ้นสเตรท/);

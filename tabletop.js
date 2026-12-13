@@ -8,11 +8,11 @@
     loading??=(async()=>{
       const base=location.hostname.endsWith(".github.io")?"./server/":"./phone-engine/";
       await import(base+"odds.js?v=4ae947fc21c0");
-      await import(base+"monitor.js?v=a4534cb5428f");
+      await import(base+"monitor.js?v=8ce0c40b62db");
     })().catch(e=>{loading=null;throw e});
     await loading;
   }
-  const cardOps=["board","judge","duel","withdraw","reopen","cancelRiver"];
+  const cardOps=["countRiver","board","judge","duel","withdraw","reopen","cancelRiver"];
   const operatorOps=["note","eraseNote","spotClock","gag","silence","recordWin","recordShow"];
   const read=k=>{try{return JSON.parse(sessionStorage.getItem("meow-desk-"+k))}catch{return null}};
   const save=(k,v)=>{try{
@@ -70,7 +70,7 @@
       const {h,rev,board,names,order,seat,revealLeft,duel,showdown}=local.table;
       const shown=v=>v?{rows:v.rows.map(({id,cards})=>({id,cards}))}:null;
       const floor=local.operator?{...local.table.floor,winners:showdown?.winners||[]}:undefined;
-      link.send({t:"state",error,view:{h,rev,board,names,order,seat,revealLeft,floor,
+      link.send({t:"state",error,view:{h,rev,board,names,order,seat,revealLeft,floor,turnOver:!!local.table.turnOver,
         duel:shown(duel),showdown:shown(showdown)}});
     }
     function close(keep){
@@ -86,14 +86,17 @@
   // Treat a paired device as an untrusted input. Only use a validated view in the picker.
   function validView(p){
     const cards=a=>Array.isArray(a)&&a.every(v=>typeof v==="string"&&/^[2-9TJQKA][shdc]$/.test(v));
-    if(!p||!Number.isSafeInteger(p.h)||!Number.isSafeInteger(p.rev)||!Number.isFinite(p.revealLeft)||
+    if(p?.waiting===true)return p.rev===-1&&Number.isSafeInteger(p.h)&&p.h>0&&p.h<=99999&&
+      Array.isArray(p.names)&&p.names.length>=2&&p.names.length<=10&&p.names.every(n=>typeof n==="string"&&n.length<=20)&&
+      Number.isInteger(p.dealer)&&p.dealer>=0&&p.dealer<p.names.length&&typeof p.operator==="boolean";
+    if(!p||p.waiting!=null||!Number.isSafeInteger(p.h)||!Number.isSafeInteger(p.rev)||!Number.isFinite(p.revealLeft)||
       !Array.isArray(p.names)||p.names.length<2||p.names.length>10||p.names.some(n=>typeof n!=="string"||n.length>20)||
       !cards(p.board)||![0,3,4,5].includes(p.board.length))return false;
     const id=n=>Number.isInteger(n)&&n>=0&&n<p.names.length;
     for(const ids of [p.order,p.seat])if(!Array.isArray(ids)||ids.length<2||ids.length>10||!ids.every(id))return false;
     if(p.floor!==undefined){
       const f=p.floor,amount=v=>Number.isSafeInteger(v)&&v>=0&&v<=999999999;
-      if(!f||!amount(f.high)||!Array.isArray(f.paid)||f.paid.length!==p.names.length||!f.paid.every(amount)||
+      if(!f||f.pot!=null&&(!Number.isSafeInteger(f.pot)||f.pot<0)||!amount(f.high)||!Array.isArray(f.paid)||f.paid.length!==p.names.length||!f.paid.every(amount)||
         ![f.out,f.locked,f.winners].every(list=>Array.isArray(list)&&list.every(id))||
         ![f.clock,f.next].every(v=>v===null||id(v)))return false;
       const n=f.last;
@@ -106,9 +109,11 @@
     return true;
   }
   // Retry short network interruptions using the device-specific grant, never the one-time code.
-  function connect(role,code,change,receive){
+  function connect(role,code,change,receive,deferSave=false){
     let socket,timer,timeout,key=code==="resume"?read(role):null,closed=false,retries=0;
-    const link={status:"opening",ready:()=>link.status==="linked"&&socket?.readyState===1,send,close};
+    // A waiting phone must never gain access to a different, previously parked table.
+    function remember(){deferSave=false;if(key)save(role,key)}
+    const link={status:"opening",ready:()=>link.status==="linked"&&socket?.readyState===1,send,close,remember};
     function set(status,detail=""){
       link.status=status;link.detail=detail;change(link);
     }
@@ -137,7 +142,7 @@
         if(d.t==="code")return set("code",d.code);
         if(d.t==="confirm")return set("confirm",d.check);
         if(d.t==="linked"||d.t==="away"){
-          key=d.key;save(role,key);retries=0;set(d.t);return;
+          key=d.key;if(!deferSave)remember();retries=0;set(d.t);return;
         }
         if(!link.ready())return;
         if(role==="tablet"&&d.t==="card"||role==="phone"&&d.t==="state"&&validView(d.view))receive(d);

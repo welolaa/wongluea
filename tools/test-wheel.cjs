@@ -113,7 +113,7 @@ async function join(name, code, sober=false, staleData=false, listen=false, desk
   await until(()=>find("#entry.on")&&!find("#enterGame").disabled);
   if(deskSocket){
     w.eval(read("server/odds.js"));w.eval(read("server/monitor.js"));
-    return {w,find,click};
+    return {w,find,click,calls};
   }
   find("#entryName").value=name;
   click("#enterGame");
@@ -409,11 +409,21 @@ async function privateDesk(){
       queueMicrotask(()=>{this.server.readyState=3;this.server.emit("close");this.onclose?.()});
     }
   }
-  const host=await join("",null,false,false,false,FakeSocket);
+  const host=await join("",null,false,false,true,FakeSocket);
   const phone=await join("",null,false,false,false,FakeSocket);
   host.click("#entry [data-desk-start]");
-  host.find("#lmNames").value="บี, ต้น, ออม";
-  host.find("#lmNames").dispatchEvent(new host.w.Event("input"));
+  host.click(".deskCount [data-op='3']");
+  const setName=(i,n)=>{
+    const input=host.find("#seatName"+i);input.value=n;
+    input.dispatchEvent(new host.w.Event("input"));
+  };
+  ["บี","ต้น","บี"].forEach((name,i)=>setName(i,name));
+  host.click(".deskNext");assert.match(host.find("#lmError").textContent,/ซ้ำ/);
+  setName(2,"ออม");host.click(".deskNext");
+  assert.equal(host.w.MeowTable.read("table"),null);
+  host.click(".deskNext");
+  assert.equal(sockets,0);
+  assert.equal(host.w.MeowTable.read("table"),null);
   host.click("#lmStart");
   await until(()=>host.find(".liveBoard"));
   assert.equal(sockets,0,"No relay until the user requests a remote");
@@ -441,6 +451,25 @@ async function privateDesk(){
   assert.ok(host.find("#entry.on"));
   assert.equal(host.w.MeowTable.read("table"),null);
   console.log("PASS anonymous single tablet, approved card remote, stale edit, disconnect and end");
+  host.calls.length=0;
+  host.click("#entry [data-desk-start]");host.click("[data-live=friends]");
+  host.click(".deskNext");host.click(".deskNext");
+  host.click("[data-live=hearNames]");
+  await until(()=>host.calls.length>=5);
+  assert.deepEqual(host.calls,["ริก","นิว","ฟิมล์","กวาง","โต๊ง"]);
+  host.click("[data-live=preparePhone]");
+  await until(()=>host.find("#deskPair .pin"));
+  phone.click("#entry [data-desk-join]");
+  phone.find("#padCode").value=host.find("#deskPair .pin").textContent;
+  phone.click("#padJoin button");
+  await until(()=>host.find("[data-live=staff]"));
+  host.click("[data-live=staff]");await until(()=>phone.find("[data-live=startDesk]"));
+  assert.equal(host.w.MeowTable.read("table"),null);
+  phone.click("[data-live=startDesk]");await until(()=>phone.find(".floorCtl"));
+  assert.deepEqual(Array.from(host.w.MeowTable.read("table").p.names),["ริก","นิว","ฟิมล์","กวาง","โต๊ง"]);
+  phone.click("[data-live=leave]");await until(()=>hub.count()===0);
+  host.click("#mpLeave");host.click("[data-live=end]");host.click("[data-live=end]");
+  console.log("PASS five recorded names, pre-game pairing and phone start after approval");
 }
 
 async function run() {

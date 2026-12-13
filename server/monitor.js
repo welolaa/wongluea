@@ -83,6 +83,10 @@ class Monitor{
   reveal(){
     if(!this.pending||!this.active)return;
     const p=this.p;
+    // Count down for a card still face down on the physical table. Nobody has to peek.
+    if(!this.pending.cards){
+      this.cancelReveal();p.turnOver=true;p.action="turnOver";this.publish();return;
+    }
     p.board=this.pending.cards;
     this.cancelReveal();
     p.showdown=compare(p,p.duel.rows);
@@ -92,11 +96,14 @@ class Monitor{
   floor(){
     const p=this.p,street=p.board.length,notes=p.notes||[],pos=this.positions();
     const {sb,bb}=this.blinds(0),paid=p.names.map(()=>0),out=[],locked=[];
+    // Each note is the total for this player on this street, not an increment.
+    const stakes=new Map([[pos.sbSeat,sb],[pos.bbSeat,bb]]);
     if(!street){paid[pos.sbSeat]=sb;paid[pos.bbSeat]=bb}
     let next=street?pos.post:pos.first,high=street?0:bb,raised=false;
     for(const n of notes){
       if(n.a==="fold")out.push(n.id);
       if(n.a==="allin")locked.push(n.id);
+      if(n.to)stakes.set(n.street*10+n.id,n.to);
       if(n.street!==street)continue;
       if(n.to>high){raised=true;high=n.to}
       if(n.to)paid[n.id]=n.to;
@@ -104,7 +111,8 @@ class Monitor{
     }
     const i=p.seat.indexOf(next);
     next=p.seat.slice(i).concat(p.seat.slice(0,i)).find(id=>!out.includes(id)&&!locked.includes(id))??null;
-    return {high,raised,paid,out,locked,next,last:notes.at(-1)||null,clock:p.shot==null?null:p.thinker??null};
+    const pot=Array.from(stakes.values()).reduce((sum,n)=>sum+n,0);
+    return {pot,high,raised,paid,out,locked,next,last:notes.at(-1)||null,clock:p.shot==null?null:p.thinker??null};
   }
   note(d,now){
     const p=this.p,{id,a}=d,f=this.floor();
@@ -149,7 +157,7 @@ class Monitor{
     p.force=false;p.seat=p.next;
     const start=p.order.indexOf(p.dealer)+1;
     p.dealer=p.order.slice(start).concat(p.order.slice(0,start)).find(id=>p.seat.includes(id));
-    p.board=[];p.showdown=null;p.duel=null;
+    p.board=[];p.showdown=null;p.duel=null;p.turnOver=false;
     return true;
   }
   command(member,d){
@@ -177,15 +185,19 @@ class Monitor{
       case "around":
         if(!owner||typeof d.value!=="boolean")return false;
         this.around=d.value;break;
+      case "countRiver":
+        if(!p.duel||p.board.length!==4||p.showdown||p.turnOver)return false;
+        this.pending={cards:null,until:now+3200,timer:setTimeout(()=>this.reveal(),3200)};
+        p.shot=null;break;
       case "cancelRiver":
         if(!this.pending)return false;
         this.cancelReveal();break;
       case "duel":
         if(p.showdown||p.board.length===5||!validEntries(p,d.entries))return false;
-        p.duel=odds(p.board,d.entries);p.shot=null;break;
+        p.duel=odds(p.board,d.entries);p.turnOver=false;p.shot=null;break;
       case "withdraw":
         if(!p.duel||p.showdown)return false;
-        p.duel=null;break;
+        p.duel=null;p.turnOver=false;break;
       case "remote":
         if(!owner||d.id!==null&&(d.id===member.id||!this.room.members.get(d.id)?.ws))return false;
         this.remote=d.id;break;
@@ -214,10 +226,14 @@ class Monitor{
           if(!publicCards(d.cards.concat(...p.duel.rows.map(e=>e.cards))))return false;
           if(d.cards.length===5){
             if(p.board.length!==4||!p.board.every((c,i)=>d.cards[i]===c))return false;
+            if(p.turnOver){
+              p.board=d.cards.slice();p.turnOver=false;p.showdown=compare(p,p.duel.rows);
+              p.action="river";return true;
+            }
             this.pending={cards:d.cards.slice(),until:now+3200,timer:setTimeout(()=>this.reveal(),3200)};
             p.shot=null;break;
           }
-          p.duel=odds(d.cards,p.duel.rows);
+          p.duel=odds(d.cards,p.duel.rows);p.turnOver=false;
         }
         if(p.board.length!==d.cards.length){p.shot=null;p.thinker=null}
         p.board=d.cards.slice();break;

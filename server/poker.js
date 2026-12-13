@@ -28,7 +28,7 @@ function shuffled(){
 
 // Use only public cards and exposed hands. Split ties equally. Never sample
 // the actual hidden runout or use folded cards as information.
-function equity(hands,board){
+function equity(hands,board,outs){
   const ids=Object.keys(hands), share=Object.fromEntries(ids.map(id=>[id,0]));
   const used=new Set(board.concat(...Object.values(hands)));
   const unseen=deck.filter(c=>!used.has(c)), count=5-board.length;
@@ -48,6 +48,7 @@ function equity(hands,board){
       if(cmp>0){best=sc;winners=[];}
       if(cmp>=0)winners.push(id);
     }
+    if(outs&&count===1&&winners.length===1)outs[winners[0]].push(run[4]);
     for(const id of winners) share[id]+=1/winners.length;
   }
   for(const id of ids)share[id]=Math.round(share[id]*1000/n)/10;
@@ -152,7 +153,13 @@ class Table{
     }else if(p.ready&&pkLive(p).filter(id=>p.stacks[id]>0).length<=1){
       p.open=true;
       if(p.board.length===5&&p.odds)p.beforeRiver=p.odds;
-      p.odds=equity(Object.fromEntries(pkLive(p).map(id=>[id,p.hands[id]])),p.board);
+      const ids=pkLive(p),outs=p.board.length===4&&ids.length===2?Object.fromEntries(ids.map(id=>[id,[]])):null;
+      p.odds=equity(Object.fromEntries(ids.map(id=>[id,p.hands[id]])),p.board,outs);
+      delete p.chase;
+      if(outs){
+        const id=ids.find(id=>p.odds[id]<50&&outs[id].length>0&&outs[id].length<=6);
+        if(id)p.chase={id,outs:outs[id]};
+      }
     }
     this.schedule();
   }
@@ -172,7 +179,7 @@ class Table{
     if(p.res){
       const people=seats(this.room).filter(m=>!this.away.has(m.id)&&(p.stacks[m.id]===undefined||p.stacks[m.id]>0));
       if(!p.res.cancel&&p.auto&&people.length&&people.length+Object.keys(this.bots).filter(k=>p.stacks[k]>0).length>=2)delay=12000;
-    }else if(p.ready)delay=p.open?2350:1800;
+    }else if(p.ready)delay=p.open?(p.board.length===4?4800:2350):1800;
     else if(this.bots[id])delay=950+randomInt(700);
     else if(this.away.has(id))delay=700;
     else if(!this.room.members.get(id)?.ws){

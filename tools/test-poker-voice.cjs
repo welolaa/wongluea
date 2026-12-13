@@ -160,9 +160,11 @@ test("monitor narrates streets and categories without reading cards, kicker, or 
   Object.assign(ctx,{pkClip:null,mixer:{fxOn:true,fxVol:65},pokerSources:new Set()});
   vm.runInNewContext(h.slice(h.indexOf("  function pokerClipActive("),h.indexOf("  function clearSound(")),ctx);
   vm.runInNewContext(h.slice(h.indexOf("  function liveAudio("),h.indexOf("\n  }",h.indexOf("  function liveAudio("))+4),ctx);
-  const sounds=[],p={rev:0,board:[],history:[],h:1,level:1};
+  const sounds=[],p={rev:0,board:[],history:[],h:1,level:1,seat:[0,1,2,3]};
   const play=action=>{p.action=action;p.rev++;ctx.liveAudio(p);return calls.pop()};
-  play("begin");p.duel={};assert.deepEqual(play("duel"),[w.PK_MIC.allin]);
+  play("begin");
+  assert.deepEqual(sounds.splice(0),[["shuffle"],...Array.from({length:8},()=>["deal"])]);
+  p.duel={};assert.deepEqual(play("duel"),[w.PK_MIC.allin]);
   p.board=["Th","Jh","Qh"];assert.deepEqual(play("board"),[w.PK_MIC.flop]);
   p.board.push("Kh");assert.deepEqual(play("board"),[w.PK_MIC.fourth]);
   p.board.push("Ah");p.showdown={rank:9,winners:[0],kicker:[12,9]};

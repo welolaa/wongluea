@@ -3,7 +3,7 @@
 // The tablet owns the monitor and checks all card actions and revisions.
 const {WebSocketServer}=require("ws");
 const {randomBytes,randomInt}=require("node:crypto");
-const operations=new Set(["board","judge","duel","withdraw","reopen","cancelRiver","note","eraseNote","spotClock","gag","silence","recordWin","recordShow"]);
+const operations=new Set(["startDesk","countRiver","board","judge","duel","withdraw","reopen","cancelRiver","note","eraseNote","spotClock","gag","silence","recordWin","recordShow"]);
 const secret=()=>randomBytes(24).toString("hex");
 function deskLinks(){
   const wss=new WebSocketServer({noServer:true,maxPayload:12288});

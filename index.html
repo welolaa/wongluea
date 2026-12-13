@@ -246,7 +246,7 @@ h2.title{font-family:var(--display);font-weight:800;font-size:38px;line-height:1
         <div class="deskHome">
           <button type="button" class="deskBegin" data-desk-start>
             <img src="covers/poker.webp" alt="" width="88" height="73">
-            <span><b>จอกลางโป๊กเกอร์</b><small>ไพ่จริง · เล่นได้เครื่องเดียว</small></span>
+            <span><b>จอกลางโป๊กเกอร์</b><small>ไพ่จริง · จัดที่นั่งและเชื่อมมือถือ</small></span>
           </button>
           <button type="button" class="deskJoin" data-desk-join>
             <svg aria-hidden="true" viewBox="0 0 24 24"><rect x="5" y="2" width="14" height="20" rx="3"/><path d="M10 18h4M8 10h8m-4-4v8"/></svg>
@@ -320,7 +320,7 @@ h2.title{font-family:var(--display);font-weight:800;font-size:38px;line-height:1
         <div class="deskHome">
           <button type="button" class="deskBegin" data-desk-start>
             <img src="covers/poker.webp" alt="" width="88" height="73">
-            <span><b>จอกลางโป๊กเกอร์</b><small>ไพ่จริง · เล่นได้เครื่องเดียว</small></span>
+            <span><b>จอกลางโป๊กเกอร์</b><small>ไพ่จริง · จัดที่นั่งและเชื่อมมือถือ</small></span>
           </button>
           <button type="button" class="deskJoin" data-desk-join>
             <svg aria-hidden="true" viewBox="0 0 24 24"><rect x="5" y="2" width="14" height="20" rx="3"/><path d="M10 18h4M8 10h8m-4-4v8"/></svg>
@@ -1033,7 +1033,58 @@ h2.title{font-family:var(--display);font-weight:800;font-size:38px;line-height:1
   .padWrap small,.padWrap .hint{font-size:14px;color:#bbd5c7}
   .padWrap .padMain{display:grid;gap:12px;padding-top:8px}.padWrap .padMain button{width:100%}
   .padWrap .lmError{color:#ffbc90}
-  #pkPanel.lmBox:has(#lmNames){max-height:94dvh}
+  #pkPanel.lmBox:has(.deskSteps){width:min(94vw,630px);max-height:95dvh;padding:clamp(14px,3vw,25px);background:#0b211a;border-color:#426955;--bg:#0b211a}
+  #pkPanel:has(.deskSteps)>.bar{top:-25px;z-index:2}
+  #pkPanel:has(.deskSteps)>.bar b{font:700 clamp(22px,4vw,29px) var(--display);color:#fff5db}
+  #pkPanel:has(.deskSteps) .lmBtn{min-height:48px}
+  .deskSteps,.deskCount,.deskNav,.deskLineup{display:flex;align-items:center;gap:8px}
+  .deskSteps span{flex:1;color:#a0b7ac;border-bottom:3px solid #284638;padding:0 0 8px;text-align:center}
+  .deskSteps [aria-current]{color:var(--gold);font-weight:700;border-color:currentColor}
+  .deskCount{display:grid;grid-template-columns:repeat(9,minmax(0,1fr));gap:5px;margin-top:5px}
+  .deskCount .lmBtn{padding:0;font:600 20px var(--display)}
+  .deskCount [aria-pressed=true]{background:var(--gold);color:#241808;border-color:var(--gold)}
+  #pkPanel .deskFriends{background:#103329;color:var(--mint);font-size:15px;border-color:#35735a}
+  .deskTip{color:#bbd6c7;line-height:1.55}
+  #deskNames{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+  #deskNames label{position:relative}
+  #deskNames b,.deskLineup b{display:inline-grid;place-items:center;width:28px;height:28px;background:#204c3d;border:1px solid #3b725a;border-radius:50%;font:600 15px var(--display);color:var(--mint)}
+  #deskNames b{position:absolute;top:11px;left:10px}
+  .lmBox:has(.deskSteps) :is(input,select){background:#061812;border-color:#355749;min-height:47px}
+  #deskNames input{padding-left:47px;height:50px}
+  #deskNames input:focus{outline:2px solid var(--mint)}
+  .deskNav{margin-top:4px}.deskNav .lmBtn{flex:1;padding:9px 8px}
+  .deskNav .hot,#deskConnect .lmBtn,#padWrap [data-live=startDesk]{font-size:17px}
+  .deskLimits summary{color:var(--gold);cursor:pointer;padding:9px 0}
+  .deskLineup{flex-wrap:wrap;padding:10px 0}
+  .deskLineup span{overflow-wrap:anywhere;padding-right:6px}
+  #deskStatus{font:600 20px/1.5 var(--body);color:#fff6dc}
+  #deskConnect .lmBtn,#padWrap [data-live=startDesk]{width:100%;min-height:54px}
+  #deskPlan .lcFelt{min-height:clamp(180px,31dvh,285px)}
+  #deskPlan .lcSpot{width:min(100%,156px);min-height:60px;padding:6px}
+  #deskPlan .lcSpot b{font-size:17px}
+  #deskPlan .lcSpot .seatFace{display:none}
+  #deskPlan .lcNo{width:1.6em}
+  #deskPlan .lcFelt.ten .lcSpot{display:flex;flex-wrap:wrap;justify-content:center;gap:3px}
+  #deskPlan .lcFelt.ten .lcSpot em{width:100%;text-align:center}
+  #deskPlan .lcFelt.ten .lcSpot b{font-size:14px}
+  .lmPot,.padPot{color:var(--gold);display:inline-flex;gap:6px;align-items:baseline;font-weight:600;font-variant-numeric:tabular-nums}
+  .lmPot b{font:700 1.22em var(--display)}
+  .padPot{font-size:15px}
+  .liveBoard .flipNow{color:var(--mint)}
+  .lmBtn.riverBeat{color:#241906;background:var(--gold);border-color:#ffe2a3;font-weight:700;min-height:47px}
+  .riverCall{display:grid;gap:6px;text-align:center;color:#ffdb98}
+  .pkSurprise{display:flex;align-items:center;justify-content:center;gap:8px;font-weight:700;color:#ffda84;font-size:15px}
+  .pkSurprise img{width:48px;height:43px;object-fit:contain}
+  .pkdesk .pkline.riverOuts{white-space:normal;font-weight:600;color:#ffdc91;overflow-wrap:anywhere}
+  @media(max-width:540px){
+    .deskCount{grid-template-columns:repeat(5,minmax(0,1fr))}
+    #deskNames{gap:7px}#deskNames input{padding-left:38px}#deskNames b{left:6px}
+    .deskSteps{font-size:14px}.deskNav .lmBtn{font-size:14px}
+    #deskPlan .lcSpot{display:flex;flex-direction:column;justify-content:center;gap:2px;padding:5px 2px;min-width:0}
+    #deskPlan .lcSpot b{font-size:14px}#deskPlan .lcSpot em{font-size:11px}
+    #deskPlan .lcFelt{gap:3px}#deskPlan .lcNo{font-size:12px}
+    #deskPlan .lcFelt.ten .lcSpot{flex-wrap:nowrap}
+  }
   .lmBox:has(#lmNames) form{gap:10px}
   .lmBox:has(#lmNames) textarea{min-height:100px}
   #lcPublish{position:sticky;bottom:-14px;z-index:2;box-shadow:0 7px 0 9px var(--bg)}
@@ -1656,11 +1707,11 @@ h2.title{font-family:var(--display);font-weight:800;font-size:38px;line-height:1
   <p id="guideTime" class="hint" hidden>เวลาในเกมยังเดินต่อระหว่างเปิดกติกา</p>
 </dialog>
 <script defer src="card-scan.js"></script>
-<script src="tabletop.js?v=a61def0c5fd6"></script>
+<script src="tabletop.js?v=8d63276b6b74"></script>
 <link rel="stylesheet" href="night.css?v=7596239eba48">
 <script src="night.js?v=10cb8a1a7581"></script>
-<script id="gameData" src="data.js?v=4b5757dc18b6"></script>
-<script src="voice.js?v=8250178e5228"></script>
+<script id="gameData" src="data.js?v=ff62f38ad722"></script>
+<script src="voice.js?v=648fd23fc331"></script>
 <script>
 (function(){
   /* ================= HELPERS ================= */
@@ -2743,7 +2794,7 @@ h2.title{font-family:var(--display);font-weight:800;font-size:38px;line-height:1
         rmCanLan=rmPhone||info.lan===true;rmLanOnly=info.lanOnly===true;rmGoogle=info.google===true;
         return loadJs("net-ws.js?v=51d4cf1ea400").then(async function(){
           if(!rmPhone)return;
-          try{await loadJs("net-phone.js?v=a1a0d7aa11d9")}
+          try{await loadJs("net-phone.js?v=2f53c433ffea")}
           catch{rmPhone=false;rmCanLan=info.lan===true}
         });
       },function(){
@@ -3577,17 +3628,19 @@ h2.title{font-family:var(--display);font-weight:800;font-size:38px;line-height:1
     if(!el.open)el.showModal();
     el.scrollTop=0;
   }
-  $("pkPanel").addEventListener("close",function(){if(this.open)return;liveDialog=null;this.classList.remove("lmBox");restorePanel()});
+  $("pkPanel").addEventListener("close",function(){if(this.open)return;
+    if(deskDraft){stopSpeak();deskDraft=null;disconnectDesk()}
+    liveDialog=null;this.classList.remove("lmBox");restorePanel()});
   function liveInput(key,label,value,min,max){
     return '<label>'+label+'<input type="number" inputmode="numeric" step="1" min="'+min+'" max="'+max+'" name="'+key+'" value="'+value+'" required></label>';
   }
   // Private table. Only the optional card remote opens a WebSocket.
-  var tablet=null,deskLink=null,deskPad=false,padView=null,padNote="",padSending=false;
+  var tablet=null,deskDraft=null,deskLink=null,deskPad=false,padView=null,padNote="",padSending=false;
   var pairPanel=$("deskPair"),pairClock=null,padTimeout=null;
   function deskHint(){
     var saved=MeowTable.read("table")?.p;
     document.querySelectorAll("[data-desk-start] small").forEach(function(s){
-      s.textContent=saved?"เล่นต่อ · มือ "+saved.h:"ไพ่จริง · เล่นได้เครื่องเดียว";
+      s.textContent=saved?"เล่นต่อ · มือ "+saved.h:"ไพ่จริง · จัดที่นั่งและเชื่อมมือถือ";
     });
   }
   function deskHome(){
@@ -3606,28 +3659,37 @@ h2.title{font-family:var(--display);font-weight:800;font-size:38px;line-height:1
     }else liveSetup(true);
   }
   async function beginDesk(config){
-    const form=$("lmForm"),err=$("lmError");
+    const form=$("lmForm"),err=$("lmError"),draft=deskDraft;
     if(form.dataset.starting)return;
     form.dataset.starting="1";err.textContent="กำลังเตรียมโต๊ะ…";
     try{
       await MeowTable.prepare();
-      if(!form.isConnected||!$("pkPanel").open||mp.room)return;
+      if(!form.isConnected||!$("pkPanel").open||mp.room||draft!==deskDraft)return;
       const table=MeowTable.create(config,function(local){
         if(tablet!==local)return;
         mp.st={g:"monitor",poker:local.table};
         syncTableSpeaker(mp.st);$("aroundRow").hidden=true;
         liveRender(local.table);local.send(deskLink);
       });
-      $("pkPanel").close();restorePanel();
+      deskDraft=null;
+      $("pkPanel").close();$("pkPanel").replaceChildren();restorePanel();
       tablet=table;
       Object.assign(mp,{room:table,st:null,me:"tablet",host:true,code:"",name:"",quiet:false,err:"",audioGame:null,pkSeen:null,cueMemory:null,aside:null});
       $("mpLeave").textContent="พัก / จบโต๊ะ";
       $("mpGuide").hidden=false;$("mpGuide").dataset.guide="monitor";
       $("tableMixer").hidden=true;
+      if(draft){
+        rememberDesk(config);
+        if(deskLink){
+          table.operator=draft.operator;
+          deskLink.remember();MeowTable.save("operator",table.operator);
+        }
+      }
       show("mpRoom");table.begin();
       if(!config&&MeowTable.read("tablet")){table.operator=MeowTable.read("operator")===true;openPair("resume")}
-      else MeowTable.save("tablet",null);
+      else if(!deskLink)MeowTable.save("tablet",null);
     }catch(e){
+      if(draft&&draft===deskDraft){draft.starting=false;draftStatus()}
       err.textContent="เปิดโต๊ะไม่ได้ ลองโหลดเว็บใหม่แล้วแตะอีกครั้ง";
     }finally{delete form.dataset.starting}
   }
@@ -3665,6 +3727,7 @@ h2.title{font-family:var(--display);font-weight:800;font-size:38px;line-height:1
     clearInterval(pairClock);clearTimeout(padTimeout);
     if(tablet){tablet.operator=false;MeowTable.save("operator",null)}
     deskLink?.close();deskLink=null;
+    if(deskDraft){deskDraft.operator=false;draftStatus()}
     if(pairPanel.open)pairPanel.close();
     updatePhoneButton();
   }
@@ -3676,16 +3739,26 @@ h2.title{font-family:var(--display);font-weight:800;font-size:38px;line-height:1
     if(!deskLink){
       deskLink=MeowTable.connect("tablet",resume==="resume"?"resume":"",function(link){
         if(link!==deskLink)return;
-        if(link.ready()){MeowTable.save("operator",!!tablet.operator);tablet.send(link)}
+        if(deskDraft){
+          if(link.status==="error")deskDraft.operator=false;
+          draftStatus();
+        }else if(tablet&&link.ready()){MeowTable.save("operator",!!tablet.operator);tablet.send(link)}
         updatePhoneButton();
         if(link.ready()&&pairPanel.open)pairPanel.close();
         else if(pairPanel.open)pairView();
-      },function(d){if(tablet&&!tablet.card(d))tablet.send(deskLink,true)});
+      },function(d){
+        if(deskDraft){
+          if(d.op==="startDesk"&&d.rev===-1)startDraft(true);
+          return;
+        }
+        if(tablet&&!tablet.card(d))tablet.send(deskLink,true);
+      },!!deskDraft);
     }
     if(resume!=="resume")pairView();
   }
   function pairView(){
     const link=deskLink;if(!link)return;
+    if(deskDraft&&pairPanel.parentElement!==document.body)document.body.appendChild(pairPanel);
     clearInterval(pairClock);
     let title="เชื่อมมือถือ",body='<p>กำลังขอรหัส…</p>',closeText="ยกเลิก";
     const loopback=["127.0.0.1","localhost","[::1]"].includes(location.hostname);
@@ -3704,7 +3777,7 @@ h2.title{font-family:var(--display);font-weight:800;font-size:38px;line-height:1
       title="ยังไม่ได้จับคู่";body='<p>'+pairError(link.detail)+'</p>'+liveButton("retry","ขอรหัสใหม่","hot");closeText="ปิด";
     }else if(link.status==="away"||link.ready()){
       title=link.ready()?"เชื่อมมือถือแล้ว":"รอมือถือกลับมา";
-      body='<p>'+(link.ready()?(tablet.operator?"มือถือเครื่องนี้คุมโต๊ะและจดผลได้":"มือถือเครื่องนี้ส่งไพ่ได้เท่านั้น"):"จอกลางยังใช้งานได้ ระบบจะลองเชื่อมต่อใหม่")+'</p>'+liveButton("unlink","ยกเลิกการจับคู่");
+      body='<p>'+(link.ready()?((tablet||deskDraft).operator?"มือถือเครื่องนี้คุมโต๊ะและจดผลได้":"มือถือเครื่องนี้ส่งไพ่ได้เท่านั้น"):"จอกลางยังใช้งานได้ ระบบจะลองเชื่อมต่อใหม่")+'</p>'+liveButton("unlink","ยกเลิกการจับคู่");
       closeText="กลับไปที่โต๊ะ";
     }
     pairPanel.innerHTML='<div class="pairBody"><h3 id="pairTitle">'+title+'</h3>'+body+liveButton("close",closeText)+'</div>';
@@ -3724,6 +3797,9 @@ h2.title{font-family:var(--display);font-weight:800;font-size:38px;line-height:1
     }
   }
   pairPanel.addEventListener("close",function(){
+    if(pairPanel.open)return;
+    pairPanel.replaceChildren();
+    if(pairPanel.parentElement===document.body)$("mpRoom").insertBefore(pairPanel,$("mpBody"));
     clearInterval(pairClock);
     if(deskLink&&!deskPad&&!deskLink.ready()&&deskLink.status!=="away")disconnectDesk();
   });
@@ -3732,7 +3808,7 @@ h2.title{font-family:var(--display);font-weight:800;font-size:38px;line-height:1
     if(op==="close")pairPanel.close();
     if(op==="unlink")disconnectDesk();
     if((op==="allow"||op==="staff")&&deskLink?.status==="confirm"){
-      tablet.operator=op==="staff";pairPanel.querySelectorAll("button").forEach(b=>b.disabled=true);
+      (tablet||deskDraft).operator=op==="staff";pairPanel.querySelectorAll("button").forEach(b=>b.disabled=true);
       deskLink.send({t:"accept",check:deskLink.detail});
     }
     if(op==="retry"){deskLink.close();deskLink=null;openPair()}
@@ -3749,6 +3825,14 @@ h2.title{font-family:var(--display);font-weight:800;font-size:38px;line-height:1
   function floorTicker(p){
     const steps=p.notes.slice(-3).map(n=>esc(noteLabel(p,n)));
     return '<div class="floorTicker" role="status">'+steps.map(s=>"<span>"+s+"</span>").join("<i>›</i>")+"</div>";
+  }
+  function recordedPot(p,cls){
+    return Number.isSafeInteger(p.floor?.pot)?'<span class="'+cls+'">กองที่จด <b>'+liveNum(p.floor.pot)+'</b> ชิป</span>':"";
+  }
+  function riverPrompt(p){
+    if(!p.duel||p.showdown||p.board.length!==4||p.revealLeft)return "";
+    return p.turnOver?'<div class="riverCall">พลิกไพ่จริงแล้วใส่ริเวอร์ได้เลย</div>':
+      '<div class="riverCall">'+liveButton("countRiver","นับ 3–2–1 พลิกไพ่จริง","riverBeat")+'<small>วางริเวอร์คว่ำไว้ รอเสียงนับจบแล้วเปิดพร้อมกัน</small></div>';
   }
   function operatorPanel(p){
     if(!p.floor||p.revealLeft)return "";
@@ -3818,7 +3902,7 @@ h2.title{font-family:var(--display);font-weight:800;font-size:38px;line-height:1
       (result?'<p>ผู้ชนะ · '+(result.winners||p.floor.winners).map(i=>esc(p.names[i])).join(" + ")+'</p>':
       '<label>คนที่ชนะเมื่อคนอื่นหมอบ<select name="winner">'+options.map(i=>'<option value="'+i+'" '+(i===id?"selected":"")+'>'+lcSeat(p,i)+' · '+esc(p.names[i])+'</option>').join("")+'</select></label>'+
       '<label class="bluffMark"><input type="checkbox" name="bluff"> ยืนยันว่าลักไก่สำเร็จ</label>')+
-      '<label>กองกลาง (เว้นว่างได้)<input name="pot" inputmode="numeric" type="number" min="1" max="999999999"></label>'+
+      recordedPot(p,"padPot")+'<label>ยอดจริง (เว้นว่างได้)<input name="pot" inputmode="numeric" type="number" min="1" max="999999999"></label>'+
       '<p class="hint">ยืนยันแล้วเลื่อนคนแจกและเริ่มมือถัดไป ย้อนผลได้ที่จอกลาง</p>'+
       '<button class="lmBtn hot" type="submit">ยืนยันผลและแจกมือถัดไป</button>',fd=>{
         const pot=+fd.get("pot")||null;
@@ -3870,7 +3954,7 @@ h2.title{font-family:var(--display);font-weight:800;font-size:38px;line-height:1
     const p=padView,status=deskLink?.status||"idle",ready=deskLink?.ready()&&!!p;
     let html="";
     if(status==="idle"||status==="error"){
-      html='<h2>รีโมตไพ่</h2><p>ที่จอกลาง กด <b>เชื่อมมือถือ</b> แล้วใส่รหัส 6 หลักที่เห็นบนแท็บเล็ต</p>'+
+      html='<h2>รีโมตไพ่</h2><p>หลังจัดที่นั่ง กด <b>เชื่อมมือถือคนคุมโต๊ะ</b> หรือกด <b>เชื่อมมือถือ</b> ระหว่างเล่น แล้วใส่รหัส 6 หลัก</p>'+
         '<form id="padJoin" class="padMain"><input id="padCode" type="text" aria-label="รหัสจับคู่ 6 หลัก" inputmode="numeric" autocomplete="one-time-code" pattern="[0-9]{6}" maxlength="6" placeholder="000000" required>'+
         '<button class="lmBtn hot" type="submit">จับคู่กับจอกลาง</button></form>'+
         (status==="error"?'<p class="lmError" role="alert">'+pairError(deskLink.detail)+'</p>':"");
@@ -3878,19 +3962,24 @@ h2.title{font-family:var(--display);font-weight:800;font-size:38px;line-height:1
       html='<h2>ตรวจเลขบนแท็บเล็ต</h2><b class="pin">'+deskLink.detail+'</b><p>ถ้าตรงกัน เลือก <b>คนคุมโต๊ะ</b> หรือ <b>ส่งไพ่เท่านั้น</b> ที่จอกลาง</p>';
     }else if(!ready){
       html=status==="away"?'<h2>กำลังเชื่อมต่ออีกครั้ง</h2><p>เปิดหน้าจอกลางค้างไว้ เกมยังเดินต่อบนแท็บเล็ต</p>':'<p>กำลังเชื่อมต่อจอกลาง…</p>';
+    }else if(p.waiting){
+      html='<h2>พร้อมเริ่มมือ '+p.h+'</h2><p>'+p.names.length+' คน · '+esc(p.names[p.dealer])+' เป็นคนแจก</p>'+
+        '<div class="deskLineup">'+p.names.map((n,i)=>'<span><b>'+(i+1)+'</b> '+esc(n)+'</span>').join("")+'</div>'+
+        (p.operator?'<p>ให้ทุกคนนั่งตามผัง วางบลายด์ แล้วกดเริ่มเมื่อพร้อม</p>'+liveButton("startDesk","เริ่มแจกไพ่ที่จอกลาง","hot"):'<p>รอเริ่มบนจอกลาง แล้วใช้เครื่องนี้ส่งไพ่ที่เปิดแล้ว</p>')+
+        '<p class="padNote" role="status">'+esc(padNote)+'</p>';
     }else{
       const action=p.revealLeft?"กำลังเปิดริเวอร์":p.showdown?"เปิดไพ่แล้ว":({0:"รอฟล็อป",3:"รอเทิร์น",4:"รอริเวอร์",5:"ไพ่กลางครบ"})[p.board.length];
-      html='<h2>มือ '+p.h+' · '+action+'</h2><div class="padCards">'+Array.from({length:5},(_,i)=>lcCard(p.board[i])).join("")+'</div>'+
+      html='<h2>มือ '+p.h+' · '+action+'</h2>'+recordedPot(p,"padPot")+riverPrompt(p)+'<div class="padCards">'+Array.from({length:5},(_,i)=>lcCard(p.board[i])).join("")+'</div>'+
         '<div class="padMain">'+(p.revealLeft?liveButton("cancelRiver","ยกเลิกเปิดริเวอร์"):p.showdown?
           liveButton("judge","แก้ไพ่ที่เปิดเทียบ","hot")+liveButton("reopen","กลับไปแก้ไพ่กลาง"):
-          liveButton("board",({0:"เปิดฟล็อป · 3 ใบ",3:"เปิดเทิร์น",4:"เปิดริเวอร์",5:"แก้ไพ่กลาง"})[p.board.length],p.board.length<5?"hot":"")+
+          liveButton("board",({0:"เปิดฟล็อป · 3 ใบ",3:"เปิดเทิร์น",4:p.turnOver?"ใส่ริเวอร์ที่เปิด":"เปิดริเวอร์",5:"แก้ไพ่กลาง"})[p.board.length],p.board.length<5?"hot":"")+
           (p.board.length===5?liveButton("judge","เปิดไพ่ตัดสิน","hot"):liveButton("duel",p.duel?"แก้ไพ่ออลอิน":"เปิดไพ่ออลอิน")))+'</div>'+
         '<p role="status" class="padNote">'+esc(padNote)+'</p>'+operatorPanel(p)+
         '<small>แตะเลือกหรือถ่ายรูปไพ่แล้วกดยืนยัน รูปอยู่ในเครื่องนี้'+(p.floor?"":" จดผลและเริ่มมือถัดไปที่จอกลาง")+'</small>';
     }
     const target=$("padWrap");
     target.innerHTML='<div class="bar">'+liveButton("leave",ready?"เลิกเชื่อมต่อ":"กลับ")+
-      '<span class="padState" data-ready="'+!!ready+'">'+(ready?(p.floor?"คนคุมโต๊ะ":"เชื่อมจอกลางแล้ว"):"รีโมตไพ่")+'</span></div>'+html;
+      '<span class="padState" data-ready="'+!!ready+'">'+(ready?(p.floor||p.operator?"คนคุมโต๊ะ":"เชื่อมจอกลางแล้ว"):"รีโมตไพ่")+'</span></div>'+html;
     if(ready)bindOperator(target,p);
     if($("padJoin"))$("padJoin").onsubmit=function(e){e.preventDefault();joinTablet($("padCode").value)};
     target.querySelectorAll("[data-live]").forEach(function(b){
@@ -3922,40 +4011,150 @@ h2.title{font-family:var(--display);font-weight:800;font-size:38px;line-height:1
   }
 
 
+  // Keep setup separate from the live hand and any previous parked game.
   function liveSetup(local){
     local=local===true;
-    var prefs=load("wongluea-desk",{})||{},names=mpPeers().map(function(peer){return peer.presence.nm});
-    if(local)names=[mpSaved()||""];
-    var seed=names.length>=2?names.join("\n"):prefs.names||names.join("\n")+"\n";
-    liveBox("setup","จอกลาง · ไพ่และชิปจริง",
-      '<p>ใส่ชื่อตามที่นั่ง วนตามเข็มนาฬิกา เล่นได้ 2–10 คน ใช้เครื่องเดียวก็ได้</p>'+
-      '<label>ชื่อผู้เล่น แยกด้วยบรรทัดหรือจุลภาค<textarea name="names" id="lmNames" rows="4" required maxlength="240" placeholder="บีม, ต้น, ปิง">'+esc(seed)+'</textarea></label>'+
-      '<div class="lmPair"><label>คนแจกมือแรก<select name="dealer" id="lmDealer"></select></label>'+liveInput("hand","เริ่มที่มือ",1,1,99999)+
-      liveInput("sb","สมอลบลายด์",prefs.sb||5,1,1000000)+liveInput("bb","บิ๊กบลายด์",prefs.bb||10,1,2000000)+'</div>'+
-      liveInput("minutes","นาทีต่อระดับ · ใส่ 0 เพื่อคงบลายด์เดิม",prefs.minutes==null?15:prefs.minutes,0,120)+
-      (local?'<p class="hint">เล่นด้วยแท็บเล็ตเครื่องเดียวได้เลย เพิ่มรีโมตไพ่จากมือถือหลังเริ่มจอกลาง</p>':'<label><input type="checkbox" name="around" checked style="width:auto"> เสียงรอบโต๊ะ · พากย์ที่เครื่องโฮสต์</label>'+
-      '<p class="hint">เมื่อหมดเวลา บลายด์จะขึ้นในมือถัดไป คนเล่นไม่ต้องเข้าห้องทุกคน ถ้ามีทีวีให้เปิดเว็บเข้าเลขห้องเดียวกัน</p>')+
-      (local?MeowTable.read("table")?'<p class="lmError">เริ่มโต๊ะใหม่จะแทนที่โต๊ะเดิมในแท็บนี้</p>':"":mp.room.deskSaved?'<p class="lmError">เริ่มโต๊ะใหม่จะแทนที่ผลไพ่จริงชุดเดิมในห้องนี้</p>':'')+
-      '<button type="submit" class="lmBtn hot" id="lmStart">เริ่มจอกลาง</button>',
-      function(fd){
-        var list=players();
-        if(list.length<2||list.length>10||list.some(function(n){return n.length>20}))return "ใส่ชื่อ 2–10 คน ชื่อละไม่เกิน 20 ตัวอักษร";
-        if(new Set(list.map(function(n){return n.toLowerCase()})).size!==list.length)return "มีชื่อซ้ำกัน ช่วยแยกชื่อก่อนเริ่ม";
-        var cfg={around:fd.has("around"),names:list,hand:+fd.get("hand"),dealer:+fd.get("dealer"),sb:+fd.get("sb"),bb:+fd.get("bb"),minutes:+fd.get("minutes")};
-        if(cfg.bb<cfg.sb)return "บิ๊กบลายด์ต้องไม่น้อยกว่าสมอลบลายด์";
-        save("wongluea-desk",{names:list.join("\n"),sb:cfg.sb,bb:cfg.bb,minutes:cfg.minutes});
-        if(local){cfg.around=true;beginDesk(cfg);return false}
-        mp.room.play("monitor",cfg);
-      });
-    function players(){return $("lmNames").value.normalize("NFC").split(/[,\n，]+/).map(function(n){return n.trim().replace(/\s+/g," ")}).filter(Boolean)}
-    function refresh(){
-      $("lmError").textContent="";
-      var select=$("lmDealer"),last=select.value;
-      select.innerHTML=players().slice(0,10).map(function(n,i){return '<option value="'+i+'">'+(i+1)+' · '+esc(n)+'</option>'}).join("");
-      if(last&&select.options[+last])select.value=last;
+    const prefs=load("wongluea-desk",{})||{},members=local?[]:mpPeers().map(peer=>peer.presence.nm);
+    const names=members.length>=2?members.slice(0,10):String(prefs.names||mpSaved()||"").split("\n").slice(0,10);
+    const cfg={names,hand:1,dealer:0,sb:prefs.sb||5,bb:prefs.bb||10,minutes:prefs.minutes??15,around:true};
+    let count=names.length>1?names.length:4,selected=null;
+    const clean=s=>s.normalize("NFC").replace(/[\u0000-\u001f\u007f\u200b-\u200f\u202a-\u202e\u2060-\u206f\ufeff]/g,"").trim().replace(/\s+/g," ");
+    const friendsList=["ริก","นิว","ฟิมล์","กวาง","โต๊ง"];
+    const steps=local?["ผู้เล่น","ที่นั่ง","มือถือ"]:["ผู้เล่น","ที่นั่ง"];
+    const nav=n=>'<div class="deskSteps">'+steps.map((title,i)=>'<span '+(i===n?'aria-current="step"':'')+'>'+(i+1)+' '+title+'</span>').join("")+'</div>';
+    const next=label=>'<button type="submit" class="lmBtn hot deskNext">'+label+'</button>';
+    const warning=(local?MeowTable.read("table")?.p:mp.room.deskSaved)?'<p class="lmError">เริ่มมือแรกแล้วจะแทนที่โต๊ะเดิมที่พักไว้</p>':"";
+    function players(){
+      liveBox("roster","คืนนี้เล่นกี่คน",nav(0)+
+        '<div class="deskCount" aria-label="จำนวนผู้เล่น">'+Array.from({length:9},(_,i)=>opButton(i+2,i+2)).join("")+'</div>'+
+        '<p class="deskTip">ใส่ชื่อเล่นตามเข็มนาฬิกา สลับที่ได้ในขั้นถัดไป</p>'+
+        (local?liveButton("friends","ใส่ชื่อ 5 คน · "+friendsList.join(" "),"deskFriends"):"")+'<div id="deskNames"></div>'+
+        '<div class="deskNav">'+liveButton("fill","เติมชื่อที่ว่าง")+next("จัดที่นั่ง")+'</div>',()=>{
+          const seen=new Set();
+          for(let i=0;i<count;i++){
+            const n=clean(names[i]||"");
+            if(!n||n.length>20||seen.has(n.toLowerCase())){
+              $("seatName"+i).focus();
+              return !n?"ใส่ชื่อที่นั่ง "+(i+1):n.length>20?"ชื่อละไม่เกิน 20 ตัวอักษร":"ชื่อซ้ำกันที่นั่ง "+(i+1)+" ลองเพิ่มชื่อเล่นอีกนิด";
+            }
+            names[i]=n;seen.add(n.toLowerCase());
+          }
+          names.length=count;if(cfg.dealer>=count)cfg.dealer=0;
+          selected=null;layout();return false;
+        });
+      const form=$("lmForm");
+      function draw(){
+        form.querySelectorAll("[data-op]").forEach(b=>b.setAttribute("aria-pressed",String(+b.dataset.op===count)));
+        $("deskNames").innerHTML=Array.from({length:count},(_,i)=>'<label><b>'+(i+1)+'</b><input id="seatName'+i+'" aria-label="ชื่อที่นั่ง '+(i+1)+'" placeholder="ชื่อเล่น" autocomplete="off" maxlength="20"></label>').join("");
+        $("deskNames").querySelectorAll("input").forEach((input,i)=>{
+          input.value=names[i]||"";
+          input.oninput=()=>{names[i]=input.value;$("lmError").textContent=""};
+        });
+        $("lmError").textContent="";
+      }
+      form.querySelector(".deskCount").onclick=e=>{
+        const b=e.target.closest("[data-op]");if(b){count=+b.dataset.op;draw()}
+      };
+      const friends=form.querySelector("[data-live=friends]");
+      if(friends)friends.onclick=()=>{
+        names.splice(0,names.length,...friendsList);count=names.length;cfg.dealer=0;draw();
+      };
+      form.querySelector("[data-live=fill]").onclick=()=>{
+        for(let i=0;i<count;i++)if(!clean(names[i]||""))names[i]="ที่นั่ง "+(i+1);
+        draw();
+      };
+      draw();
     }
-    $("lmForm").oninput=function(){$("lmError").textContent=""};
-    $("lmNames").oninput=refresh;refresh();
+    function layout(){
+      liveBox("seatsFirst","จัดโต๊ะตามวงจริง",nav(1)+
+        '<div id="deskPlan"></div><p class="deskTip">แตะ 2 ชื่อเพื่อสลับที่ · D คนแจก · SB / BB คนลงบลายด์</p>'+
+        '<label>คนแจกมือแรก<select name="dealer" id="lmDealer"></select></label>'+
+        '<details class="deskLimits"><summary></summary><div class="lmPair">'+
+        liveInput("sb","สมอลบลายด์",cfg.sb,1,1000000)+liveInput("bb","บิ๊กบลายด์",cfg.bb,1,2000000)+
+        liveInput("minutes","นาทีต่อระดับ · 0 คงที่",cfg.minutes,0,120)+liveInput("hand","เริ่มที่มือ",cfg.hand,1,99999)+'</div></details>'+
+        (local?"":'<label><input type="checkbox" name="around" checked style="width:auto"> เสียงรอบโต๊ะ · พากย์ที่เครื่องโฮสต์</label>'+warning)+
+        '<div class="deskNav">'+liveButton("back","แก้ชื่อ")+next(local?"เตรียมมือถือ":"เริ่มจอกลาง")+'</div>',fd=>{
+          for(const key of ["sb","bb","minutes","hand"])cfg[key]=+fd.get(key);
+          if(cfg.bb<cfg.sb){form.querySelector("details").open=true;return "บิ๊กบลายด์ต้องไม่น้อยกว่าสมอลบลายด์"}
+          cfg.around=local||fd.has("around");
+          if(local){selected=null;ready();return false}
+          rememberDesk(cfg);mp.room.play("monitor",cfg);
+        });
+      const form=$("lmForm"),dealer=$("lmDealer");
+      function draw(){
+        const ids=names.map((_,i)=>i),d=cfg.dealer,sb=(d+(count===2?0:1))%count,bb=(sb+1)%count;
+        $("deskPlan").innerHTML=lcMap({order:ids,seat:ids,names,dealer:d,sbSeat:sb,bbSeat:bb,
+          history:[],stats:ids.map(()=>({run:0})),board:[]},true,selected);
+        if(selected==null)$("deskPlan").querySelector(".lcPrompt").textContent=names[d]+" แจกก่อน";
+        dealer.innerHTML=names.map((n,i)=>'<option value="'+i+'">'+(i+1)+' · '+esc(n)+'</option>').join("");
+        dealer.value=String(d);
+      }
+      $("deskPlan").onclick=e=>{
+        const b=e.target.closest("[data-lcseat]");if(!b)return;
+        const i=+b.dataset.lcseat;
+        if(selected==null)selected=i;
+        else{
+          [names[i],names[selected]]=[names[selected],names[i]];
+          if(cfg.dealer===selected)cfg.dealer=i;else if(cfg.dealer===i)cfg.dealer=selected;
+          selected=null;
+        }
+        draw();
+      };
+      dealer.onchange=()=>{cfg.dealer=+dealer.value;selected=null;draw()};
+      function limits(){
+        const fields=form.elements;
+        form.querySelector("summary").textContent="บลายด์ "+fields.sb.value+" / "+fields.bb.value+
+          (+fields.minutes.value?" · ทุก "+fields.minutes.value+" นาที":" · คงที่")+" · มือ "+fields.hand.value+"   แก้ไข";
+      }
+      form.oninput=()=>{$("lmError").textContent="";limits()};
+      form.querySelector("[data-live=back]").onclick=players;
+      draw();limits();
+    }
+    function ready(){
+      liveBox("ready","เตรียมคนคุมโต๊ะ",nav(2)+
+        '<div class="deskLineup">'+names.map((n,i)=>'<span><b>'+(i+1)+'</b> '+esc(n)+(cfg.dealer===i?" · D":"")+'</span>').join("")+'</div>'+
+        liveButton("hearNames","ฟังเสียงเรียกชื่อรอบโต๊ะ")+
+        '<div id="deskStatus" role="status"></div><div id="deskConnect"></div>'+
+        '<p class="deskTip">แจกไพ่จริงได้เลยเมื่อเริ่มมือ จดแค่จังหวะสำคัญก็ได้ เวลาออลอินให้วางริเวอร์คว่ำไว้ แล้วกดนับถอยหลังพร้อมกัน</p>'+
+        warning+'<div class="deskNav">'+liveButton("back","จัดที่นั่งใหม่")+
+        '<button id="lmStart" type="button" class="lmBtn"></button></div>');
+      deskDraft={cfg,operator:false};
+      const preview=$("lmForm").querySelector("[data-live=hearNames]");
+      preview.onclick=()=>{
+        if(Date.now()<talkUntil){stopSpeak();preview.textContent="ฟังเสียงเรียกชื่อรอบโต๊ะ";return}
+        unlockSound();
+        const words=cfg.names.map((n,i)=>deskNickname(n)||PK_CUES.deskSeat[i]);
+        $("lmError").textContent=cfg.names.some(n=>!deskNickname(n))?"ชื่อที่ยังไม่มีเสียงบันทึกจะเรียกตามเลขที่นั่งในตัวอย่าง":"";
+        preview.textContent="หยุดเรียกชื่อ";
+        playLine(words,{gap:.22,done:()=>{preview.textContent="ฟังเสียงเรียกชื่อรอบโต๊ะ"}});
+      };
+      $("lmForm").querySelector("[data-live=back]").onclick=()=>{stopSpeak();disconnectDesk();deskDraft=null;layout()};
+      $("lmStart").onclick=()=>startDraft(false);
+      draftStatus();
+      loadVoice(["table","chips","desk"]);warmTableFx();
+    }
+    players();
+  }
+  function rememberDesk(cfg){
+    save("wongluea-desk",{names:cfg.names.join("\n"),sb:cfg.sb,bb:cfg.bb,minutes:cfg.minutes});
+  }
+  function draftStatus(){
+    const d=deskDraft;if(!d||!$("deskStatus"))return;
+    const ready=deskLink?.ready(),waiting=deskLink?.status==="away";
+    $("deskStatus").textContent=ready?(d.operator?"มือถือพร้อมแล้ว · กดเริ่มจากมือถือหรือจอนี้":"เชื่อมมือถือสำหรับส่งไพ่แล้ว · เริ่มที่จอนี้"):
+      waiting?"รอมือถือกลับมา · เวลายังไม่เดิน":"ให้เพื่อน 1 คนใช้มือถือจดเก คอล และเปิดไพ่ ส่วนจอนี้จะพากย์ให้ทั้งวง";
+    $("deskConnect").innerHTML=liveButton("preparePhone",ready||waiting?"จัดการมือถือ":"เชื่อมมือถือคนคุมโต๊ะ",ready||waiting?"":"hot");
+    $("deskConnect").firstElementChild.onclick=()=>openPair();
+    $("lmStart").textContent=ready?"เริ่มแจกไพ่":"ใช้จอกลางเครื่องเดียว";
+    $("lmStart").classList.toggle("hot",!!ready);
+    $("lmStart").disabled=!!d.starting;
+    if(ready&&!d.starting)deskLink.send({t:"state",view:{waiting:true,rev:-1,h:d.cfg.hand,names:d.cfg.names,dealer:d.cfg.dealer,operator:d.operator}});
+  }
+  function startDraft(remote){
+    const d=deskDraft;
+    if(!d||d.starting||!$("pkPanel").open||remote&&(!d.operator||!deskLink?.ready()))return;
+    if(!deskLink?.ready())disconnectDesk();
+    stopSpeak();d.starting=true;draftStatus();beginDesk(d.cfg);
   }
   function laPct(count,total){
     if(count===0||count===total)return count?"100%":"0%";
@@ -4154,9 +4353,10 @@ h2.title{font-family:var(--display);font-weight:800;font-size:38px;line-height:1
     }).join("");
     var street=({0:"รอฟล็อป",3:"ฟล็อป",4:"เทิร์น",5:"ริเวอร์"})[p.board.length];
     var summary=result?(result.winners.length>1?"เสมอ · ":"ชนะ · ")+result.winners.map(function(id){return p.names[id]}).join(" + "):duel?"ออลอิน · "+street:street;
+    if(p.turnOver&&duel)summary="พลิกริเวอร์เลย!";
     if(!editor&&!result&&!duel&&p.floor?.last?.a==="allin"&&p.floor.last.street===p.board.length)summary="ออลอิน · "+p.names[p.floor.last.id];
     var center=editor?'<b class="lcPrompt">'+(selected==null?"เลือกที่นั่งแรก":"เลือกอีกที่เพื่อสลับ")+'</b>':
-      '<b class="lcSummary">'+esc(summary)+'</b><div class="lcCards">'+[0,1,2,3,4].map(function(i){
+      '<b class="lcSummary'+(p.turnOver?' flipNow':'')+'">'+esc(summary)+'</b><div class="lcCards">'+[0,1,2,3,4].map(function(i){
         var c=p.board[i];return lcCard(c,win?(win.best.includes(c)?"gold":"dim"):"");
       }).join("")+'</div><small>'+(win?esc(win.label)+lcDecider(result):duel?laCaption(p):p.floor?.last?.street===p.board.length?("ยอดสูงสุดรอบนี้ "+liveNum(p.floor.high)+" ชิป"):p.control?'แตะที่นั่งเพื่อสลับคน':'ไพ่กลาง · '+p.board.length+' / 5')+'</small>';
     return '<div class="lmSeats lcFelt'+(editor?' editor':'')+(duel?' laDuel':'')+(!editor&&laFun&&!result&&(duel||p.floor?.last?.a==='allin')?' heat':'')+(n>=9?' ten':'')+'" style="--cols:'+(cols*2)+'">'+slots+'<section class="lcCenter">'+center+'</section>'+
@@ -4205,7 +4405,7 @@ h2.title{font-family:var(--display);font-weight:800;font-size:38px;line-height:1
   function lcSave(p){
     liveBox("save","ผลตัดสินมือ "+p.h,lcShowResult(p)+
       '<p class="hint">เทียบเฉพาะคนที่เปิดไพ่ กรณีมีกองข้างให้แยกชิปตามสิทธิ์ของแต่ละคนที่โต๊ะ</p>'+
-      '<label>กองกลาง (ชิป) · เว้นว่างได้<input type="number" name="pot" min="1" max="999999999" step="1" inputmode="numeric"></label>'+
+      recordedPot(p,"padPot")+'<label>ยอดจริง (เว้นว่างได้)<input type="number" name="pot" min="1" max="999999999" step="1" inputmode="numeric"></label>'+
       '<button class="lmBtn hot" type="submit">ยืนยันผลและไปมือถัดไป</button>'+liveButton("reopen","ยกเลิกผลเพื่อแก้ไพ่กลาง"),
       function(fd){liveSend("save",{pot:+fd.get("pot")||null})});
     $("pkPanel").querySelector("[data-live=reopen]").onclick=function(){$("pkPanel").close();liveSend("reopen")};
@@ -4355,8 +4555,9 @@ h2.title{font-family:var(--display);font-weight:800;font-size:38px;line-height:1
   }
   function lcActions(p){
     if(p.showdown)return liveButton("save","จดผลและไปต่อ","hot")+liveButton("judge","แก้ไพ่ผู้เล่น")+liveButton("reopen","แก้ไพ่กลาง");
-    return (p.board.length===5?liveButton("judge","เปิดไพ่ตัดสิน","hot"):"")+
-      liveButton("board",({0:"เปิดฟล็อป",3:"เปิดเทิร์น",4:"เปิดริเวอร์",5:"แก้ไพ่กลาง"})[p.board.length],p.board.length===5?"":"hot")+
+    return (p.duel&&p.board.length===4&&!p.turnOver?liveButton("countRiver","นับ 3–2–1","riverBeat"):"")+
+      (p.board.length===5?liveButton("judge","เปิดไพ่ตัดสิน","hot"):"")+
+      liveButton("board",({0:"เปิดฟล็อป",3:"เปิดเทิร์น",4:p.turnOver?"ใส่ริเวอร์ที่เปิด":"เปิดริเวอร์",5:"แก้ไพ่กลาง"})[p.board.length],p.board.length===5?"":"hot")+
       (p.board.length<5?liveButton("duel",p.duel?"แก้คนออลอิน":"ออลอิน","laAll"):"")+
       (!p.duel?liveButton("layout","จัดที่นั่ง")+liveButton("finish","ลงผลเอง"):"");
   }
@@ -4370,7 +4571,7 @@ h2.title{font-family:var(--display);font-weight:800;font-size:38px;line-height:1
       '<p>เลือกผู้ชนะ ถ้าแบ่งกองให้เลือกหลายคน</p>'+livePick(p,p.seat.filter(i=>!p.floor?.out.includes(i)),[])+
       '<label>ชนะด้วย<select name="rank"><option value="">ไม่ระบุไพ่</option><option value="fold">คนอื่นหมอบหมด</option>'+
       liveRanks.map(function(n,i){return '<option value="'+i+'">'+n+'</option>'}).join("")+'</select></label>'+
-      '<label>กองกลาง (ชิป) · เว้นว่างได้<input type="number" name="pot" inputmode="numeric" min="1" max="999999999" step="1" placeholder="นับจากชิปจริง"></label>'+
+      recordedPot(p,"padPot")+'<label>ยอดจริง (เว้นว่างได้)<input type="number" name="pot" inputmode="numeric" min="1" max="999999999" step="1" placeholder="นับจากชิปจริง"></label>'+
       '<button type="submit" class="lmBtn hot">บันทึกและเลื่อนคนแจก</button>'+
       '<button type="button" id="lmSkip" class="lmBtn">ไปมือถัดไปโดยไม่จดผู้ชนะ</button>',
       function(fd){
@@ -4444,7 +4645,7 @@ h2.title{font-family:var(--display);font-weight:800;font-size:38px;line-height:1
   function liveHtml(p){
     var r=p.history[0],hasShot=p.shot!=null;
     return '<div class="liveBoard">'+
-      '<div class="lmTop"><span class="lmMark">♠ &nbsp;ไพ่จริง</span><span>มือ <b>'+p.h+'</b> · ระดับ '+(p.level+1)+'</span>'+
+      '<div class="lmTop"><span class="lmMark">♠ &nbsp;ไพ่จริง</span><span>มือ <b>'+p.h+'</b> · ระดับ '+(p.level+1)+'</span>'+recordedPot(p,"lmPot")+
         (tablet?liveButton("pair",phoneLabel(),"linkPhone"):'<span class="lmRoom">ห้อง '+mp.code+'</span>')+
         (mp.quiet?"":liveButton("voice",liveVoice?"พากย์เปิด":"เปิดพากย์"))+liveButton("screen",liveScreen?"ย่อจอ":"เต็มจอ")+'</div>'+
       '<div class="lmGrid lcGrid">'+lcMap(p,false,null)+'<aside class="lcSide"><div class="lmClockBox">'+
@@ -4460,11 +4661,17 @@ h2.title{font-family:var(--display);font-weight:800;font-size:38px;line-height:1
       liveButton("log","สถิติคืนนี้")+liveButton("settings",p.control?"จัดการ":"ตั้งค่าจอ")))+'</div></div>';
   }
   var laFun=load("wongluea-desk-fun",true)!==false;
+  function deskNickname(name){
+    if(!name||typeof WL_DESK!=="object")return null;
+    const aliases={rick:"ริก",rik:"ริก",beam:"บีม",bb:"บีบี",ping:"ปิง",june:"จูน",boss:"บอส",bank:"แบงค์",jay:"เจ",james:"เจมส์",
+      new:"นิว",film:"ฟิมล์","ฟิล์ม":"ฟิมล์","ฟิม":"ฟิมล์",kwang:"กวาง",tong:"โต๊ง","โต้ง":"โต๊ง"};
+    const key=name.toLowerCase(),clip=Object.prototype.hasOwnProperty.call(aliases,key)?aliases[key]:name;
+    return WL_DESK.names.includes(clip)&&AUD[clip]?clip:null;
+  }
   function laName(p,id){
-    var name=p.names[id],key=name.toLowerCase(),seat=PK_CUES.deskSeat[lcSeat(p,id)-1]||(typeof WL_NIGHT_CALLS!=="undefined"&&WL_NIGHT_CALLS[lcSeat(p,id)-3]);
-    var alias={rick:"ริก",rik:"ริก",beam:"บีม",bb:"บีบี",ping:"ปิง",june:"จูน",boss:"บอส",bank:"แบงค์",jay:"เจ",james:"เจมส์"};
-    if(Object.prototype.hasOwnProperty.call(alias,key))name=alias[key];
-    if(typeof WL_DESK==="object"&&WL_DESK.names.includes(name)&&AUD[name])return name;
+    var name=p.names[id],seat=PK_CUES.deskSeat[lcSeat(p,id)-1]||(typeof WL_NIGHT_CALLS!=="undefined"&&WL_NIGHT_CALLS[lcSeat(p,id)-3]);
+    const clip=deskNickname(name);
+    if(clip)return clip;
     if(mp.room?.table?.monitor)return seat;
     return thVoice&&hasDev?{text:name,seat:seat}:seat;
   }
@@ -4549,6 +4756,7 @@ h2.title{font-family:var(--display);font-weight:800;font-size:38px;line-height:1
     liveLast={rev:p.rev,shown:!!p.showdown,board:p.board.slice(),level:p.level,warned:prev&&prev.level===p.level&&prev.warned,
       due:prev&&prev.level===p.level&&prev.due,shot:p.shot,ended:prev&&prev.shot===p.shot&&prev.ended};
     if(p.revealLeft){clearSound(true);return}
+    if(prev&&action==="turnOver"){sfx("flip");return}
     if(prev&&(action==="cancelRiver"||action==="withdraw"||action==="reopen"||action==="save"||action==="undo"))clearSound(true);
     if(prev&&action==="silence"){
       clearSound();document.querySelector(".laMeme")?.remove();return;
@@ -4573,7 +4781,11 @@ h2.title{font-family:var(--display);font-weight:800;font-size:38px;line-height:1
     if(mp.quiet||!liveVoice||typeof PK_MIC!=="object")return;
     function seat(id){return laName(p,id)}
     function call(key){return pkLine(mp.cueMemory||(mp.cueMemory={}),key,rnd)}
-    if(!prev&&action==="begin")words.push(call("deskStart"));
+    if(!prev&&action==="begin"){
+      sfx("shuffle");
+      for(let i=0;i<p.seat.length*2;i++)afterFx(870+i*155,function(){sfx("deal")});
+      words.push(call("deskStart"));
+    }
     if(prev&&["save","recordShow","recordWin","finish"].includes(action)&&!pokerClipActive())sfx("shuffle");
     if(prev&&(action==="finish"||action==="recordWin")&&r){
       if(r.bluff&&laFun)laSplash(p,{gif:4,title:"ไก่มาแล้ว!",line:"ทุกคนหมอบ เจ้าตัวเพิ่งกล้าหายใจ"});
@@ -4608,7 +4820,7 @@ h2.title{font-family:var(--display);font-weight:800;font-size:38px;line-height:1
       if(laFun&&p.duel?.leaders){
         var split=result.winners.length>1||result.boardPlays;
         var quip=split?"tiedShove":!p.duel.leaders.includes(result.winners[0])?"comeback":"";
-        if(pkFunny(mp.aside||(mp.aside={}),quip,p,mp.code))words.push(call(quip));
+        if(quip==="comeback"||pkFunny(mp.aside||(mp.aside={}),quip,p,mp.code))words.push(call(quip));
       }
       sfx("reveal");
     }else if(prev&&action==="undo")words.push(call("deskRestore"));
@@ -4935,14 +5147,24 @@ h2.title{font-family:var(--display);font-weight:800;font-size:38px;line-height:1
     var el=$("pkSec"),p=mp.room&&mp.room.table;
     if(!el||!p||p.remaining==null)return;
     var left=Math.max(0,Math.ceil((p.remaining+mp.room.sync-Date.now())/1000)),key=[p.h,p.street,p.seq].join("-");
-    el.textContent=left+" วิ";
+    const river=p.open&&!p.res&&p.board.length===4,ms=p.remaining+mp.room.sync-Date.now();
+    const beat=river&&ms>0&&ms<=3200?Math.min(3,left):0;
+    el.textContent=beat?"ริเวอร์ · "+beat:left+" วิ";
+    if(beat&&mp.riverBeat!==key+"-"+beat){
+      mp.riverBeat=key+"-"+beat;
+      if(ms>=420&&!mp.quiet&&!document.hidden&&!pokerClipActive()){
+        sfx("heartbeat",4-beat);
+        if(beat>1)sfx("suspense",4-beat);
+        if(typeof WL_DESK==="object"&&!ducked&&talkUntil<=Date.now())tableSay([WL_DESK.beat[3-beat]]);
+      }
+    }
     el.parentNode.classList.toggle("danger",p.toAct===mp.me&&left<=5);
     if(p.toAct===mp.me&&p.seconds&&left<=5&&left&&key!==mp.pkWarn){
       mp.pkWarn=key;if(!pokerClipActive()){if(!p.around)tableSay([deskCue("warning")]);beep(760,.12)}
     }
-    // Leave at least 350 ms of silence before the last card.
-    if(p.open&&!p.res&&!mp.quiet&&p.board.length<5&&
-       (p.board.length!==4||p.remaining+mp.room.sync-Date.now()>780)&&Date.now()>(mp.beat||0)){
+    // The spoken countdown owns the final three beats.
+    if(p.open&&!p.res&&!mp.quiet&&!pokerClipActive()&&p.board.length<5&&!beat&&
+       (!river||ms>3900)&&Date.now()>(mp.beat||0)){
       mp.beat=Date.now()+940-75*p.board.length;sfx("heartbeat",p.board.length);
     }
   }
@@ -5028,6 +5250,10 @@ h2.title{font-family:var(--display);font-weight:800;font-size:38px;line-height:1
       h+='<div class="pkwin"><b>'+esc(side?nm(focus):winners.map(nm).join(" / "))+'</b> '+(side?"รับกองข้าง":winners.length>1?"แบ่งกอง":r.show?"ชนะ":"ชนะจากการหมอบ")+
         (r.show?' · '+esc(r.names[focus]):'')+'</div>';
       if(r.show){
+        if(p.upset&&winners.length===1&&p.beforeRiver){
+          h+='<div class="pkSurprise">'+(pkJokes&&!pkMuted?'<img src="reactions/4.webp" alt="">':"")+
+            'ริเวอร์พลิกโต๊ะ · จาก '+p.beforeRiver[winners[0]]+'%</div>';
+        }
         if(p.folded.includes(mp.me))h+=pkPeekHtml(p);
         var paid=Object.keys(r.pay).filter(function(id){return r.pay[id]>0});
         if(paid.length>1)h+='<button class="pill" data-focuswin>ดูไพ่ '+esc(nm(paid[(paid.indexOf(focus)+1)%paid.length]))+'</button>';
@@ -5073,7 +5299,9 @@ h2.title{font-family:var(--display);font-weight:800;font-size:38px;line-height:1
       (away?'<button class="pill" data-return>กลับมาเล่น</button>':'')+'</div>';
     if(p.res)h+=pkResultDesk(p,nm,winners,focus);
     else{
-      if(p.open)h+='<p class="pkline">ALL-IN · โอกาสชนะโดยประมาณ</p>';
+      if(p.open&&p.chase&&p.board.length===4)
+        h+='<p class="pkline riverOuts">'+esc(nm(p.chase.id))+' ลุ้นชนะเดี่ยว '+p.chase.outs.length+' ใบ · '+p.chase.outs.map(lcValue).join(" ")+'</p>';
+      else if(p.open)h+='<p class="pkline">ออลอิน · ส่วนแบ่งกองโดยประมาณ</p>';
       if((!p.open||p.folded.includes(me))&&!mp.pkRaise&&mine)h+=pkPeekHtml(p);
       if(!mine)h+='<p class="pkline">'+(away?'พักอยู่ · เก็บชิปให้แล้ว':'รอเข้ามือถัดไป')+'</p>';
       if(myTurn&&!away)h+=pkBetChoices(p,true);
@@ -5180,13 +5408,13 @@ h2.title{font-family:var(--display);font-weight:800;font-size:38px;line-height:1
     return h;
   }
   // Narrate changes accepted by the host. Do not use render counts, typed
-  // answers, player names or face-down cards as audio cues.
+  // answers or face-down cards. Only recorded nickname clips are used online.
   function mpTableAudio(st){
     if(!st||typeof PK_CUES==="undefined")return;
     var enter=mp.audioGame!==st.g, late=enter&&!mp.audioGame&&!mp.host;
     if(enter){
-      clearSound();mp.audioGame=st.g;mp.audioKey="";mp.pkSeen=null;mp.clockV=null;
-      if(st.g==="poker") loadVoice(["table","chips"]);
+      clearSound();mp.audioGame=st.g;mp.audioKey="";mp.pkSeen=null;mp.clockV=null;mp.riverBeat=null;
+      if(st.g==="poker") loadVoice(["table","chips","desk"]);
       if(st.g==="wheel") loadVoice(["arcade"]);
       if(st.g==="story") loadVoice(["story","partysober"]);
     }
@@ -5230,6 +5458,10 @@ h2.title{font-family:var(--display);font-weight:800;font-size:38px;line-height:1
     var memory=mp.cueMemory||(mp.cueMemory={}), jokes=mp.aside||(mp.aside={});
     if(fresh&&p.h===1){mp.aside=jokes={};}
     function cue(id){words.push(pkLine(memory,id,rnd))}
+    function nameCue(id){
+      const name=p.names?.[id]&&deskNickname(p.names[id]);
+      if(name)words.push(name);
+    }
     var raised=fresh||p.board.length!==k.b||moved&&act==="call"?null:k.raised;
     if(moved&&(act==="raise"||act==="allin"&&!p.last.shoveCall))raised=p.last.p;
     if(fresh){
@@ -5262,10 +5494,13 @@ h2.title{font-family:var(--display);font-weight:800;font-size:38px;line-height:1
       pokerMoveSound(act);
       // The result already calls the last fold when it ends a hand.
       if(!p.last.timeout&&!(act==="fold"&&p.res)){
+        if(p.party)nameCue(p.last.p);
         if(p.last.shoveCall)cue("shoveCall");
         else if(p.last.callShove)cue("callShove");
         else if(act==="raise")cue(p.last.reraise?"up":"raise");
         else cue(act);
+        const total=p.bets?.[p.last.p];
+        if(p.party&&total&&["raise","call","allin"].includes(act))words.push(...wlChipWords(total));
       }
     }
     if(!late&&p.res&&(fresh||!k.res)){
@@ -5273,7 +5508,11 @@ h2.title{font-family:var(--display);font-weight:800;font-size:38px;line-height:1
       if(p.res.cancel) cue("cancel");
       else if(!info) cue("uncontested");
       else {
-        sfx("reveal");cue("show");
+        if(p.upset&&pkJokes&&!pkMuted&&!mp.quiet&&!pokerClipActive()&&mixer.fxOn&&mixer.fxVol)
+          pkFxPlay({id:"desk",index:pkPairs[4]},true);
+        if(!pokerClipActive())sfx("reveal");
+        cue("show");
+        if(info.ids.length===1)nameCue(info.ids[0]);
         if(info.ids.length>1)cue("split");
         else cue("hand"+(info.royal?9:info.score[0]));
         if(info.side)cue("side");
@@ -5295,7 +5534,7 @@ h2.title{font-family:var(--display);font-weight:800;font-size:38px;line-height:1
         cue("slow");jokes.hand=p.h;
       }else{
         var aside=pkAside(p,k,moved,paid,info);
-        if(pkFunny(jokes,aside,p,mp.code))cue(aside);
+        if(aside==="comeback"||pkFunny(jokes,aside,p,mp.code))cue(aside);
       }
     }
     mp.pkSeen={h:p.h,b:p.board.length,last:last,seq:seq,res:!!p.res,turn:turn,paid:paid,raised:raised,buy:Object.assign({},p.buy),

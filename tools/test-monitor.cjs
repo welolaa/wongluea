@@ -13,6 +13,25 @@ function create(overrides={}){
   };
   return g;
 }
+test("count a face-down physical river, cancel or confirm only once without peeking",t=>{
+  const g=create();t.after(()=>g.stop());
+  assert.equal(g.act("countRiver"),false);
+  const four=["Ad","Kd","7c","2h"];
+  assert.ok(g.act("board",{cards:four}));
+  assert.ok(g.act("duel",{entries:[{id:0,cards:["Ks","Kh"]},{id:1,cards:["As","Ah"]}]}));
+  assert.equal(g.act("countRiver",{},g.room.members.get("tv")),false);
+  assert.ok(g.act("countRiver"));assert.equal(g.pending.cards,null);
+  assert.equal(g.act("countRiver"),false);
+  assert.ok(g.act("cancelRiver"));g.reveal();assert.ok(!g.p.turnOver);
+  assert.ok(g.act("countRiver"));g.reveal();
+  assert.ok(g.p.turnOver);assert.equal(g.p.showdown,null);assert.deepEqual(g.p.board,four);
+  assert.equal(g.act("countRiver"),false);
+  assert.equal(g.act("board",{cards:four.concat("Kh")}),false);
+  assert.ok(g.act("board",{cards:four.concat("Kc")}));
+  assert.equal(g.p.action,"river");assert.equal(g.pending,null);
+  assert.deepEqual(g.p.showdown.winners,[0]);assert.equal(g.p.showdown.rank,7);
+  assert.ok(g.act("save"));assert.equal(g.p.turnOver,false);
+});
 const win={winners:[2],reason:"show",rank:3,pot:400};
 test("physical table starts without dealt cards, bets or digital chips, and validates the roster",()=>{
   const g=create(),p=g.view("tv");

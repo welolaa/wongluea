@@ -91,10 +91,26 @@ function audio(){
     pkFxNames:["one","two"],pkBuffers:new Map(),pkSoundBus:{},audioReady:()=>true,
     ac:{createBufferSource:()=>({connect(){},disconnect(){},start(...a){sounds.push(a)},stop(){}})}};
   vm.runInNewContext(fs.readFileSync(require.resolve("../data.js"),"utf8"),ctx);
-  for(const f of ["pokerClipActive","pkActionBusy","pokerHeadline","pokerMoveSound","mpPkSounds","liveAudio","pkFxStop","pkFxPlay"])vm.runInNewContext(fn(f),ctx);
+  vm.runInNewContext(fs.readFileSync(require.resolve("../voice.js"),"utf8"),ctx);
+  ctx.AUD=ctx.WL_AUDIO;
+  for(const f of ["deskNickname","pokerClipActive","pkActionBusy","pokerHeadline","pokerMoveSound","mpPkSounds","liveAudio","pkFxStop","pkFxPlay"])vm.runInNewContext(fn(f),ctx);
   ctx.deskCue=k=>ctx.pkLine({},k,ctx.rnd);
   return {ctx,p,calls,sounds};
 }
+test("online calls recorded nicknames and street totals, with one countdown beat per second",()=>{
+  const {ctx,p,calls}=audio();
+  Object.assign(p,{party:true,bots:{},away:[],offline:[],names:{1:"ฟิล์ม",2:"โต๊ง"},bets:{1:350},around:true});
+  ctx.mpPkSounds(p,true);
+  p.last={p:1,a:"raise"};p.seq++;ctx.mpPkSounds(p,false);
+  assert.deepEqual(calls.pop(),["ฟิมล์",ctx.PK_MIC.raise,"สามร้อย","ห้าสิบ"]);
+  const el={parentNode:{classList:{toggle(){}}}};
+  ctx.$=()=>el;ctx.mp.room.sync=0;ctx.Date={now:()=>0};
+  vm.runInNewContext(fn("pkCountdown"),ctx);
+  Object.assign(p,{open:true,board:["Ad","Kd","7c","2h"]});
+  for(const ms of [3199,2800,1888,1210,900,600,0]){p.remaining=ms;ctx.pkCountdown()}
+  assert.deepEqual(calls,[["สาม"],["สอง"],["หนึ่ง"]]);
+  ctx.mp.quiet=true;p.h++;p.remaining=3030;ctx.pkCountdown();assert.equal(calls.length,3);
+});
 test("online plays a full meme, advances turns silently, drops calls and raises without a stale queue",async()=>{
   const {ctx,p,calls,sounds}=audio();
   ctx.mpPkSounds(p,true);
