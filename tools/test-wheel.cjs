@@ -379,6 +379,14 @@ async function humanOnlyAndRules(){
     assert.ok(screen.find("#hilo #hlBot"));
   }
   assert.ok(a.find("[data-mpspy]").disabled);
+  const lib=guest.find("#lib");
+  lib.showModal=()=>{lib.open=true};
+  lib.close=()=>{lib.open=false;lib.dispatchEvent(new guest.w.Event("close"))};
+  guest.click("#mpBody [data-cards=vote]");
+  assert.ok(lib.open&&guest.find("#libList .item"));
+  assert.equal(guest.find("#libList button"),null);
+  guest.click("#libClose");
+  assert.ok(!lib.open&&guest.find("#mpRoom.on"));
   const dialog=guest.find("#guideBox");
   dialog.showModal=()=>{dialog.open=true};
   dialog.close=()=>{dialog.open=false;dialog.dispatchEvent(new guest.w.Event("close"))};
@@ -528,6 +536,14 @@ async function thaiFlow(){
   a.click("#packs button");assert.ok(!a.find("#partyStart").disabled);
   a.click(".screen.on [data-back]");a.click("[data-go=storySetup]");
   assert.doesNotMatch(a.find("#storySetup").textContent,/ดื่ม|เรื่องเมา/);
+  const lib=a.find("#lib");
+  lib.showModal=()=>{lib.open=true};
+  lib.close=()=>{lib.open=false;lib.dispatchEvent(new a.w.Event("close"))};
+  a.click("#storySetup [data-cards=story]");
+  assert.ok(lib.open&&a.find("#libList .item"));
+  assert.doesNotMatch(a.find("#libTitle").textContent+a.find("#addType").textContent,/ดื่ม/);
+  for(const t of Object.keys(a.w.ALC))assert.ok(!a.find("#libList").textContent.includes(t),t);
+  a.click("#libClose");
   a.click('[data-level="2"]');a.click("#drawBtn");
   a.click("#drinkBtn");a.click("#drinkBtn");
   assert.match(a.find("#storyCount").textContent,/เล่นไปแล้ว 1 ตา/);

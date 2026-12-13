@@ -44,6 +44,60 @@ test("Thai guides, all covers, four phones and party game controls",{
     await host.waitForSelector("#"+screen+".on");
     await host.tap(".screen.on [data-back]");
   }
+  async function preview(p,selector,editable=false){
+    await p.tap(selector);await p.waitForSelector("#lib[open]");
+    assert.ok(await p.locator("#libList .item").count()>0,selector);
+    assert.equal(await p.isVisible("#libAdd"),editable,selector);
+    assert.equal(await p.isVisible("#allOn"),editable,selector);
+    assert.equal(!!await p.locator("#libList [role=switch]").count(),editable,selector);
+    for(const area of ["#lib","#libList",".screen.on>.bar"]){
+      const el=p.locator(area).first();
+      if(await el.count())assert.ok(await el.evaluate(e=>e.scrollWidth<=e.clientWidth+1),selector+" "+area);
+    }
+  }
+  await preview(host,"#menu [data-cards=all]",true);await host.tap("#tabStory");
+  await host.selectOption("#libGroup","2");
+  assert.equal(await host.locator("#libList .grp").count(),1);
+  assert.match(await host.innerText("#libList h3"),/กลาง/);
+  const mine="ทดสอบการ์ดเฉพาะเครื่อง <b>ทดสอบ</b>";
+  await host.tap("#libAdd summary");await host.fill("#addText",mine);await host.tap("#addCardBtn");
+  await host.fill("#libSearch","เฉพาะเครื่อง");
+  assert.equal(await host.locator("#libList .item").count(),1);
+  assert.equal(await host.innerText("#libList .txt"),mine);
+  await host.tap("#libList .item");await host.tap("#libClose");
+  await preview(host,"#menu [data-cards=story]",true);
+  await host.fill("#libSearch","เฉพาะเครื่อง");
+  assert.equal(await host.getAttribute("#libList .item","aria-checked"),"false");
+  await host.tap("#allOn");
+  assert.equal(await host.getAttribute("#libList .item","aria-checked"),"true");
+  await host.tap("#libClose");
+  await host.tap("#menu [data-go=partySetup]");
+  const original=await host.innerText("#partyHint");
+  await preview(host,"#partySetup [data-cards=party]",true);
+  await host.locator("#libList .item").first().tap();
+  await host.tap("#libClose");
+  await host.waitForFunction(text=>document.querySelector("#partyHint").innerText!==text,original);
+  await host.tap("#partySetup [data-cards=party]");await host.tap("#allOn");
+  await host.tap("#libClose");
+  await host.waitForFunction(text=>document.querySelector("#partyHint").innerText===text,original);
+  await host.tap("#partySetup [data-back]");
+  for(const id of ["party","story"]){
+    await host.tap('#menu [data-go="'+id+'Setup"]');
+    await preview(host,".screen.on [data-cards="+id+"]",true);
+    await host.tap("#libClose");
+    if(id==="party")await host.tap("#partyStart");
+    else{await host.tap('[data-level="1"]');await host.tap("#drawBtn")}
+    const before=await host.innerText(".screen.on");
+    await preview(host,".screen.on [data-cards="+id+"]");
+    await host.fill("#libSearch","คำค้นที่ไม่ตรงกับใบไหนเลย");
+    assert.match(await host.innerText("#libList"),/ไม่พบ/);
+    await host.tap("#libClose");await host.waitForSelector("#lib",{state:"hidden"});
+    assert.equal(await host.innerText(".screen.on"),before);
+    await host.tap(".screen.on [data-back]");
+  }
+  await preview(host,"#menu [data-cards=kings]");
+  assert.equal(await host.locator("#libList .item").count(),13);
+  await host.keyboard.press("Escape");await host.waitForSelector("#lib",{state:"hidden"});
   await host.tap("#modeChange");
   await Promise.all(pages.map(p=>p.tap("#modeOnline")));
   await host.tap("#mpCreate");await host.waitForSelector("#mpRoom.on");
@@ -55,6 +109,31 @@ test("Thai guides, all covers, four phones and party game controls",{
   const ids=await host.locator("#mpBody .coverGrid [data-guide]").evaluateAll(nodes=>nodes.map(b=>b.dataset.guide));
   assert.equal(ids.length,18);
   for(const id of ids)await checkGuide("#mpBody .coverGrid",id);
+  const friend=pages[1];
+  for(const game of ["vote","who","story"]){
+    await preview(friend,"#mpBody .coverGrid [data-cards="+game+"]");
+    assert.doesNotMatch(await friend.innerText("#libList"),/เฉพาะเครื่อง/);
+    if(game!=="story")await friend.tap("#libClose");
+  }
+  await host.tap("#mpBody .shelfTabs [data-shelf=party]");
+  assert.equal(await host.locator("#mpBody .coverGrid [data-cards]:visible").count(),0);
+  await host.tap("#mpBody .shelfTabs [data-shelf=classic]");
+  await host.tap("#mpBody .gameCover[data-shelf=story]");
+  await preview(host,"#mpBody [data-setup=story] [data-cards=story]",true);
+  assert.match(await host.innerText("#libList"),/เฉพาะเครื่อง/);
+  await host.tap("#libClose");
+  await host.tap('[data-mpstory="1"]');
+  await friend.waitForSelector("#lib",{state:"hidden"});
+  await host.tap('[data-mpact="draw"]');
+  const drawn=await host.innerText("#mpBody .card .main");
+  for(const p of [host,friend]){
+    await preview(p,"#mpCards");
+    assert.equal(await p.locator("#libList .grp").count(),1);
+    await p.tap("#libClose");
+    assert.equal(await p.innerText("#mpBody .card .main"),drawn);
+    assert.equal(await p.innerText("#mpCodeTxt"),code);
+  }
+  await host.tap("[data-mplobby]");
   await host.tap("#mpBody .gameCover[data-shelf=poker]");
   await checkGuide("#mpBody [data-setup=poker]","monitor");
   assert.deepEqual(seen,new Set(Object.keys(WL_GUIDES)));

@@ -100,7 +100,23 @@ h2.title{font-family:var(--display);font-weight:800;font-size:38px;line-height:1
   details.set summary{cursor:pointer;padding:10px 0;font-family:var(--display);font-weight:700;font-size:17px;list-style:none;display:flex;justify-content:space-between}
   details.set summary::after{content:"+";color:var(--muted)} details.set[open] summary::after{content:"–"}
   details.set .settings{display:grid;gap:8px;padding-bottom:12px}
-  .libbtn{background:transparent;border:2px dashed var(--muted);color:var(--text);width:100%}
+  .libraryHead{display:flex;align-items:center;justify-content:space-between;gap:6px;flex-wrap:wrap}
+  .libraryHead .sec{margin:0;flex-wrap:wrap}
+  .libraryHead .pill,.bar .browseCards{color:#ffd77d;border-color:#745736;background:#302418;white-space:nowrap;min-height:42px}
+  .guideCell:has(>.browseCards){display:grid;grid-template-columns:1fr 1fr;grid-template-rows:1fr auto}
+  .guideCell:has(>.browseCards)>.gameCover{grid-column:1/-1}
+  .guideCell:has(>.browseCards)>.guideLink{padding-inline:3px;gap:4px;border-radius:0 0 0 14px;font-size:14px;min-width:0;white-space:nowrap}
+  .guideCell>.guideLink.browseCards{border-radius:0 0 14px 0;border-left:1px solid #ffffff20;color:#ffdc8a}
+  .guideCell:has(>.browseCards)>.guideLink svg{width:16px}
+  @media(max-width:380px){
+    .guideCell:has(>.browseCards)>.guideLink svg{display:none}
+    .libraryHead .sec span{display:none}
+  }
+  @media(max-width:510px){
+    .bar:has(>.browseCards:not([hidden]))>.count{order:1;flex-basis:100%;text-align:center}
+    #mpRoom>.bar:has(#mpCards:not([hidden])) .mphead{order:-1;flex-basis:100%;text-align:center}
+    .screen>.bar:has(>.browseCards:not([hidden])){flex:none}
+  }
   .safe{color:var(--muted);font-size:13px;text-align:center;margin:0}
   </style>
   <style>
@@ -343,7 +359,10 @@ h2.title{font-family:var(--display);font-weight:800;font-size:38px;line-height:1
       </div>
       <div class="chips" id="chips" aria-live="polite"></div>
     </div>
-    <h2 class="sec">เลือกเกม <span>เล่นด้วยเครื่องเดียว</span></h2>
+    <div class="libraryHead">
+      <h2 class="sec">เลือกเกม <span>เล่นด้วยเครื่องเดียว</span></h2>
+      <button class="pill" type="button" data-cards="all" aria-haspopup="dialog">คลังการ์ด</button>
+    </div>
     <div class="coverGrid">
       <button class="gameCover" data-go="partySetup" type="button"><span class="coverArt"><img width="600" height="400" alt="" loading="lazy" decoding="async" src="covers/party.webp"><span class="coverCount">วางกลางโต๊ะ</span></span><b>การ์ดกลางวง</b><span class="coverHint">เปิดการ์ดแล้วทำตามโจทย์</span></button>
       <button class="gameCover" data-go="storySetup" type="button"><span class="coverArt"><img width="600" height="400" alt="" loading="lazy" decoding="async" src="covers/story.webp"><span class="coverCount">ส่งต่อกัน</span></span><b>เล่าหรือดื่ม</b><span class="coverHint">ผลัดกันเล่าเรื่อง ข้ามได้ถ้าไม่พร้อม</span></button>
@@ -371,7 +390,6 @@ h2.title{font-family:var(--display);font-weight:800;font-size:38px;line-height:1
         </button>
       </div>
     </details>
-    <button class="btn libbtn" data-go="lib" type="button">คลังการ์ด: ดู ปิด หรือเพิ่มการ์ดของวงเอง</button>
     <p class="safe">ดื่มแต่พอดี ใครไม่ไหวขอท้าทายแทนได้เสมอ และไม่ขับรถหลังดื่ม</p>
   </section>
 
@@ -1480,6 +1498,7 @@ h2.title{font-family:var(--display);font-weight:800;font-size:38px;line-height:1
   <section id="mpRoom" class="screen" aria-label="ห้องเล่นหลายเครื่อง">
     <div class="bar">
       <button type="button" class="pill" id="mpLeave">ออกจากห้อง</button>
+      <button type="button" class="pill browseCards" id="mpCards" aria-haspopup="dialog" hidden>ดูการ์ด</button>
       <button type="button" class="pill" id="mpGuide" hidden>กติกา</button>
       <button type="button" class="pill" id="mpSound" aria-controls="tableMixer" aria-expanded="false">เสียง</button>
       <div class="mphead">ห้อง <span class="mpcode" id="mpCodeTxt"></span></div>
@@ -1627,7 +1646,24 @@ h2.title{font-family:var(--display);font-weight:800;font-size:38px;line-height:1
   .tabs button[aria-selected=true]{background:var(--text);color:var(--ink);border-color:var(--text)}
   .addcard{display:grid;gap:6px;background:var(--panel);border:2px solid var(--line);border-radius:14px;padding:10px}
   .addcard .pre{font-size:14px;color:var(--muted)}
-  .liblist{flex:1;min-height:0;overflow-y:auto;display:grid;gap:18px;align-content:start;padding-bottom:12px}
+  #lib{margin:auto;width:min(560px,96vw);height:min(830px,94dvh);max-height:96dvh;padding:clamp(12px,3vw,20px);border-radius:22px;border:1px solid #594b6e;background:#1f1a30;color:#fff9ec;--panel:#302940;--muted:#c1b8d1;--line:#493f60;--bg:#171327;overscroll-behavior:contain}
+  #lib[open]{display:flex;flex-direction:column;gap:10px}
+  #lib .bar{position:sticky;top:0;z-index:1;background:#1f1a30}
+  #lib::backdrop{background:#0a0719cc}
+  #libTitle{font:700 23px/1.3 var(--display);margin:0}
+  #libCount{text-align:left;font-size:14px}
+  #libAdd summary{color:#ffd77d;cursor:pointer;min-height:40px;padding:8px 4px;font-weight:600}
+  #libAdd select{max-width:100%}
+  #libFilters select{max-width:48%;padding-inline:8px}
+  #libFilters input::placeholder{color:var(--muted)}
+  #lib .item{min-width:0;overflow-wrap:anywhere}
+  #lib .item[aria-checked=false]{opacity:.7}
+  #lib .item:not(button){cursor:default}
+  #lib .item .txt{min-width:0}
+  #lib .grp h3{color:#decbff;font-size:17px}
+  #lib .btn.ghost{padding:9px;font-size:15px}
+  .liblist{flex:1;min-height:120px;overflow-y:auto;display:grid;grid-template-columns:minmax(0,1fr);gap:18px;align-content:start;padding-bottom:12px;overscroll-behavior:contain}
+  @media(max-height:580px){#lib[open]{display:block}#lib>*{margin-bottom:8px}#lib .liblist{overflow:visible}}
   .grp h3{font-family:var(--display);font-size:18px;margin:0 0 8px;display:flex;align-items:center;gap:10px}
   .grp h3 em{font-style:normal;color:var(--muted);font-weight:500;font-size:14px;margin-left:auto;font-variant-numeric:tabular-nums}
   .itemrow{display:flex;gap:6px;margin-bottom:6px}
@@ -1639,16 +1675,22 @@ h2.title{font-family:var(--display);font-weight:800;font-size:38px;line-height:1
   .dot{display:inline-block;width:10px;height:10px;border-radius:3px;margin-right:6px;vertical-align:middle}
   .del{flex:none;width:44px;border-radius:12px;border:2px solid var(--line);background:var(--panel);cursor:pointer;font-size:18px}
   </style>
-  <section id="lib" class="screen" aria-label="คลังการ์ด">
+  <dialog id="lib" aria-labelledby="libTitle">
     <div class="bar">
-      <button type="button" class="pill" data-back>&larr; เมนู</button>
-      <div class="count" id="libCount"></div>
+      <div><h2 id="libTitle">คลังการ์ด</h2><div class="count" id="libCount" aria-live="polite"></div></div>
+      <button type="button" class="pill" id="libClose" autofocus>ปิด</button>
     </div>
-    <div class="tabs" role="tablist">
+    <div class="tabs" role="tablist" id="libTabs">
       <button type="button" role="tab" id="tabParty" aria-selected="true">การ์ดกลางวง</button>
       <button type="button" role="tab" id="tabStory" aria-selected="false">เล่าหรือดื่ม</button>
     </div>
-    <div class="addcard">
+    <div class="addrow" id="libFilters">
+      <input id="libSearch" type="search" placeholder="ค้นหาการ์ด" aria-label="ค้นหาการ์ด" autocomplete="off">
+      <select id="libGroup" aria-label="กรองชุดการ์ด"></select>
+    </div>
+    <details id="libAdd">
+      <summary>เพิ่มการ์ดของวง</summary>
+      <div class="addcard">
       <div class="addrow">
         <select id="addType" aria-label="ประเภทการ์ดที่จะเพิ่ม"></select>
       </div>
@@ -1657,11 +1699,12 @@ h2.title{font-family:var(--display);font-weight:800;font-size:38px;line-height:1
         <input id="addText" type="text" maxlength="90" placeholder="พิมพ์การ์ดของวงเรา" autocomplete="off" enterkeyhint="done" aria-label="ข้อความการ์ด">
         <button class="btn" id="addCardBtn" type="button">เพิ่ม</button>
       </div>
-    </div>
-    <p class="hint">แตะการ์ดเพื่อปิดหรือเปิด ใบที่ปิดจะไม่ถูกสุ่มมา</p>
+      </div>
+    </details>
+    <p class="hint" id="libHint"></p>
     <div class="liblist" id="libList"></div>
-    <button class="btn ghost" id="allOn" type="button">เปิดทุกใบในแท็บนี้</button>
-  </section>
+    <button class="btn ghost" id="allOn" type="button">เปิดทุกใบในเกมนี้</button>
+  </dialog>
 
 </div>
 
@@ -1746,6 +1789,12 @@ h2.title{font-family:var(--display);font-weight:800;font-size:38px;line-height:1
   let guideId,guideToken=0,guideAudio,guideReading=false,guideRate=1;
   function guideName(id){
     return S(guideNames[id]||mpClassics.find(g=>g.id===id)?.t||window.WL_NIGHT?.find(g=>g.id===id)?.t||id);
+  }
+  const cardGames=["party","story","vote","who","kings"];
+  function cardButton(id,bar=false){
+    if(!cardGames.includes(id))return "";
+    const icon='<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><rect x="7" y="3" width="14" height="17" rx="3"/><path d="M3 7v12q0 4 4 4h9M10 9h8m-8 4h6"/></svg>';
+    return '<button class="'+(bar?'pill':'guideLink')+' browseCards" type="button" aria-haspopup="dialog" data-cards="'+id+'" aria-label="ดูการ์ด '+esc(guideName(id))+'">'+(bar?'':icon)+'ดูการ์ด</button>';
   }
   function guideButton(id){
     return '<button type="button" class="guideLink" data-guide="'+id+'" aria-label="อ่านหรือฟังกติกา '+esc(guideName(id))+'">'+guideIcon+'กติกา</button>';
@@ -1879,12 +1928,13 @@ h2.title{font-family:var(--display);font-weight:800;font-size:38px;line-height:1
   function attachGuides(){
     for(const [screen,id] of Object.entries(soloGuide)){
       const bar=$(screen).querySelector(".bar");
-      if(bar)bar.insertAdjacentHTML("beforeend",'<button type="button" class="pill soloGuide" data-guide="'+id+'">กติกา</button>');
+      if(bar)bar.insertAdjacentHTML("beforeend",cardButton(id,true)+'<button type="button" class="pill soloGuide" data-guide="'+id+'">กติกา</button>');
     }
     document.querySelectorAll("#menu .gameCover").forEach(b=>{
       const outer=document.createElement("div");outer.className="guideCell";
       b.replaceWith(outer);outer.appendChild(b);
-      outer.insertAdjacentHTML("beforeend",guideButton(soloGuide[b.dataset.go]));
+      const id=soloGuide[b.dataset.go];
+      outer.insertAdjacentHTML("beforeend",guideButton(id)+cardButton(id));
     });
   }
 
@@ -2147,6 +2197,7 @@ h2.title{font-family:var(--display);font-weight:800;font-size:38px;line-height:1
     $("storySetup").querySelector("h2").textContent=storyName;
     $("story").setAttribute("aria-label",storyName);
     $("tabStory").textContent=storyName;
+    document.querySelectorAll('[data-cards="story"]').forEach(b=>b.setAttribute("aria-label","ดูการ์ด "+storyName));
     document.querySelector("#menu .safe").textContent=sober?"ใครไม่สะดวกทำข้อไหน ข้ามได้เสมอ":"ดื่มแต่พอดี ข้ามได้เสมอ และไม่ขับรถหลังดื่ม";
     $("soberToggle").setAttribute("aria-checked",sober?"true":"false");
     $("drinkBtn").textContent=sober?"ไม่เล่า รับโทษ":"ไม่เล่า ดื่ม";
@@ -2324,11 +2375,11 @@ h2.title{font-family:var(--display);font-weight:800;font-size:38px;line-height:1
 
   /* ================= STORY ================= */
   var sDeck=[],sLevel=0,turn=0,sCount=0,sCurrent=null,penaltyShown=false;
-  function allStory(){
+  function allStory(hideAlcohol=sober){
     var out=[];
     [1,2,3].forEach(function(lv){STORY[lv].forEach(function(t){out.push({lv:lv,text:t,id:"s|"+lv+"|"+t})})});
     custom.story.forEach(function(c){out.push({lv:c.lv,text:c.text,id:c.id,custom:true})});
-    return sober?out.filter(c=>!ALC[c.text]):out;
+    return hideAlcohol?out.filter(c=>!ALC[c.text]):out;
   }
   function buildStory(){return shuffle(allStory().filter(function(c){return (!sLevel||c.lv===sLevel)&&!off[c.id]}))}
   function currentName(){return names.length?names[turn%names.length]:""}
@@ -2494,17 +2545,19 @@ h2.title{font-family:var(--display);font-weight:800;font-size:38px;line-height:1
   };
 
   /* ================= LIBRARY ================= */
-  var libTab="party";
+  const library=$("lib");
+  let libTab="party",libRoomGame=null,libGuest=false,libActive=false,libEditing=false,libSober=false;
   var PRE={vote:"ใครมีโอกาสมากที่สุด…",never:"ฉันไม่เคย…",dare:"[ชื่อคนที่ถูกสุ่ม] …  (ชื่อจะขึ้นต้นการ์ดให้เอง)",rule:"กฎที่ใช้จนกว่าจะมีกฎใหม่ เช่น ห้ามพูดคำว่า…",special:"ทุกคนทำตามทันที"};
   function fillAddType(){
     var sel=$("addType"); sel.innerHTML="";
     if(libTab==="party") Object.keys(TYPES).forEach(function(k){var o=document.createElement("option");o.value=k;o.textContent="การ์ด "+TYPES[k].name;sel.appendChild(o)});
-    else [1,2,3].forEach(function(lv){var o=document.createElement("option");o.value=lv;o.textContent="เล่าหรือดื่ม ระดับ"+LEVELNAME[lv];sel.appendChild(o)});
+    else [1,2,3].forEach(function(lv){var o=document.createElement("option");o.value=lv;o.textContent=S("เล่าหรือดื่ม")+" · "+LEVELNAME[lv];sel.appendChild(o)});
     updatePre();
   }
   function updatePre(){ $("addPre").textContent=libTab==="party"?PRE[$("addType").value]:"หัวข้อให้เล่า เช่น เล่าเรื่อง…"; }
   $("addType").onchange=updatePre;
   function addCard(){
+    if(!libEditing)return;
     var v=$("addText").value.trim(); if(!v) return;
     var id="c|"+Date.now().toString(36)+Math.random().toString(36).slice(2,6);
     if(libTab==="party"){
@@ -2515,54 +2568,130 @@ h2.title{font-family:var(--display);font-weight:800;font-size:38px;line-height:1
       if(!v.trim()){$("addText").value="";$("addText").focus();return}
       custom.party.push({id:id,type:type,text:v}); packSel.mine=true; save("wongluea-packs",packSel);
     } else custom.story.push({id:id,lv:+$("addType").value,text:v});
-    saveCustom(); $("addText").value=""; renderLib();
+    saveCustom(); $("addText").value="";
+    $("libSearch").value=""; $("libGroup").value="";
+    renderLib(id);
   }
   $("addCardBtn").onclick=addCard;
   $("addText").addEventListener("keydown",function(e){if(e.key==="Enter"){e.preventDefault();addCard()}});
-  function label(c){
-    if(c.lv) return esc(c.text);
-    var dot='<span class="dot" style="background:'+TYPES[c.type].color+'"></span>';
-    return dot+esc(TYPES[c.type].lead+c.text).replace(/\{P\}/g,"<u>[คนที่ถูกสุ่ม]</u>").replace(/\{Q\}/g,"<u>[อีกคน]</u>");
-  }
+  // Read the card definitions, never the draw pile, private answers or shuffle order.
   function libGroups(){
-    if(libTab==="party"){
-      var all=allParty();
-      return Object.keys(PACKS).map(function(pk){return {title:PACKS[pk],items:all.filter(function(c){return c.pack===pk})}}).filter(function(g){return g.items.length});
+    if(libTab==="kings")return [{key:"rules",title:"กฎตามหน้าไพ่",items:RANKS.map(r=>({text:r[0]+" · "+S(r[2])+" — "+rankDesc(r)}))}];
+    if(libTab==="who")return [{key:"who",title:"คำถาม",items:WHO_Q.filter(t=>!libSober||!ALC[t]).map(text=>({text}))}];
+    if(libTab==="story"){
+      const level=libActive?(libRoomGame?mp.st.lv:sLevel):0;
+      const cards=allStory(libSober).filter(c=>libGuest?!c.custom:!libActive||!off[c.id]);
+      return [1,2,3].filter(lv=>!level||lv===level).map(lv=>({
+        key:String(lv),title:"ระดับ"+LEVELNAME[lv],items:cards.filter(c=>c.lv===lv)
+      }));
     }
-    var st=allStory();
-    return [1,2,3].map(function(lv){return {title:"ระดับ"+LEVELNAME[lv],items:st.filter(function(c){return c.lv===lv})}});
+    let cards;
+    if(libTab==="vote"){
+      // Guests see public questions only. Host pack choices and custom cards stay on the host.
+      cards=libGuest?allParty().filter(c=>!c.custom&&c.type==="vote"&&!(libSober&&ALC[c.text])):voteCards();
+    }else{
+      cards=allParty().filter(c=>libActive?packSel[c.pack]&&partyPlayable(c):!(libSober&&ALC[c.text]));
+    }
+    return Object.keys(PACKS).map(pk=>({key:pk,title:PACKS[pk],items:cards.filter(c=>c.pack===pk)})).filter(g=>g.items.length);
   }
-  function renderLib(){
-    var list=$("libList"), top=list.scrollTop; list.innerHTML=""; var total=0,onc=0;
-    libGroups().forEach(function(g){
-      var on=g.items.filter(function(it){return !off[it.id]}).length; total+=g.items.length; onc+=on;
-      var d=document.createElement("div"); d.className="grp";
-      d.innerHTML='<h3>'+esc(g.title)+'<em>เปิด '+on+'/'+g.items.length+'</em></h3>';
-      g.items.forEach(function(it){
-        var row=document.createElement("div"); row.className="itemrow";
-        var b=document.createElement("button"); b.type="button"; b.className="item"; b.setAttribute("role","switch"); b.setAttribute("aria-checked",off[it.id]?"false":"true");
-        b.innerHTML='<span class="tk">'+(off[it.id]?"":"✓")+'</span><span class="txt">'+label(it)+'</span>';
-        b.onclick=function(){if(off[it.id]) delete off[it.id]; else off[it.id]=1; saveOff(); renderLib()};
-        row.appendChild(b);
-        if(it.custom){
-          var x=document.createElement("button"); x.type="button"; x.className="del"; x.textContent="×"; x.setAttribute("aria-label","ลบการ์ดนี้");
-          x.onclick=function(){var arr=custom[libTab];for(var i=0;i<arr.length;i++) if(arr[i].id===it.id){arr.splice(i,1);break} delete off[it.id]; saveOff(); saveCustom(); renderLib()};
-          row.appendChild(x);
+  function libText(c){
+    if(!c.type)return wlS(c.text,libSober);
+    return wlS(TYPES[c.type].lead+c.text,libSober).replace(/\{P\}/g,"[คนที่ถูกสุ่ม]").replace(/\{Q\}/g,"[อีกคน]");
+  }
+  function renderLib(focusId){
+    const list=$("libList"),top=list.scrollTop,groups=libGroups(),filter=$("libGroup"),key=filter.value;
+    const query=$("libSearch").value.trim().normalize().toLowerCase();
+    filter.replaceChildren(new Option(libTab==="story"?"ทุกระดับ":"ทุกชุด",""),...groups.map(g=>new Option(g.title,g.key)));
+    if(groups.some(g=>g.key===key))filter.value=key;
+    filter.hidden=groups.length<2;
+    list.replaceChildren();
+    let count=0,enabled=0,target;
+    for(const g of groups){
+      if(filter.value&&g.key!==filter.value)continue;
+      const items=g.items.filter(c=>libText(c).normalize().toLowerCase().includes(query));
+      if(!items.length)continue;
+      count+=items.length;
+      const group=document.createElement("div");group.className="grp";
+      group.innerHTML='<h3>'+esc(g.title)+'<em>'+items.length+' ใบ</em></h3>';
+      for(const it of items){
+        const row=document.createElement("div"),b=document.createElement(libEditing?"button":"div");
+        row.className="itemrow"; b.className="item";
+        if(libEditing){
+          if(!off[it.id])enabled++;
+          b.type="button";b.setAttribute("role","switch");b.setAttribute("aria-checked",String(!off[it.id]));
+          b.innerHTML='<span class="tk" aria-hidden="true">'+(off[it.id]?"":"✓")+'</span>';
+          b.onclick=()=>{
+            if(off[it.id])delete off[it.id];else off[it.id]=1;
+            saveOff();renderLib(it.id);
+          };
+          if(it.id===focusId)target=b;
         }
-        d.appendChild(row);
-      });
-      list.appendChild(d);
-    });
+        const txt=document.createElement("span");txt.className="txt";txt.textContent=libText(it);
+        if(it.type){
+          const dot=document.createElement("span");dot.className="dot";dot.style.background=TYPES[it.type].color;
+          txt.prepend(dot);
+        }
+        b.appendChild(txt);row.appendChild(b);
+        if(libEditing&&it.custom){
+          const remove=document.createElement("button");remove.type="button";remove.className="del";
+          remove.textContent="×";remove.setAttribute("aria-label","ลบการ์ด "+it.text);
+          remove.onclick=()=>{
+            custom[libTab]=custom[libTab].filter(c=>c.id!==it.id);
+            delete off[it.id];saveOff();saveCustom();renderLib();
+          };
+          row.appendChild(remove);
+        }
+        group.appendChild(row);
+      }
+      list.appendChild(group);
+    }
+    if(!count)list.textContent=query?"ไม่พบการ์ดที่ตรงกับคำค้น":"ไม่มีการ์ดในชุดนี้";
+    $("libCount").textContent=libEditing?"เปิดอยู่ "+enabled+" จาก "+count+" ใบ":count+" ใบ";
     list.scrollTop=top;
-    $("libCount").textContent="เปิดอยู่ "+onc+" จาก "+total+" ใบ";
-    $("tabParty").setAttribute("aria-selected",libTab==="party"); $("tabStory").setAttribute("aria-selected",libTab==="story");
+    target?.focus({preventScroll:true});
+    target?.scrollIntoView?.({block:"nearest"});
   }
-  SHOW.lib=function(){fillAddType();renderLib()};
-  $("tabParty").onclick=function(){libTab="party";$("libList").scrollTop=0;SHOW.lib()};
-  $("tabStory").onclick=function(){libTab="story";$("libList").scrollTop=0;SHOW.lib()};
-  $("allOn").onclick=function(){libGroups().forEach(function(g){g.items.forEach(function(it){delete off[it.id]})});saveOff();renderLib()};
-
-
+  function libSelect(tab){
+    libTab=tab;
+    libEditing=!libGuest&&!libActive&&(tab==="party"||tab==="story");
+    const title=tab==="story"?wlS("เล่าหรือดื่ม",libSober):guideName(tab);
+    $("libTitle").textContent=$("libTabs").hidden?title:"คลังการ์ด";
+    $("tabParty").setAttribute("aria-selected",tab==="party");
+    $("tabStory").setAttribute("aria-selected",tab==="story");
+    $("libAdd").hidden=$("allOn").hidden=!libEditing;
+    $("libAdd").open=false;
+    $("addText").value=$("libSearch").value=$("libGroup").value="";
+    $("libList").scrollTop=0;
+    if(libEditing)fillAddType();
+    $("libHint").textContent=libEditing?"แตะการ์ดเพื่อเปิดหรือปิด ใบที่ปิดจะไม่ถูกสุ่ม":
+      libGuest&&tab!=="who"?"แสดงเฉพาะการ์ดมาตรฐาน เจ้าของห้องอาจเลือกการ์ดต่างจากนี้":
+      tab==="kings"?"ดูวิธีเล่นของไพ่ทั้ง 13 หน้าได้โดยไม่ต้องจั่ว":"เปิดดูได้โดยไม่เปลี่ยนตาเล่น";
+    renderLib();
+  }
+  document.addEventListener("click",e=>{
+    const button=e.target.closest("button[data-cards]");
+    if(!button||library.open)return;
+    const id=button.dataset.cards,screen=document.querySelector(".screen.on")?.id;
+    if(id!=="all"&&!cardGames.includes(id))return;
+    libRoomGame=screen==="mpRoom"?mp.st?.g:null;
+    libGuest=!!libRoomGame&&!mp.host;
+    libActive=libRoomGame?libRoomGame!=="lobby":["play","story","kings"].includes(screen);
+    libSober=sober||!!(libRoomGame&&libActive&&(id==="story"?mp.st.sb:mp.st[id]?.sb));
+    $("libTabs").hidden=id!=="all";
+    libSelect(id==="all"?"party":id);
+    library.showModal();
+  });
+  $("libClose").onclick=()=>library.close();
+  library.addEventListener("close",()=>{if($("partySetup").classList.contains("on"))SHOW.partySetup()});
+  LEAVE.push(()=>{if(library.open)library.close();$("mpCards").hidden=true});
+  $("libSearch").oninput=$("libGroup").onchange=()=>{$("libList").scrollTop=0;renderLib()};
+  $("tabParty").onclick=()=>libSelect("party");
+  $("tabStory").onclick=()=>libSelect("story");
+  $("allOn").onclick=()=>{
+    if(!libEditing)return;
+    libGroups().forEach(g=>g.items.forEach(it=>{delete off[it.id]}));
+    saveOff();renderLib();
+  };
 
   /* ================= WHEEL (name draw) ================= */
   var WCOL=["#ff5a3c","#ffc233","#2ec4b6","#c58bff","#ff7ab8","#f4ede0","#7fb8ff","#a6e05a"];
@@ -3304,8 +3433,11 @@ h2.title{font-family:var(--display);font-weight:800;font-size:38px;line-height:1
   }); }
   function mpReveal(){ if(mp.st.spy.cancelled)return;mpHostDo(function(st){ var w=st.spy.w, words={}; Object.keys(w).forEach(function(k){words[w[k]]=(words[w[k]]||0)+1});
     st.spy.rev=true; st.spy.liar=mp.liar; st.spy.lw=w[mp.liar]; st.spy.word=Object.keys(words).filter(function(x){return x!==w[mp.liar]})[0]||""; }); }
+  function voteCards(){
+    return allParty().filter(c=>c.type==="vote"&&(c.pack==="gen"||packSel[c.pack])&&!off[c.id]&&!(sober&&ALC[c.text]));
+  }
   function mpVotePick(){
-    var pool=allParty().filter(function(c){return c.type==="vote"&&(c.pack==="gen"||packSel[c.pack])&&!off[c.id]&&!(sober&&ALC[c.text])});
+    var pool=voteCards();
     return pool.length?S("ใครมีโอกาสมากที่สุด"+rnd(pool).text):"";
   }
   function mpStartVote(){ mpHostDo(function(st){ mp.votes={}; st.g="vote"; var q=mpVotePick(); st.vote={r:(st.vote&&st.vote.r||0)+1,q:q,ph:q?"vote":"empty",n:0,res:null,sb:sober}; }); }
@@ -3527,7 +3659,7 @@ h2.title{font-family:var(--display);font-weight:800;font-size:38px;line-height:1
       return '<div class="guideCell"><button type="button" class="gameCover" data-kind="'+group+'" '+selector+(low?' disabled':'')+'>'+
         '<span class="coverArt">'+coverImage(g.id)+'<span class="coverCount">'+shelfIcon("people")+count+' คน</span>'+
         (votes?'<span class="coverVote">'+(picked?'✓ ':'')+votes+' คนเสนอ</span>':'')+'</span>'+
-        '<b>'+esc(S(g.t))+'</b><span class="coverHint">'+esc(low?"รออีก "+(g.min-order.length)+" คน":g.desc||subtitles[g.id])+'</span></button>'+guideButton(g.id)+'</div>';
+        '<b>'+esc(S(g.t))+'</b><span class="coverHint">'+esc(low?"รออีก "+(g.min-order.length)+" คน":g.desc||subtitles[g.id])+'</span></button>'+guideButton(g.id)+cardButton(g.id)+'</div>';
     }
     var filters=[["all","ทั้งหมด"],["classic","คลาสสิก"],["poker","โป๊กเกอร์"]];
     if(party.length)filters.splice(1,0,["party","ปาร์ตี้ "+party.length+" เกม"]);
@@ -3542,7 +3674,7 @@ h2.title{font-family:var(--display);font-weight:800;font-size:38px;line-height:1
         return '<button type="button" data-shelf="'+f[0]+'">'+f[1]+'</button>';
       }).join("")+'</div><div class="coverGrid">'+games.map(cover).join("")+'</div>';
     if(mp.host){
-      html+='<section class="shelfSetup" data-setup="story" hidden><div>'+coverImage("story")+'</div><div class="mpbtns"><h3>'+esc(S("เล่าหรือดื่ม"))+'</h3>'+
+      html+='<section class="shelfSetup" data-setup="story" hidden><div>'+coverImage("story")+'</div><div class="mpbtns"><h3>'+esc(S("เล่าหรือดื่ม"))+'</h3>'+cardButton("story")+
         [1,2,3,0].map(function(lv){return '<button class="level" type="button" data-mpstory="'+lv+'"'+(order.length<2?' disabled':'')+'><b>'+(lv?esc(LEVELNAME[lv]):"ผสมทุกระดับ")+'</b></button>'}).join("")+'</div></section>'+
         '<section class="shelfSetup" data-setup="poker" hidden><div>'+coverImage("poker")+
         (mp.room.party?'<div class="lmEntry"><div><b>จอกลางโป๊กเกอร์</b><small>ไพ่จริง · ชิปจริง · จับเวลาและจดผล</small></div>'+guideButton("monitor")+
@@ -5648,6 +5780,9 @@ h2.title{font-family:var(--display);font-weight:800;font-size:38px;line-height:1
     const ruleId=st?.g==="night"?mp.room.table.game:st?.g;
     $("mpGuide").hidden=!ruleId||ruleId==="lobby"||ruleId==="night"||!!mp.room?.table?.night;
     $("mpGuide").dataset.guide=ruleId||"";
+    $("mpCards").hidden=!cardGames.includes(ruleId);
+    $("mpCards").dataset.cards=ruleId||"";
+    if(library.open&&libRoomGame!==ruleId)library.close();
     if(mp.room?.table?.night&&festival)return festival.render(mp.room.table);
     if(liveState())return liveRender(liveState());
     if(st&&st.g==="spy"&&st.spy&&mp.spyRound!==st.spy.r){ mp.spyRound=st.spy.r; mp.showWord=false; }
@@ -5880,7 +6015,7 @@ h2.title{font-family:var(--display);font-weight:800;font-size:38px;line-height:1
   }
 
   document.addEventListener("keydown",function(e){
-    if($("play").classList.contains("on")&&(e.key===" "||e.key==="ArrowRight")&&document.activeElement.tagName!=="BUTTON"){e.preventDefault();nextCard()}
+    if(!library.open&&!guides.open&&$("play").classList.contains("on")&&(e.key===" "||e.key==="ArrowRight")&&document.activeElement.tagName!=="BUTTON"){e.preventDefault();nextCard()}
   });
   /* Identity comes before selecting a network, including invitations and a saved seat. */
   function rollNick(){
