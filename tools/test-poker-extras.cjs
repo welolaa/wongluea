@@ -90,3 +90,15 @@ test("sit out auto-folds a call, auto-checks for free and reserves the exact sta
   assert.equal(h.p.last.a,"check");assert.equal(h.p.last.timeout,false);
   h.tick();h.tick();assert.equal(h.p.last.a,"check");assert.equal(h.p.last.p,"p1");
 });
+
+test("only the owner can route table sound, without restarting a decision",t=>{
+ const g=start(t,2,{around:true});
+ assert.equal(g.view("p1").around,true);
+ const until=g.deadline;
+ assert.ok(!g.ask("p1","around",{value:false}));
+ assert.ok(!g.ask("p0","around",{value:1}));
+ assert.ok(g.ask("p0","around",{value:false}));
+ assert.equal(g.deadline,until);assert.equal(g.view("p1").around,false);
+ assert.ok(g.ask(g.p.toAct,"move",{action:"fold"}));
+ assert.ok(g.ask("p0","next"));assert.equal(g.p.around,false);
+});

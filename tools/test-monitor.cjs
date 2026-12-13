@@ -209,3 +209,9 @@ test("streaks break on splits or skipped hands, survive history rotation, and no
   assert.ok(g.act("board",{cards:turn.concat("Ks")}));assert.ok(g.act("lobby"));
   assert.equal(g.pending,null);g.reopen();assert.deepEqual(g.p.board,turn);
 });
+
+test("physical table sound follows the owner, not a remote controller",()=>{
+ const g=create();assert.ok(g.view('tv').around);
+ assert.ok(g.act("remote",{id:"tv"}));assert.ok(!g.act("around",{value:false},g.room.members.get("tv")));
+ assert.ok(g.act("around",{value:false}));assert.equal(g.view("tv").around,false);
+});

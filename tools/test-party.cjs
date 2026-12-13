@@ -120,7 +120,7 @@ test("real sockets, resume, privacy, GIF and sound stop, host handover", {timeou
     return {ws,send,wait,...await wait("joined")};
   }
   const a=await enter("A",true),b=await enter("B",false);
-  a.send({t:"table",cmd:"start",seconds:0});
+  a.send({t:"table",cmd:"start",seconds:0,around:true});
   const view=m=>!!m.table;
   const first=await a.wait("all",view),second=await b.wait("all",view);
   assert.deepEqual(Object.keys(first.table.hands),[a.id]);
@@ -147,7 +147,10 @@ test("real sockets, resume, privacy, GIF and sound stop, host handover", {timeou
   back.send({t:"leave"});
   const promoted=await b.wait("all",m=>m.pres[b.id].r==="host");
   assert.deepEqual(Object.keys(promoted.table.hands),[b.id]);
-  b.send({t:"table",cmd:"cancel",rev:promoted.table.rev});
+  assert.equal(promoted.table.around,true);
+  b.send({t:"table",cmd:"around",value:false,rev:promoted.table.rev});
+  const local=await b.wait("all",m=>m.table.around===false);
+  b.send({t:"table",cmd:"cancel",rev:local.table.rev});
   const end=await b.wait("all",m=>m.table.res);
   assert.ok(end.table.res.cancel);
   b.send({t:"table",cmd:"away",value:true,rev:end.table.rev});

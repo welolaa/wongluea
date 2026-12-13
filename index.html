@@ -1302,12 +1302,15 @@ h2.title{font-family:var(--display);font-weight:800;font-size:38px;line-height:1
   <section id="mpRoom" class="screen" aria-label="ห้องเล่นหลายเครื่อง">
     <div class="bar">
       <button type="button" class="pill" id="mpLeave">ออกจากห้อง</button>
+      <button type="button" class="pill" id="mpGuide" hidden>กติกา</button>
       <button type="button" class="pill" id="mpSound" aria-controls="tableMixer" aria-expanded="false">เสียง</button>
       <div class="mphead">ห้อง <span class="mpcode" id="mpCodeTxt"></span></div>
     </div>
     <div id="tableMixer" hidden>
       <div><label><input type="checkbox" id="voiceOn">พากย์ไทย</label><input id="voiceVol" type="range" min="0" max="100" aria-label="ระดับเสียงพากย์"></div>
       <div><label><input type="checkbox" id="fxOn">เอฟเฟกต์</label><input id="fxVol" type="range" min="0" max="100" aria-label="ระดับเอฟเฟกต์"></div>
+      <section id="aroundRow" hidden><label><input type="checkbox" id="aroundSound"><b>เสียงรอบโต๊ะ · โฮสต์พากย์เครื่องเดียว</b></label>
+        <small id="aroundHint"></small></section>
       <p class="hint" id="audioNote">ตั้งค่าเฉพาะเครื่องนี้</p>
     </div>
     <div class="chips" id="mpPlayers" style="margin-top:0"></div>
@@ -1426,14 +1429,17 @@ h2.title{font-family:var(--display);font-weight:800;font-size:38px;line-height:1
   </style>
   <section id="hilo" class="screen" aria-label="สูงหรือต่ำ">
     <div class="bar"><button type="button" class="pill" data-back>&larr; เมนู</button><div class="count" id="hlCount"></div></div>
-    <div class="box" style="text-align:center"><small>รอดติดกัน</small><span id="hlStreak" style="font-family:var(--display);font-weight:800;font-size:30px">0</span></div>
+    <div class="coachRow" id="hlMatch">
+      <div><small id="hlScoreLabel">รอดติดกัน</small><b id="hlStreak">0</b></div>
+      <button type="button" id="hlBot" aria-pressed="false">แข่งกับบอท</button>
+    </div>
     <div class="hlrow" id="hlRow"></div>
     <div class="hlmsg" id="hlMsg" aria-live="polite">ใบต่อไปจะสูงหรือต่ำกว่า?</div>
     <div class="hlbtns" id="hlBtns">
       <button class="btn" style="background:var(--dare)" id="hlHi" type="button">▲ สูงกว่า</button>
       <button class="btn" style="background:var(--vote)" id="hlLo" type="button">▼ ต่ำกว่า</button>
     </div>
-    <p class="hint">A ใหญ่สุด 2 เล็กสุด ไพ่เท่ากันถือว่าแพ้ ทายถูกติดกันกี่ใบ ตอนพลาดต้องดื่มเท่านั้นอึก แล้วส่งมือถือต่อ</p>
+    <p class="hint" id="hlHint"></p>
   </section>
 
   <style>
@@ -1491,11 +1497,26 @@ h2.title{font-family:var(--display);font-weight:800;font-size:38px;line-height:1
   <button class="btn" id="timerClose" type="button">ปิด</button>
 </div>
 
+<dialog id="guideBox" aria-labelledby="guideTitle">
+  <div class="guideTop">
+    <img id="guideArt" alt="" width="100" height="70">
+    <div><small>กติกาการเล่น</small><h2 id="guideTitle"></h2></div>
+    <button class="pill" id="guideClose" type="button" aria-label="ปิดกติกา">✕</button>
+  </div>
+  <div class="guidePlayback">
+    <button type="button" id="guidePlay"></button>
+    <button type="button" id="guideRate" aria-label="เปลี่ยนความเร็วเสียง">1×</button>
+  </div>
+  <p id="guideStatus" class="hint" aria-live="polite"></p>
+  <ol id="guideSteps"></ol>
+  <p id="guideBot"></p>
+  <p id="guideTime" class="hint" hidden>เวลาในเกมยังเดินต่อระหว่างเปิดกติกา</p>
+</dialog>
 <script defer src="card-scan.js"></script>
-<link rel="stylesheet" href="night.css?v=5f27fb6a82ea">
-<script src="night.js?v=19e7dcf88a12"></script>
-<script id="gameData" src="data.js?v=92432e956b61"></script>
-<script src="voice.js?v=f6418e765f3c"></script>
+<link rel="stylesheet" href="night.css?v=7596239eba48">
+<script src="night.js?v=10cb8a1a7581"></script>
+<script id="gameData" src="data.js?v=4b5757dc18b6"></script>
+<script src="voice.js?v=8250178e5228"></script>
 <script>
 (function(){
   /* ================= HELPERS ================= */
@@ -1537,6 +1558,120 @@ h2.title{font-family:var(--display);font-weight:800;font-size:38px;line-height:1
   document.querySelectorAll("[data-back]").forEach(function(b){b.onclick=function(){show("menu")}});
   document.querySelectorAll("[data-go]").forEach(function(b){b.onclick=function(){flushName(); show(b.dataset.go)}});
 
+  /* On-demand rules. A local playback session never changes the room mixer. */
+  const guideIcon='<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M3 17V12a9 9 0 0118 0v5"/><rect x="3" y="13" width="5" height="8" rx="2"/><rect x="16" y="13" width="5" height="8" rx="2"/></svg>';
+  const soloGuide={partySetup:"party",play:"party",storySetup:"story",story:"story",bomb:"bomb",wheel:"wheel",kings:"kings",hilo:"hilo",guessSetup:"guess",guess:"guess",spySetup:"spy",spy:"spy"};
+  const guides=$("guideBox"),guideNames={party:"การ์ดกลางวง",bomb:"ระเบิดเวลา",kings:"ไพ่กฎ",hilo:"สูงหรือต่ำ",guess:"ทายคำใบ้",monitor:"จอกลางโป๊กเกอร์"};
+  let guideId,guideToken=0,guideAudio,guideReading=false,guideRate=1;
+  function guideName(id){
+    return S(guideNames[id]||mpClassics.find(g=>g.id===id)?.t||window.WL_NIGHT?.find(g=>g.id===id)?.t||id);
+  }
+  function guideButton(id){
+    return '<button type="button" class="guideLink" data-guide="'+id+'" aria-label="อ่านหรือฟังกติกา '+esc(guideName(id))+'">'+guideIcon+'กติกา</button>';
+  }
+  function setGuideStep(step){
+    guideReading=step>=0;
+    $("guidePlay").innerHTML=guideReading?"■ หยุดฟัง":guideIcon+" ฟังกติกา";
+    $("guidePlay").setAttribute("aria-pressed",String(guideReading));
+    $("guideSteps").querySelectorAll("button").forEach((b,i)=>b.setAttribute("aria-current",String(i===step)));
+    $("guideStatus").textContent=step<0?"แตะที่ข้อเพื่อเริ่มฟังจากข้อนั้น":"กำลังอ่านข้อ "+(step+1)+" จาก "+WL_GUIDES[guideId].length;
+  }
+  function stopGuide(){
+    ++guideToken;
+    if(guideAudio){
+      guideAudio.onended=guideAudio.onerror=null;
+      try{if(guideAudio.stop)guideAudio.stop();else guideAudio.pause()}catch{}
+      guideAudio=null;
+    }
+    if(guideReading&&hasDev)try{speechSynthesis.cancel()}catch{}
+    setGuideStep(-1);
+  }
+  function listenGuide(step){
+    stopGuide();clearSound();unlockSound();
+    const token=guideToken,lines=WL_GUIDES[guideId];
+    function next(){
+      if(token!==guideToken||!guides.open)return;
+      if(step>=lines.length){stopGuide();$("guideStatus").textContent="อ่านครบแล้ว · ฟังอีกครั้งได้เลย";return}
+      const key=lines[step];setGuideStep(step++);
+      function fail(reason){
+        if(token!==guideToken)return;
+        const unsupported=guideAudio?.error?.code===4||reason?.name==="NotSupportedError";
+        stopGuide();
+        $("guideStatus").textContent=unsupported?"เบราว์เซอร์นี้เล่นเสียงไม่ได้ อ่านกติกาด้านล่างได้เลย":"โหลดเสียงไม่ได้ ลองเช็กอินเทอร์เน็ตแล้วกดฟังใหม่";
+      }
+      function device(reason){
+        if(token!==guideToken)return;
+        if(!hasDev)return fail(reason);
+        try{
+          const u=new SpeechSynthesisUtterance(key);u.lang="th-TH";u.rate=guideRate;
+          if(thVoice)u.voice=thVoice;
+          u.onend=next;u.onerror=fail;speechSynthesis.speak(u);
+          $("guideStatus").textContent="ใช้เสียงในเครื่อง · ข้อ "+step;
+        }catch{fail()}
+      }
+      if(ac?.state==="running"){
+        clipBuffer(key).then(buffer=>{
+          if(token!==guideToken)return;
+          const src=guideAudio=ac.createBufferSource();
+          src.buffer=buffer;src.playbackRate.value=guideRate;
+          src.connect(ac.destination);src.onended=next;src.start();
+        }).catch(device);
+      }else clipURL(key).then(url=>{
+        if(token!==guideToken)return;
+        const el=guideAudio=new Audio(url);el.playbackRate=guideRate;
+        el.onended=next;el.onerror=e=>{if(!hasDev)fail(e)};return el.play();
+      }).catch(device);
+    }
+    next();
+  }
+  function guide(id){
+    if(!window.WL_GUIDES||!Object.hasOwn(WL_GUIDES,id))return;
+    stopGuide();clearSound();guideId=id;
+    $("guideTitle").textContent=guideName(id);
+    $("guideArt").src="covers/"+(id==="monitor"?"poker":id)+".webp";
+    $("guideSteps").innerHTML=WL_GUIDES[id].map((line,i)=>'<li><button type="button" data-step="'+i+'"><span>'+(i+1)+'</span>'+esc(line)+'</button></li>').join("");
+    const tip={
+      poker:mp.room?.party?"ตั้งจำนวนและสไตล์บอทที่หน้าตั้งโต๊ะได้":null,
+      bluff:"เจ้าของห้องเลือกเพิ่มบอทได้สูงสุด 5 ตัวก่อนเริ่มเกม",
+      hilo:"กดแข่งกับบอทเพื่อทายไพ่ใบเดียวกัน ใครทายถูกได้หนึ่งคะแนน"
+    }[id];
+    $("guideBot").hidden=!tip;
+    $("guideBot").textContent=tip||"";
+    $("guideTime").hidden=roomActive()?mp.st?.g==="lobby":!!document.querySelector("#menu.on,.screen.on[id$='Setup']");
+    if(!guides.open)guides.showModal();
+    guides.scrollTop=0;
+    clipURL(WL_GUIDES[id][0]).catch(()=>{});
+  }
+  $("guideClose").onclick=()=>guides.close();
+  guides.addEventListener("close",stopGuide);
+  guides.addEventListener("cancel",stopGuide);
+  document.addEventListener("visibilitychange",()=>{if(document.hidden&&guides.open)stopGuide()});
+  LEAVE.push(()=>{if(guides.open)guides.close()});
+  $("guideSteps").onclick=e=>{
+    const row=e.target.closest("[data-step]");if(row)listenGuide(+row.dataset.step);
+  };
+  $("guidePlay").onclick=()=>guideReading?stopGuide():listenGuide(0);
+  $("guideRate").onclick=function(){
+    guideRate=guideRate===1 ? 1.2 : guideRate===1.2 ? 0.85 : 1;this.textContent=guideRate+"×";
+    if(guideAudio?.playbackRate?.value!=null)guideAudio.playbackRate.value=guideRate;
+    else if(guideAudio)guideAudio.playbackRate=guideRate;
+  };
+  document.addEventListener("click",e=>{
+    const b=e.target.closest("[data-guide]");
+    if(b){e.preventDefault();guide(b.dataset.guide)}
+  });
+  function attachGuides(){
+    for(const [screen,id] of Object.entries(soloGuide)){
+      const bar=$(screen).querySelector(".bar");
+      if(bar)bar.insertAdjacentHTML("beforeend",'<button type="button" class="pill soloGuide" data-guide="'+id+'">กติกา</button>');
+    }
+    document.querySelectorAll("#menu .gameCover").forEach(b=>{
+      const outer=document.createElement("div");outer.className="guideCell";
+      b.replaceWith(outer);outer.appendChild(b);
+      outer.insertAdjacentHTML("beforeend",guideButton(soloGuide[b.dataset.go]));
+    });
+  }
+
   /* ================= NAMES ================= */
   function renderChips(){
     var box=$("chips"); box.innerHTML="";
@@ -1574,6 +1709,7 @@ h2.title{font-family:var(--display);font-weight:800;font-size:38px;line-height:1
     try{ speechSynthesis.cancel(); var u=new SpeechSynthesisUtterance(text); u.lang="th-TH"; if(thVoice) u.voice=thVoice; u.rate=rate*0.95; speechSynthesis.speak(u); }catch(e){}
   }
   function speak(text){
+    if($("guideBox").open)return;
     text=plain(text).slice(0,1900); if(!text) return;
     if(cTTS){
       cTTS.speak(text,{language:"th",rate:rate}).catch(function(e){
@@ -1589,11 +1725,27 @@ h2.title{font-family:var(--display);font-weight:800;font-size:38px;line-height:1
   var mixer=Object.assign({voiceOn:true,fxOn:true,voiceVol:90,fxVol:65},load("wongluea-room-audio",{}));
   var voiceBus=null,fxBus=null,voiceId=0,speaking=[],talkUntil=0,fxTimers=[],player=null;
   function roomActive(){return !!(mp&&mp.room);}
+  var ducked=false;
+  function voiceDuck(on){
+    if(ducked===on)return;
+    ducked=on;soundLevels();
+  }
+  function mixFx(bus,value){
+    if(!bus)return;
+    var gain=bus.gain,level=value*(ducked ? (bus===fxBus ? .46 : .28) : 1);
+    if(gain.setTargetAtTime&&value>0){
+      gain.cancelScheduledValues(ac.currentTime);
+      gain.setTargetAtTime(level,ac.currentTime,ducked ? .012 : .065);
+    }else{
+      if(gain.cancelScheduledValues)gain.cancelScheduledValues(ac.currentTime);
+      gain.value=level;
+    }
+  }
   function soundLevels(){
-    if(pkSoundBus)pkSoundBus.gain.value=mixer.fxOn?mixer.fxVol/100:0;
+    mixFx(pkSoundBus,mixer.fxOn?mixer.fxVol/100:0);
     if(voiceBus) voiceBus.gain.value=roomActive()?(mixer.voiceOn?mixer.voiceVol/100:0):1;
     if(player) player.volume=roomActive()?mixer.voiceVol/100:1;
-    if(fxBus) fxBus.gain.value=roomActive()?(mixer.fxOn?mixer.fxVol/100:0):1;
+    mixFx(fxBus,roomActive()?(mixer.fxOn?mixer.fxVol/100:0):1);
     $("mpSound").textContent=mixer.voiceOn&&mixer.voiceVol?"เสียง":"ปิดพากย์";
   }
   function audioReady(){
@@ -1624,8 +1776,9 @@ h2.title{font-family:var(--display);font-weight:800;font-size:38px;line-height:1
       save("wongluea-room-audio",mixer); soundLevels();
       if(!mixer.voiceOn||!mixer.voiceVol) stopSpeak();
       if((!mixer.fxOn||!mixer.fxVol)&&pkClip&&pkClip.id!==mp.me)pkFxStop();
-      if(id==="voiceOn"&&mixer.voiceOn) tableSay(["เปิดเสียงอ่านการ์ดแล้ว"]);
-      if(id==="fxOn"&&mixer.fxOn) sfx("deal");
+      if(id==="voiceOn"&&mixer.voiceOn) tableSay([mp.st?.g==="poker"||mp.st?.g==="monitor"?deskCue("enable"):"เปิดเสียงอ่านการ์ดแล้ว"]);
+      if((id==="fxOn"||id==="fxVol")&&!mp.quiet)warmTableFx();
+      if(id==="fxOn"&&mixer.fxOn)sfx("deal");
     };
   });
   function loadChunk(name){
@@ -1648,29 +1801,32 @@ h2.title{font-family:var(--display);font-weight:800;font-size:38px;line-height:1
     if(!ref) return Promise.reject(Error("ไม่มีคลิป"));
     return loadChunk(ref[0]).then(function(){return WL_CLIPS[ref[0]][ref[1]]});
   }
+  function decodeClip(url){
+    var raw=atob(url.split(",")[1]), bytes=new Uint8Array(raw.length);
+    for(var i=0;i<raw.length;i++)bytes[i]=raw.charCodeAt(i);
+    return new Promise(function(resolve,reject){ac.decodeAudioData(bytes.buffer,resolve,reject)});
+  }
   function clipBuffer(key){
     if(decoded.has(key)) return decoded.get(key);
-    var ready=clipURL(key).then(function(url){
-      var raw=atob(url.split(",")[1]), bytes=new Uint8Array(raw.length);
-      for(var i=0;i<raw.length;i++) bytes[i]=raw.charCodeAt(i);
-      return new Promise(function(resolve,reject){ac.decodeAudioData(bytes.buffer,resolve,reject)});
-    }).catch(function(e){decoded.delete(key);throw e;});
+    var ready=clipURL(key).then(decodeClip).catch(function(e){decoded.delete(key);throw e;});
     if(decoded.size>=48) decoded.delete(decoded.keys().next().value);
     decoded.set(key,ready);return ready;
   }
   function stopSpeak(){
-    voiceId++; talkUntil=0;
+    voiceId++; talkUntil=0;voiceDuck(false);
     if(player){player.onended=player.onerror=null;player.pause();}
     speaking.forEach(function(src){try{src.stop();src.disconnect()}catch(e){}});speaking=[];
     try{cTTS&&cTTS.stop()}catch(e){} try{hasDev&&speechSynthesis.cancel()}catch(e){}
   }
   function playLine(words,opts){
-    opts=opts||{}; if(!words.length||document.hidden)return;
+    opts=opts||{}; if(!words.length||document.hidden||$("guideBox").open)return;
     if(opts.idle&&Date.now()<talkUntil) return;
     stopSpeak();
+    var duck=roomActive()&&(mp.st?.g==="poker"||mp.st?.g==="monitor");
+    function done(){if(id!==voiceId)return;talkUntil=0;voiceDuck(false);if(opts.done)opts.done()}
     var id=voiceId, text=words.join(" "), usedFallback=false, fallback=function(){
       if(id!==voiceId||document.hidden||usedFallback)return;
-      usedFallback=true;
+      usedFallback=true;voiceDuck(false);
       if(roomActive()&&!thVoice&&!cTTS) $("audioNote").textContent="โหลดเสียงไม่ได้ ลองเปิดเสียงไทยในเครื่อง";
       speak(text);
     };
@@ -1682,7 +1838,8 @@ h2.title{font-family:var(--display);font-weight:800;font-size:38px;line-height:1
         soundLevels();
         function next(){
           if(id!==voiceId||document.hidden)return;
-          if(!urls.length){talkUntil=0;if(opts.done)opts.done();return}
+          if(!urls.length){done();return}
+          if(duck)voiceDuck(true);
           player.src=urls.shift(); player.playbackRate=opts.speed||1;
           player.onended=next;player.onerror=fallback;
           var started=player.play();if(started)started.catch(fallback);
@@ -1696,11 +1853,12 @@ h2.title{font-family:var(--display);font-weight:800;font-size:38px;line-height:1
     Promise.all(words.map(clipBuffer)).then(function(buffers){
       clearTimeout(timer);
       if(id!==voiceId||document.hidden) return;
+      if(duck)voiceDuck(true);
       var start=ac.currentTime+(opts.delay||0), speed=opts.speed||1;
       buffers.forEach(function(buf,i){
         var src=ac.createBufferSource();
         src.buffer=buf;src.playbackRate.value=speed;
-        if(opts.done&&i===buffers.length-1)src.onended=function(){if(id===voiceId)opts.done()};
+        if(i===buffers.length-1)src.onended=done;
         src.connect(voiceBus);src.start(start);speaking.push(src);
         start+=buf.duration/speed+(opts.gap||0.035);
       });
@@ -1712,7 +1870,7 @@ h2.title{font-family:var(--display);font-weight:800;font-size:38px;line-height:1
     playLine([key],{speed:rate});
   }
   function tableSay(words,opts){
-    if(!roomActive()||!mixer.voiceOn||!mixer.voiceVol) return;
+    if(!roomActive()||mp.quiet||!mixer.voiceOn||!mixer.voiceVol) return;
     playLine(words,opts);
   }
   function clearSound(keepClip){
@@ -1753,10 +1911,38 @@ h2.title{font-family:var(--display);font-weight:800;font-size:38px;line-height:1
   /* ================= SOUND + TIMER ================= */
   var ac=null;
   function beep(f,d){try{if(!audioReady())return;var o=ac.createOscillator(),g=ac.createGain();o.frequency.value=f;g.gain.setValueAtTime(.22,ac.currentTime);g.gain.exponentialRampToValueAtTime(.001,ac.currentTime+d);o.connect(g);g.connect(fxBus);o.start();o.stop(ac.currentTime+d)}catch(e){}}
-  // card-table sounds, made in WebAudio (no files)
-  function sfx(name,tier,royal){
+  // The five card recordings are loaded together in the room. Only cache decoded audio,
+  // never schedule audio from a download callback after the hand has changed.
+  var tableFxBank="tablefxc2640fbde0",tableFxBuffers={},tableFxReady=null,tableFxRate={};
+  function warmTableFx(){
+    if(tableFxReady||!mixer.fxOn||!mixer.fxVol||!audioReady())return;
+    tableFxReady=loadChunk(tableFxBank).then(function(ok){
+      if(!ok)throw Error("โหลดเสียงโต๊ะไม่ได้");
+      var packed=WL_CLIPS[tableFxBank];
+      return Promise.all(Object.keys(packed).map(function(key){
+        return decodeClip(packed[key]).then(function(buffer){tableFxBuffers[key]=buffer});
+      }));
+    }).catch(function(){tableFxReady=null});
+  }
+  function playTableFx(name){
+    var buffer=tableFxBuffers[name];
+    if(!buffer)return false;
+    var src=ac.createBufferSource();
+    src.buffer=buffer;
+    // Give consecutive cards in a deal slightly different attacks.
+    if(name==="deal"||name==="flip"){
+      var i=tableFxRate[name]||0;
+      src.playbackRate.value=[1,1.038,.975][i];
+      tableFxRate[name]=(i+1)%3;
+    }
+    src.connect(fxBus);src.start(ac.currentTime);
+    return true;
+  }
+  // Synthesize chip sounds, timers and a fallback for unavailable samples.
+  function sfx(name,tier){
     try{
-      if(document.hidden||!audioReady()||(roomActive()&&!mixer.fxOn))return;
+      if(document.hidden||(roomActive()&&(mp.quiet||!mixer.fxOn))||!audioReady())return;
+      if(playTableFx(name))return;
       var t=ac.currentTime;
       function noise(at,dur,freq,q,vol){ var len=Math.max(1,Math.floor(ac.sampleRate*dur)), b=ac.createBuffer(1,len,ac.sampleRate), d=b.getChannelData(0);
         for(var i=0;i<len;i++) d[i]=(Math.random()*2-1)*Math.pow(1-i/len,3);
@@ -1765,8 +1951,8 @@ h2.title{font-family:var(--display);font-weight:800;font-size:38px;line-height:1
       function tone(at,freq,dur,vol,type){ var o=ac.createOscillator(), g=ac.createGain(); o.type=type||"sine"; o.frequency.value=freq;
         g.gain.setValueAtTime(vol,at); g.gain.exponentialRampToValueAtTime(.0008,at+dur); o.connect(g); g.connect(fxBus); o.start(at); o.stop(at+dur); }
       if(name==="heartbeat"){
-        tone(t,75,.21,.21);tone(t+.16,60,.16,.15);
-        tone(t,147+tier*12,.59,.052,"triangle");
+        tone(t,74,.19,.19);tone(t+.14,58,.18,.12);
+        tone(t,144+Math.min(4,tier||1)*6,.32,.038,"triangle");
       }
       else if(name==="suspense"){
         var base=[0,147,175,220][tier];
@@ -1781,21 +1967,26 @@ h2.title{font-family:var(--display);font-weight:800;font-size:38px;line-height:1
         }
         noise(t+.69,.13,1400,.8,.52);tone(t+.7,148,.09,.09);
       }
-      else if(name==="deal"){ noise(t,0.07,3200,0.9,0.55); noise(t+0.05,0.03,900,1,0.3); }
-      else if(name==="flip"){ noise(t,0.025,4200,1.5,0.5); noise(t+0.06,0.05,1800,1,0.45); }
-      else if(name==="chips"){ for(var j=0;j<5;j++){ var at=t+j*0.06+Math.random()*0.03; tone(at,2600+Math.random()*900,0.12,0.12,"triangle"); tone(at,4100+Math.random()*700,0.07,0.06); } }
-      else if(name==="fold"){ noise(t,0.12,700,0.7,0.35); }
-      else if(name==="check"){tone(t,310,.06,.11);tone(t+.09,280,.07,.1);}
-      else if(name==="allin"){sfx("chips");tone(t,98,.65,.18);tone(t+.12,196,.48,.12);noise(t,.36,1800,1,.34);}
-      else if(name==="reveal"){[0,.2,.32].forEach(function(dt,i){tone(t+dt,98+24*i,.24,.15);noise(t+dt,.11,1500,1,.22);});}
-      else if(name==="win"){
-        var notes=[523,659,784,1047,1319,1568,2093],count=(tier||1)+2;
-        notes.slice(0,count).forEach(function(f,k){tone(t+k*.085,f,.32,.11,"triangle")});
-        if(tier>=3) [262,330,392].forEach(function(f){tone(t+.26,f,.5,.06)});
-        if(tier>=4) noise(t+.41,.75,3500,.75,.2);
-        if(royal) [1047,1319,1568,2093].forEach(function(f,k){tone(t+.72+k*.13,f,.75,.115,"triangle")});
-        sfx("chips");
+      else if(name==="deal"){
+        for(var j=0;j<5;j++)noise(t+j*.022,.09,3600-j*430,.84,.17);
+        noise(t+.13,.08,740,1,.28);tone(t+.14,170,.06,.045);
       }
+      else if(name==="flip"){ noise(t,0.025,4200,1.5,0.5); noise(t+0.06,0.05,1800,1,0.45); }
+      else if(name==="chips"){
+        [0,.042,.082,.14,.213].forEach(function(dt,i){
+          var at=t+dt+Math.random()*.007;
+          noise(at,.034,2700,1.3,.42);tone(at,960+i*58,.064,.053);
+          tone(at,2300+Math.random()*400,.079,.078);tone(at,4290+i*60,.039,.038);
+        });
+      }
+      else if(name==="fold"){
+        noise(t,.23,1050,.76,.32);noise(t+.055,.235,1940,.82,.19);noise(t+.19,.07,600,1,.38);
+      }
+      else if(name==="check"){
+        [0,.122].forEach(function(dt){noise(t+dt,.044,970,.85,.43);tone(t+dt,184,.115,.145);tone(t+dt,385,.066,.064)});
+      }
+      else if(name==="allin"){sfx("chips");tone(t,98,.65,.18);tone(t+.12,196,.48,.12);noise(t,.36,1800,1,.34);}
+      else if(name==="reveal"||name==="shotEnd"){[0,.2,.32].forEach(function(dt,i){tone(t+dt,98+24*i,.24,.15);noise(t+dt,.11,1500,1,.22);});}
     }catch(e){}
   }
   var tInt=null;
@@ -2309,9 +2500,28 @@ h2.title{font-family:var(--display);font-weight:800;font-size:38px;line-height:1
   function hlNewDeck(){ hl.deck=[]; HLS.forEach(function(su){HLR.forEach(function(r,i){hl.deck.push({r:r,v:i,s:su})})}); shuffle(hl.deck); }
   function hlCard(c,cls){ if(!c) return '<div class="pcard back '+(cls||"")+'"></div>';
     var red=c.s==="♥"||c.s==="♦"; return '<div class="pcard '+(red?"red ":"")+(cls||"")+'"><span class="r1">'+c.r+c.s+'</span><span class="r2">'+c.s+'</span><span class="r3">'+c.r+c.s+'</span></div>'; }
+  function hlScore(){
+    const match=hl.match;
+    $("hlScoreLabel").textContent=match?"บอททาย"+(match.up?"สูง":"ต่ำ"):"รอดติดกัน";
+    $("hlStreak").textContent=match?"คุณ "+match.you+" · บอท "+match.bot:hl.streak;
+    $("hlBot").textContent=match?"ปิดบอท":"แข่งกับบอท";
+    $("hlBot").setAttribute("aria-pressed",String(!!match));
+    $("hlHint").textContent=match?"ทายถูกได้ 1 คะแนน ไพ่เท่ากันไม่มีใครได้คะแนน":"เอซใหญ่สุด สองเล็กสุด ไพ่เท่ากันถือว่าทายผิด แล้วส่งให้คนถัดไป";
+  }
+  function hlPredict(){
+    if(hl.match)hl.match.up=hl.cur.v===6?Math.random()<.5:hl.cur.v<6;
+    hlScore();
+  }
+  $("hlBot").onclick=function(){
+    if(hl.busy)return;
+    hl.match=hl.match?null:{you:0,bot:0};
+    hl.streak=0;
+    $("hlMsg").className="hlmsg";$("hlMsg").textContent="ใบต่อไปจะสูงหรือต่ำกว่า?";
+    hlPredict();
+  };
   function hlRender(flip){
     $("hlRow").innerHTML=(hl.prev?hlCard(hl.prev,"small"):"")+hlCard(hl.cur,flip?"flip":"");
-    $("hlStreak").textContent=hl.streak; $("hlCount").textContent="เหลือในกอง "+hl.deck.length+" ใบ";
+    hlPredict(); $("hlCount").textContent="เหลือในกอง "+hl.deck.length+" ใบ";
   }
   function hlName(c){return wlCardName(PK_R[c.v]+"shdc"["♠♥♦♣".indexOf(c.s)])}
   SHOW.hilo=function(){ if(!hl.cur){ hlNewDeck(); hl.cur=hl.deck.pop(); } hlRender(false);
@@ -2322,6 +2532,10 @@ h2.title{font-family:var(--display);font-weight:800;font-size:38px;line-height:1
     if(hl.busy) return; hl.busy=true;
     if(!hl.deck.length){ hlNewDeck(); }
     var next=hl.deck.pop(), ok=up?next.v>hl.cur.v:next.v<hl.cur.v, msg=$("hlMsg");
+    if(hl.match){
+      const botOk=hl.match.up?next.v>hl.cur.v:next.v<hl.cur.v;
+      hl.match.you+=Number(ok);hl.match.bot+=Number(botOk);
+    }
     hl.prev=hl.cur; hl.cur=next; hlRender(true);
     var n=Math.max(1,hl.streak);
     hl.streak=ok?hl.streak+1:0;
@@ -2329,14 +2543,14 @@ h2.title{font-family:var(--display);font-weight:800;font-size:38px;line-height:1
       if(ok){ msg.className="hlmsg ok"; msg.textContent="ถูก! รอด "+hl.streak+" ใบ ทายต่อ"; beep(990,.12); }
       else {
         msg.className="hlmsg bad";
-        msg.textContent=(next.v===hl.prev.v?"เท่ากัน! ":"ผิด! ")+S("ดื่ม "+n+" อึก")+" แล้วส่งต่อ";
+        msg.textContent=hl.match?(next.v===hl.prev.v?"แต้มเท่ากัน ไม่มีใครได้คะแนน":"พลาดแล้ว ทายใบต่อไปเลย"):(next.v===hl.prev.v?"เท่ากัน! ":"ผิด! ")+S("ดื่ม "+n+" อึก")+" แล้วส่งต่อ";
         beep(220,.35); try{navigator.vibrate&&navigator.vibrate(200)}catch(e){}
       }
-      if(ttsOn&&$("hilo").classList.contains("on"))playLine([hlName(next),ok?"ทายถูกแล้ว ไปต่อเลย":next.v===hl.prev.v?"เท่ากัน ส่งต่อให้เพื่อนเลย":"ทายผิดแล้ว ส่งต่อให้เพื่อนเลย"]);
-      $("hlStreak").textContent=hl.streak; hl.busy=false;
+      if(ttsOn&&$("hilo").classList.contains("on"))playLine(hl.match&&!ok?[hlName(next)]:[hlName(next),ok?"ทายถูกแล้ว ไปต่อเลย":next.v===hl.prev.v?"เท่ากัน ส่งต่อให้เพื่อนเลย":"ทายผิดแล้ว ส่งต่อให้เพื่อนเลย"]);
+      hlScore();hl.busy=false;
     }, reduceMotion?0:420);
   }
-  LEAVE.push(function(){ clearTimeout(hl.timer);hl.busy=false });
+  LEAVE.push(function(){ clearTimeout(hl.timer);hl.busy=false;if(hl.match){hl.match=null;hl.streak=0} });
   $("hlHi").onclick=function(){hlGuess(true)};
   $("hlLo").onclick=function(){hlGuess(false)};
 
@@ -2356,7 +2570,7 @@ h2.title{font-family:var(--display);font-weight:800;font-size:38px;line-height:1
         rmCanLan=rmPhone||info.lan===true;rmLanOnly=info.lanOnly===true;rmGoogle=info.google===true;
         return loadJs("net-ws.js?v=51d4cf1ea400").then(async function(){
           if(!rmPhone)return;
-          try{await loadJs("net-phone.js?v=31a1e99f1d7c")}
+          try{await loadJs("net-phone.js?v=6b67fb719ebd")}
           catch{rmPhone=false;rmCanLan=info.lan===true}
         });
       },function(){
@@ -2631,6 +2845,7 @@ h2.title{font-family:var(--display);font-weight:800;font-size:38px;line-height:1
     if(mp.busy||mp.room) return;
     if(!RM){ if(rmState==="wait"&&rmP){ mp.busy=true; mpStatus(); rmP.then(function(r){ mp.busy=false; mpStatus(); if(r) mpEnter(code,host,name,pin,tries); }); } return; }
     mpResetClassic();mp.lastH=""; mp.shelf="all"; mp.playerNames={};
+    mp.quiet=false;mp.speakerHost=null;mp.cueMemory=null;mp.aside=null;
     mp.wasTable=false;mp.pkPanel="";mp.pkWarn="";mp.nextReact=0;
     mp.newTable=false; mp.pkSeen=null; mp.audioGame=null; mp.pkPeek=false; mp.clockWarn=null;
     mp.code=code; mp.host=host; mp.name=name; mp.act=0; mp.lastA=""; mp.seen={}; mp.deck=[]; mp.showWord=false; mp.spoken=""; mp.turnSeen=""; mp.err="";
@@ -2847,7 +3062,7 @@ h2.title{font-family:var(--display);font-weight:800;font-size:38px;line-height:1
   function mpPkStart(reset){
     if(mp.room.party){
       if(mp.room.table)return mp.room.play("next");
-      return mp.room.play("start",Object.assign({},pkCfg,{sober:sober,reset:!!reset}));
+      return mp.room.play("start",Object.assign({},pkCfg,{around:pkAroundPref(),sober:sober,reset:!!reset}));
     }
     mpHostDo(function(st){
     var prev=(!reset&&st.poker&&st.poker.stacks)?st.poker:null;
@@ -2863,6 +3078,7 @@ h2.title{font-family:var(--display);font-weight:800;font-size:38px;line-height:1
     var p=pkNewHand(prev,st.order,cfg,deck);
     if(!p){ mp.err="ต้องมีคนที่ยังมีชิปอย่างน้อย 2 คน เติมชิปให้คนที่หมดก่อน"; return; }
     mp.err=""; mp.newTable=false; mp.pkBoard=[deck.pop(),deck.pop(),deck.pop(),deck.pop(),deck.pop()];
+    p.around=prev?!!prev.around:pkAroundPref();
     p.start=cfg.start; p.denoms=prev?prev.denoms:pkCfg.denoms.slice();
     clock.up=!!(prev&&prev.clock&&clock.i>prev.clock.i);
     p.clock=clock; p.sb_=sober;
@@ -2877,7 +3093,7 @@ h2.title{font-family:var(--display);font-weight:800;font-size:38px;line-height:1
   function mpPkCancel(){ if(mp.room.table)return mp.room.play("cancel"); mpHostDo(function(st){ pkCancel(st.poker); }); }
   function mpPkRebuy(id){ if(mp.room.table)return mp.room.play("rebuy",{id:id}); mpHostDo(function(st){ pkRebuy(st.poker,id,st.poker.start); }); }
   function mpPkLeft(p,id){   // a player left mid-hand: fold them
-    if(p.toAct===id) pkAct(p,id,"fold"); else { p.folded.push(id); if(pkLive(p).length===1) p.ready="win"; }
+    if(p.toAct===id){if(pkAct(p,id,"fold"))p.last.forced=true;} else { p.folded.push(id); if(pkLive(p).length===1) p.ready="win"; }
     if(p.ready==="win") pkSettle(p,mp.pkBoard);
   }
   /* Shared wheel. The host locks the labels and picks once per spin.
@@ -2969,7 +3185,7 @@ h2.title{font-family:var(--display);font-weight:800;font-size:38px;line-height:1
   var mpClassics=[{id:"story",t:"เล่าหรือดื่ม",min:2},{id:"spy",t:"คนโกหก",min:3},{id:"vote",t:"โหวตลับ",min:3},{id:"who",t:"ใครพิมพ์",min:3},{id:"fast",t:"กดเร็วชนะ",min:2},{id:"wheel",t:"วงล้อ",min:2},{id:"poker",t:"โป๊กเกอร์",min:2}];
   var MPG=mpClassics;
   var festival=window.WLNight&&typeof WL_NIGHT!=="undefined"&&typeof WL_NIGHT_CALLS!=="undefined"?window.WLNight({
-    mp:mp,esc:esc,box:liveBox,load:load,save:save,say:liveSpeak,stop:clearSound,tone:sfx,
+    mp:mp,guide:guide,esc:esc,box:liveBox,load:load,save:save,say:liveSpeak,stop:clearSound,tone:sfx,
     motion:function(){return !reduceMotion},hideGif:function(){return pkMuted},
     callName:function(s,id){return laName({names:s.names,order:s.ids},id)||WL_NIGHT_CALLS[s.ids.indexOf(id)-2]},
     clip:function(i){if(mixer.fxOn&&mixer.fxVol&&!pkMuted)pkFxPlay({id:"night",index:i==="cat"?12:pkPairs[i]},true)}
@@ -3023,10 +3239,10 @@ h2.title{font-family:var(--display);font-weight:800;font-size:38px;line-height:1
       var low=mp.host&&!night&&!poker&&g.id!=="story"&&order.length<g.min;
       var count=night?g.min+"–"+(g.max||12):poker&&mp.room.party?"1–8":g.min+"+";
       var votes=tally[g.id];
-      return '<button type="button" class="gameCover" data-kind="'+group+'" '+selector+(low?' disabled':'')+'>'+
+      return '<div class="guideCell"><button type="button" class="gameCover" data-kind="'+group+'" '+selector+(low?' disabled':'')+'>'+
         '<span class="coverArt">'+coverImage(g.id)+'<span class="coverCount">'+shelfIcon("people")+count+' คน</span>'+
         (votes?'<span class="coverVote">'+(picked?'✓ ':'')+votes+' คนเสนอ</span>':'')+'</span>'+
-        '<b>'+esc(S(g.t))+'</b><span class="coverHint">'+esc(low?"รออีก "+(g.min-order.length)+" คน":g.desc||subtitles[g.id])+'</span></button>';
+        '<b>'+esc(S(g.t))+'</b><span class="coverHint">'+esc(low?"รออีก "+(g.min-order.length)+" คน":g.desc||subtitles[g.id])+'</span></button>'+guideButton(g.id)+'</div>';
     }
     var filters=[["all","ทั้งหมด"],["classic","คลาสสิก"],["poker","โป๊กเกอร์"]];
     if(party.length)filters.splice(1,0,["party","ปาร์ตี้ "+party.length+" เกม"]);
@@ -3044,7 +3260,7 @@ h2.title{font-family:var(--display);font-weight:800;font-size:38px;line-height:1
       html+='<section class="shelfSetup" data-setup="story" hidden><div>'+coverImage("story")+'</div><div class="mpbtns"><h3>'+esc(S("เล่าหรือดื่ม"))+'</h3>'+
         [1,2,3,0].map(function(lv){return '<button class="level" type="button" data-mpstory="'+lv+'"><b>'+(lv?esc(LEVELNAME[lv]):"ผสมทุกระดับ")+'</b></button>'}).join("")+'</div></section>'+
         '<section class="shelfSetup" data-setup="poker" hidden><div>'+coverImage("poker")+
-        (mp.room.party?'<div class="lmEntry"><div><b>จอกลางโป๊กเกอร์</b><small>ไพ่จริง · ชิปจริง · จับเวลาและจดผล</small></div>'+
+        (mp.room.party?'<div class="lmEntry"><div><b>จอกลางโป๊กเกอร์</b><small>ไพ่จริง · ชิปจริง · จับเวลาและจดผล</small></div>'+guideButton("monitor")+
           (mp.room.deskSaved?liveButton("continue","เล่นต่อ","hot"):"")+liveButton("setup",mp.room.deskSaved?"ตั้งโต๊ะใหม่":"ตั้งโต๊ะ",mp.room.deskSaved?"":"hot")+'</div>':'')+
         '</div>'+mpPkLobbyHtml(st,order)+'</section>';
     }
@@ -3060,7 +3276,7 @@ h2.title{font-family:var(--display);font-weight:800;font-size:38px;line-height:1
       b.setAttribute("aria-pressed",String(b.dataset.shelf===(key==="story"?"classic":key)));
     });
     grid.hidden=setup;
-    grid.querySelectorAll("[data-kind]").forEach(function(b){b.hidden=key!=="all"&&key!==b.dataset.kind});
+    grid.querySelectorAll("[data-kind]").forEach(function(b){b.hidden=key!=="all"&&key!==b.dataset.kind;b.parentElement.hidden=b.hidden});
     body.querySelectorAll("[data-setup]").forEach(function(el){el.hidden=key!==el.dataset.setup});
   }
   function mpLobby(){ if(mp.room.table)return mp.room.play("lobby"); mpHostDo(function(st){
@@ -3108,7 +3324,7 @@ h2.title{font-family:var(--display);font-weight:800;font-size:38px;line-height:1
 
   // An older cached data.js may still have the card evaluator but no chip helpers.
   function mpPokerReady(){
-    return (!mp.room||!mp.room.party||typeof pkHint==="function")&&typeof pkChipText==="function"&&typeof pkStartMix==="function"&&typeof pkNewHand==="function"&&typeof pkClock==="function";
+    return typeof pkLine==="function"&&typeof PK_MIC==="object"&&(!mp.room||!mp.room.party||typeof pkHint==="function")&&typeof pkChipText==="function"&&typeof pkStartMix==="function"&&typeof pkNewHand==="function"&&typeof pkClock==="function";
   }
   function mpDataNotice(message){
     return '<div class="box">'+esc(message)+'</div><button class="btn ghost" type="button" data-mpretry>โหลดข้อมูลเกมอีกครั้ง</button>';
@@ -3146,7 +3362,7 @@ h2.title{font-family:var(--display);font-weight:800;font-size:38px;line-height:1
     var key=c.i+"|"+c.base;
     if(!c.paused&&sec<=60&&sec>0&&mp.clockWarn!==key&&Date.now()>=talkUntil&&!document.hidden){
       mp.clockWarn=key;
-      if(c.min>1) tableSay([PK_CUES.warn[0]],{idle:true});
+      if(c.min>1&&!mp.quiet) tableSay([deskCue("warn")],{idle:true});
     }
   }
   setInterval(mpClockTick,500);
@@ -3197,6 +3413,7 @@ h2.title{font-family:var(--display);font-weight:800;font-size:38px;line-height:1
       '<div class="lmPair"><label>คนแจกมือแรก<select name="dealer" id="lmDealer"></select></label>'+liveInput("hand","เริ่มที่มือ",1,1,99999)+
       liveInput("sb","สมอลบลายด์",prefs.sb||5,1,1000000)+liveInput("bb","บิ๊กบลายด์",prefs.bb||10,1,2000000)+'</div>'+
       liveInput("minutes","นาทีต่อระดับ · ใส่ 0 เพื่อคงบลายด์เดิม",prefs.minutes==null?15:prefs.minutes,0,120)+
+      '<label><input type="checkbox" name="around" checked style="width:auto"> เสียงรอบโต๊ะ · พากย์ที่เครื่องโฮสต์</label>'+
       '<p class="hint">เมื่อหมดเวลา บลายด์จะขึ้นในมือถัดไป คนเล่นไม่ต้องเข้าห้องทุกคน ถ้ามีทีวีให้เปิดเว็บเข้าเลขห้องเดียวกัน</p>'+
       (mp.room.deskSaved?'<p class="lmError">เริ่มโต๊ะใหม่จะแทนที่ผลไพ่จริงชุดเดิมในห้องนี้</p>':'')+
       '<button type="submit" class="lmBtn hot" id="lmStart">เริ่มจอกลาง</button>',
@@ -3204,7 +3421,7 @@ h2.title{font-family:var(--display);font-weight:800;font-size:38px;line-height:1
         var list=players();
         if(list.length<2||list.length>10||list.some(function(n){return n.length>20}))return "ใส่ชื่อ 2–10 คน ชื่อละไม่เกิน 20 ตัวอักษร";
         if(new Set(list.map(function(n){return n.toLowerCase()})).size!==list.length)return "มีชื่อซ้ำกัน ช่วยแยกชื่อก่อนเริ่ม";
-        var cfg={names:list,hand:+fd.get("hand"),dealer:+fd.get("dealer"),sb:+fd.get("sb"),bb:+fd.get("bb"),minutes:+fd.get("minutes")};
+        var cfg={around:fd.has("around"),names:list,hand:+fd.get("hand"),dealer:+fd.get("dealer"),sb:+fd.get("sb"),bb:+fd.get("bb"),minutes:+fd.get("minutes")};
         if(cfg.bb<cfg.sb)return "บิ๊กบลายด์ต้องไม่น้อยกว่าสมอลบลายด์";
         save("wongluea-desk",{names:list.join("\n"),sb:cfg.sb,bb:cfg.bb,minutes:cfg.minutes});
         mp.room.play("monitor",cfg);
@@ -3577,7 +3794,7 @@ h2.title{font-family:var(--display);font-weight:800;font-size:38px;line-height:1
     var r=p.history[0],hasShot=p.shot!=null;
     return '<div class="liveBoard">'+
       '<div class="lmTop"><span class="lmMark">♠ &nbsp;ไพ่จริง</span><span>มือ <b>'+p.h+'</b> · ระดับ '+(p.level+1)+'</span><span class="lmRoom">ห้อง '+mp.code+'</span>'+
-        liveButton("voice",liveVoice?"พากย์เปิด":"เปิดพากย์")+liveButton("screen",liveScreen?"ย่อจอ":"เต็มจอ")+'</div>'+
+        (mp.quiet?"":liveButton("voice",liveVoice?"พากย์เปิด":"เปิดพากย์"))+liveButton("screen",liveScreen?"ย่อจอ":"เต็มจอ")+'</div>'+
       '<div class="lmGrid lcGrid">'+lcMap(p,false,null)+'<aside class="lcSide"><div class="lmClockBox">'+
         '<div class="lmKicker" id="lmKicker"></div><strong id="lmClock"></strong><div class="lmTrack"><i id="lmTrack"></i></div>'+
         '<div class="lmBlinds'+(p.bb>=10000?' huge':'')+'"><span>SB <b>'+liveNum(p.sb)+'</b></span><i>/</i><span>BB <b>'+liveNum(p.bb)+'</b></span></div>'+
@@ -3596,11 +3813,12 @@ h2.title{font-family:var(--display);font-weight:800;font-size:38px;line-height:1
     var alias={rick:"ริก",rik:"ริก",beam:"บีม",bb:"บีบี",ping:"ปิง",june:"จูน",boss:"บอส",bank:"แบงค์",jay:"เจ",james:"เจมส์"};
     if(Object.prototype.hasOwnProperty.call(alias,key))name=alias[key];
     if(typeof WL_DESK==="object"&&WL_DESK.names.includes(name)&&AUD[name])return name;
+    if(mp.room?.table?.monitor)return seat;
     return thVoice&&hasDev?{text:name,seat:seat}:seat;
   }
   // Keep custom nicknames out of the shared clip map. Speak them between recorded phrases.
   function liveSpeak(words){
-    if(!roomActive()||(!liveVoice&&!mp.room.table?.night)||!words.length||!mixer.voiceOn||!mixer.voiceVol||document.hidden)return;
+    if(mp.quiet||!roomActive()||(!liveVoice&&!mp.room.table?.night)||!words.length||!mixer.voiceOn||!mixer.voiceVol||document.hidden)return;
     var at=words.findIndex(function(word){return typeof word==="object"});
     if(at===-1)return tableSay(words);
     if(at)return tableSay(words.slice(0,at),{done:function(){liveSpeak(words.slice(at))}});
@@ -3658,14 +3876,6 @@ h2.title{font-family:var(--display);font-weight:800;font-size:38px;line-height:1
     setTimeout(function(){tip.remove()},5800);
     if(showGif&&liveVoice&&mixer.fxOn&&mixer.fxVol)pkFxPlay({id:"desk",index:pkPairs[joke.gif]},true);
   }
-  function laComment(p,words){
-    var chase=laHint(p);
-    if(chase&&chase.ties===0&&chase.outs.every(function(c){return c[0]===chase.outs[0][0]})){
-      words.push(laName(p,chase.id),WL_DESK.needs[PK_R.indexOf(chase.outs[0][0])]);
-    }else if(laFun&&p.duel.leaders.length===1){
-      words.push(laName(p,p.duel.leaders[0]),WL_DESK.lead[p.h%WL_DESK.lead.length]);
-    }
-  }
   function laTick(p){
     var node=$("laBeat");
     if(!node||!p.revealLeft)return;
@@ -3674,14 +3884,14 @@ h2.title{font-family:var(--display);font-weight:800;font-size:38px;line-height:1
     if(node.textContent!==String(beat))node.textContent=beat;
     if(liveLast.beat===beat)return;
     liveLast.beat=beat;
-    if(!liveVoice||!ms||document.hidden)return;
-    sfx("heartbeat",4-beat);sfx("suspense",4-beat);
+    if(!liveVoice||mp.quiet||ms<420||document.hidden)return;
+    sfx("heartbeat",4-beat);if(beat>1)sfx("suspense",4-beat);
     if(typeof WL_DESK==="object")liveSpeak([WL_DESK.beat[3-beat]]);
   }
   function liveAudio(p){
     var prev=liveLast,words=[],r=p.history[0],action=p.action;
     if(!prev){
-      clearSound();mp.audioGame="monitor";loadVoice(["table","chips","cards","wins","desk"]);
+      clearSound();mp.audioGame="monitor";loadVoice(["table","chips","desk"]);
     }
     if(prev&&p.rev===prev.rev)return;
     liveLast={rev:p.rev,shown:!!p.showdown,board:p.board.slice(),level:p.level,warned:prev&&prev.level===p.level&&prev.warned,
@@ -3690,56 +3900,46 @@ h2.title{font-family:var(--display);font-weight:800;font-size:38px;line-height:1
     if(prev&&(action==="cancelRiver"||action==="withdraw"||action==="reopen"||action==="save"||action==="undo"))clearSound();
     var joke=laJoke(p);
     if(prev&&!prev.shown&&(action==="river"||action==="judge"))laSplash(p,joke);
-    if(!liveVoice||!PK_CUES.deskJudge)return;
+    if(mp.quiet||!liveVoice||typeof PK_MIC!=="object")return;
     function seat(id){return laName(p,id)}
-    if(!prev&&action==="begin")words.push(PK_CUES.deskStart[0]);
+    function call(key){return pkLine(mp.cueMemory||(mp.cueMemory={}),key,rnd)}
+    if(!prev&&action==="begin")words.push(call("deskStart"));
     if(prev&&action==="finish"&&r){
-      if(r.winners.length>1)words.push(PK_CUES.split[0]);
-      else if(r.winners.length)words.push(seat(r.winners[0]),r.rank!=null?PK_CUES.deskRanks[r.rank]:r.reason==="fold"?PK_CUES.uncontested[0]:PK_CUES.deskWin[0]);
-      else words.push(PK_CUES.deskHand[p.h%2]);
-      if(r.winners.length)sfx("win",r.rank==null?1:Math.min(5,Math.floor(r.rank/2)+1),r.rank===9);
+      if(r.winners.length>1)words.push(call("split"));
+      else if(r.winners.length)words.push(seat(r.winners[0]),r.rank!=null?call("hand"+r.rank):r.reason==="fold"?call("uncontested"):call("won"));
+      else words.push(call("deskHand"));
     }
     if((!prev&&action==="begin")||(prev&&["layout","finish","save"].includes(action))){
-      if(action==="layout")words.push(PK_CUES.deskMove[0]);
-      if(prev&&prev.level!==p.level)words=words.concat(PK_CUES.level[0],wlChipWords(p.sb),PK_CUES.vs,wlChipWords(p.bb));
-      words.push(seat(p.dealer),PK_CUES.deskDeal[0]);
-      if(action==="begin"||action==="layout")words.push(seat(p.sbSeat),PK_CUES.deskSmall[0],seat(p.bbSeat),PK_CUES.deskBig[0]);
+      if(action==="layout")words.push(call("deskMove"));
+      if(prev&&prev.level!==p.level)words=words.concat(call("level"),wlChipWords(p.sb),PK_CUES.vs,wlChipWords(p.bb));
+      words.push(seat(p.dealer),call("deskDeal"));
+      if(action==="begin"||action==="layout")words.push(seat(p.sbSeat),call("deskSmall"),seat(p.bbSeat),call("deskBig"));
     }else if(prev&&action==="duel"&&typeof WL_DESK==="object"){
       sfx("allin");
-      if(laFun)words.push(WL_DESK.shove[p.h%WL_DESK.shove.length]);
-      else words.push(PK_CUES.deskJudge[0]);
-      laComment(p,words);
+      words.push(call("allin"));
     }else if(prev&&action==="board"){
       var n=p.board.length,start=prev.board.length;
       var appended=n>start&&prev.board.every(function(c,i){return p.board[i]===c});
-      if(!n)words.push(PK_CUES.deskClear[0]);
+      if(!n)words.push(call("deskClear"));
       else{
-        if(!appended){words.push(PK_CUES.deskFix[0]);start=0}
-        if(n-start>1&&n!==3)words.push(PK_CUES.deskCards[0]);
-        else words.push(PK_CUES[({3:"flop",4:"fourth",5:"river"})[n]][1]);
-        words=words.concat(p.board.slice(start).map(wlCardName));sfx("reveal");
+        if(!appended)words.push(call("deskFix"));
+        var street=({3:"flop",4:"fourth",5:"river"})[n];
+        if(street)words.push(call(street));
+        sfx("flip");
       }
-      if(n&&p.duel&&typeof WL_DESK==="object")laComment(p,words);
     }else if(prev&&(action==="judge"||action==="river")){
       var result=p.showdown;
-      if(action==="river")words.push(wlCardName(p.board[4]));
-      else words.push(PK_CUES.deskJudge[0]);
-      if(result.boardPlays)words.push(PK_CUES.deskBoard[0]);
-      else{
-        words=words.concat(result.winners.map(seat));
-        if(result.winners.length>1)words.push(PK_CUES.deskTie[0]);
-        else{
-          words=words.concat(wlWinLine(result.score,p.h%2));
-          if(result.kicker&&PK_CUES.deskKicker)words.push(PK_CUES.deskKicker[result.kicker[0]]);
-        }
+      words.push(action==="river"?call("river"):call("show"));
+      if(result.boardPlays||result.winners.length>1)words.push(call("split"));
+      else words.push(seat(result.winners[0]),call("hand"+result.rank));
+      if(laFun&&p.duel?.leaders){
+        var split=result.winners.length>1||result.boardPlays;
+        var quip=split?"tiedShove":!p.duel.leaders.includes(result.winners[0])?"comeback":"";
+        if(pkFunny(mp.aside||(mp.aside={}),quip,p,mp.code))words.push(call(quip));
       }
-      if(joke&&!prev.shown){
-        if(joke.target!=null)words.push(seat(joke.target));
-        words.push(joke.line);
-      }
-      sfx("win",Math.min(5,Math.floor(result.rank/2)+1),result.rank===9);
-    }else if(prev&&action==="undo")words.push(PK_CUES.deskRestore[0]);
-    else if(prev&&(action==="pause"||action==="resume"))words.push(PK_CUES[action][0]);
+      sfx("reveal");
+    }else if(prev&&action==="undo")words.push(call("deskRestore"));
+    else if(prev&&(action==="pause"||action==="resume"))words.push(call(action));
     liveSpeak(words);
   }
   function liveTick(){
@@ -3758,12 +3958,12 @@ h2.title{font-family:var(--display);font-weight:800;font-size:38px;line-height:1
     el.parentNode.classList.toggle("urgent",shot!=null?shot<=5000:due||left!=null&&left<=60000);
     if(!p.paused&&!p.revealLeft&&mp.room.connected()){
       if(shot===0&&!liveLast.ended){
-        liveLast.ended=true;if(liveVoice){sfx("reveal");liveSpeak(PK_CUES.timeout)}
+        liveLast.ended=true;if(liveVoice){sfx("shotEnd");liveSpeak([deskCue("timeout")])}
       }
       if(left===0&&!liveLast.due){
-        liveLast.due=true;if(shot==null&&PK_CUES.deskClock)liveSpeak(PK_CUES.deskClock);
+        liveLast.due=true;if(shot==null&&PK_CUES.deskClock)liveSpeak([deskCue("deskClock")]);
       }else if(left!=null&&left>0&&left<=60000&&p.minutes>1&&!liveLast.warned){
-        liveLast.warned=true;if(shot==null&&Date.now()>talkUntil)liveSpeak(PK_CUES.warn);
+        liveLast.warned=true;if(shot==null&&Date.now()>talkUntil)liveSpeak([deskCue("warn")]);
       }
     }
   }
@@ -3825,7 +4025,7 @@ h2.title{font-family:var(--display);font-weight:800;font-size:38px;line-height:1
         b.textContent=liveVoice?"พากย์เปิด":"เปิดพากย์";
         if(!liveVoice)clearSound();
         else if(!mixer.voiceOn||!mixer.voiceVol){$("tableMixer").hidden=false;$("mpSound").setAttribute("aria-expanded","true");}
-        else if(PK_CUES.deskBlind)liveSpeak([PK_CUES.deskBlind[0]].concat(wlChipWords(p.sb),PK_CUES.vs,wlChipWords(p.bb)));
+        else if(PK_CUES.deskBlind)liveSpeak([deskCue("deskBlind")].concat(wlChipWords(p.sb),PK_CUES.vs,wlChipWords(p.bb)));
         return;
       }
       if(op==="shot")return liveSend(op,{seconds:p.shot==null?30:0});
@@ -3867,6 +4067,7 @@ h2.title{font-family:var(--display);font-weight:800;font-size:38px;line-height:1
       h+='<label><input type="checkbox" id="pkAuto" style="width:auto" '+(c.auto?'checked':'')+'> แจกมือถัดไปอัตโนมัติหลัง 12 วินาที</label>';
     }
     var short=order.length<2&&(!mp.room.party||!c.bots);
+    h+='<label class="pkjoke"><input type="checkbox" style="width:auto" id="pkAround" '+(pkAroundPref()?'checked':'')+'> เสียงรอบโต๊ะ · พากย์ที่เครื่องโฮสต์</label><small>เครื่องเพื่อนเตือนและสั่นเฉพาะตอนถึงตา เปลี่ยนได้ที่ปุ่มเสียง</small>';
     h+='<button class="btn" style="background:var(--never)" type="button" data-pkstart="1"'+(short?' disabled':'')+'>เริ่มโป๊กเกอร์'+(short?(mp.room.party?' · ชวนเพื่อนหรือเพิ่มบอต':' (ต้องมี 2 คนขึ้นไป)'):'')+'</button></div>';
     return h;
   }
@@ -3904,9 +4105,11 @@ h2.title{font-family:var(--display);font-weight:800;font-size:38px;line-height:1
     if(!Number.isInteger(d.index)||(!pkFxNames[d.index]&&!(d.id==="night"&&d.index===12)))return;
     pkFxStop();
     if(document.hidden)return;
+    if(mp.quiet&&d.id!==mp.me)return;
     var clip=pkClip={id:d.id,index:d.index};
     pkFxMark();
     clip.timer=setTimeout(function(){if(pkClip===clip)pkFxStop()},short?3300:22000);
+    if(mp.quiet)return;
     if(!audioReady())return;
     var i=d.index;
     if(!pkBuffers.has(i))pkBuffers.set(i,fetch(i===12?"reactions/night-fail.mp3":"reactions/s"+i+".mp3").then(function(r){
@@ -4052,9 +4255,11 @@ h2.title{font-family:var(--display);font-weight:800;font-size:38px;line-height:1
     el.textContent=left+" วิ";
     el.parentNode.classList.toggle("danger",p.toAct===mp.me&&left<=5);
     if(p.toAct===mp.me&&p.seconds&&left<=5&&left&&key!==mp.pkWarn){
-      mp.pkWarn=key;tableSay(PK_CUES.warning);beep(760,.12);
+      mp.pkWarn=key;if(!p.around)tableSay([deskCue("warning")]);beep(760,.12);
     }
-    if(p.open&&!p.res&&Date.now()>(mp.beat||0)){
+    // Leave at least 350 ms of silence before the last card.
+    if(p.open&&!p.res&&!mp.quiet&&p.board.length<5&&
+       (p.board.length!==4||p.remaining+mp.room.sync-Date.now()>780)&&Date.now()>(mp.beat||0)){
       mp.beat=Date.now()+940-75*p.board.length;sfx("heartbeat",p.board.length);
     }
   }
@@ -4081,7 +4286,7 @@ h2.title{font-family:var(--display);font-weight:800;font-size:38px;line-height:1
       '<button class="pill" data-panel="history">ย้อนหลัง</button><button class="pill" data-panel="chips">ยอดชิป</button>'+
       '<button class="pill" data-panel="rest">'+(away?'กลับมาเล่น':'พักการเล่น')+'</button><button class="pill" data-pkname>เปลี่ยนชื่อ</button></div>';
     if(waiting.length)h+='<p class="hint">'+waiting.map(function(id){return esc(nm(id))+(p.away.includes(id)?" · พัก":" · รอเข้าโต๊ะ")}).join(" / ")+'</p>';
-    h+='<label class="pkjoke"><input type="checkbox" id="pkJokes" '+(pkJokes?'checked':'')+'> พากย์แซวตามเกมบนเครื่องนี้</label>';
+    h+='<label class="pkjoke"><input type="checkbox" id="pkJokes" '+(pkJokes?'checked':'')+'> มุกพากย์ตามจังหวะเกม · ปิดเพื่อฟังเฉพาะเสียงแจ้งเกม</label>';
     if(p.ev)h+='<p class="pkreport">'+esc(p.ev)+'</p>';
     if(mp.host){
       h+='<div class="pkreport"><b>เจ้าของโต๊ะ</b>';
@@ -4230,7 +4435,7 @@ h2.title{font-family:var(--display);font-weight:800;font-size:38px;line-height:1
     if(!mp.pkSeen||mp.pkSeen.h!==p.h){mp.pkPeek=false;mp.pkRaise=false;mp.pkWarn="";}
     if(!p.stacks) return '<div class="box">เกมนี้เริ่มจากเวอร์ชันเก่า ให้เจ้าของห้องกด เปลี่ยนเกม แล้วเริ่มใหม่</div>'+(mp.host?'<button class="btn ghost" type="button" data-mplobby="1">เปลี่ยนเกม</button>':'');
     if(p.party){
-      if(!mp.pkSeen||mp.pkSeen.h!==p.h){mp.focusId=null;mp.joked=false;}
+      if(!mp.pkSeen||mp.pkSeen.h!==p.h)mp.focusId=null;
       if(p.folded.includes(mp.me)&&mp.pkSeen&&!mp.pkSeen.folded)mp.pkPeek=false;
       if(p.toAct!==mp.me)mp.pkRaise=false;
       return pkDesk(p,nm);
@@ -4298,7 +4503,7 @@ h2.title{font-family:var(--display);font-weight:800;font-size:38px;line-height:1
     var enter=mp.audioGame!==st.g, late=enter&&!mp.audioGame&&!mp.host;
     if(enter){
       clearSound();mp.audioGame=st.g;mp.audioKey="";mp.pkSeen=null;mp.clockV=null;
-      if(st.g==="poker") loadVoice(["table","chips","cards","wins"]);
+      if(st.g==="poker") loadVoice(["table","chips"]);
       if(st.g==="wheel") loadVoice(["arcade"]);
       if(st.g==="story") loadVoice(["story","partysober"]);
     }
@@ -4334,100 +4539,125 @@ h2.title{font-family:var(--display);font-weight:800;font-size:38px;line-height:1
     }
   }
   function mpPkSounds(p,late){
-    var k=mp.pkSeen||{}, fresh=k.h!==p.h, words=[],opts={}, c=p.clock;
+    var k=mp.pkSeen||{}, fresh=k.h!==p.h, words=[], c=p.clock;
     var seq=p.seq||0,last=p.last&&JSON.stringify(p.last), act=p.last&&p.last.a;
-    var moved=!fresh&&act&&(k.seq!==seq||k.last!==last);
+    var moved=!late&&!fresh&&act&&(k.seq!==seq||k.last!==last);
     var paid=Object.values(p.buy).reduce(function(a,b){return a+b},0);
-    function cue(id){words.push(rnd(PK_CUES[id]))}
+    var memory=mp.cueMemory||(mp.cueMemory={}), jokes=mp.aside||(mp.aside={});
+    if(fresh&&p.h===1){mp.aside=jokes={};}
+    function cue(id){words.push(pkLine(memory,id,rnd))}
+    var raised=fresh||p.board.length!==k.b||moved&&act==="call"?null:k.raised;
+    if(moved&&(act==="raise"||act==="allin"&&!p.last.shoveCall))raised=p.last.p;
     if(fresh){
       if(p.h===1)mp.clockWarn=null;
       if(!late){
         clearSound(true);sfx("shuffle");afterFx(770,function(){sfx("deal")});afterFx(970,function(){sfx("deal")});
         if(c&&c.up){
           cue("level");words=words.concat(wlChipWords(p.sbAmt),PK_CUES.vs,wlChipWords(p.bbAmt));
-        }else cue("start");
-        if(p.ev)words.push(wlEventSpeech(p.ev));
+        }else cue(pkJokes&&p.h===1?(p.seat.length===8?"full":"extra"):"start");
       }
     }else if(c&&k.paused!==c.paused){
       cue(c.paused?"pause":"resume");
     }else if(c&&k.left>0&&c.left===0) cue("next");
     if(!fresh&&p.board.length>k.b){
-      if(!p.res&&p.street)cue(["","flop","fourth","river"][p.street]);
-      p.board.slice(k.b).forEach(function(card,i){
-        afterFx(i*145,function(){sfx("flip")}); words.push(wlCardName(card));
+      // All-in runouts can publish the first three cards one at a time.
+      var street=({3:"flop",4:"fourth",5:"river"})[p.board.length];
+      if(!p.res&&street)cue(street);
+      // A combined river and showdown update already has the reveal sound.
+      if(!p.res?.show)p.board.slice(k.b).forEach(function(_,i){
+        afterFx(i*145,function(){sfx("flip")});
       });
-      if(p.street===3)sfx("reveal");
     }
     if(!fresh&&p.party){
-      if(!k.open&&p.open)cue("battle");
+      if(!k.open&&p.open&&!moved)cue("show");
       if(k.host&&mp.hostPeer!==k.host)cue("transfer");
       if(Object.keys(p.bank).length>k.bank)cue("bank");
       if(moved&&p.last.timeout)cue("timeout");
     }
     if(moved&&PK_CUES[act]){
       sfx(act==="fold"||act==="check"||act==="allin"?act:"chips");
-      cue(act);
-      if(act==="raise"||act==="allin")words=words.concat(wlChipWords(p.bets[p.last.p]),"ชิป");
+      // The result already calls the last fold when it ends a hand.
+      if(!p.last.timeout&&!(act==="fold"&&p.res)){
+        if(p.last.shoveCall)cue("shoveCall");
+        else if(p.last.callShove)cue("callShove");
+        else if(act==="raise")cue(p.last.reraise?"up":"raise");
+        else cue(act);
+      }
     }
     if(!late&&p.res&&(fresh||!k.res)){
       var info=pkResultInfo(p);
       if(p.res.cancel) cue("cancel");
       else if(!info) cue("uncontested");
       else {
-        sfx("reveal");cue(p.upset?"upset":"show");
+        sfx("reveal");cue("show");
         if(info.ids.length>1)cue("split");
-        else words=words.concat(wlWinLine(info.score,Math.random()<.5?0:1));
+        else cue("hand"+(info.royal?9:info.score[0]));
         if(info.side)cue("side");
-        opts.speed=1+(info.tier-1)*.025;
       }
-      if(!p.res.cancel)afterFx(info?850:280,function(){sfx("win",info?info.tier:1,info&&info.royal)});
     }else if(!fresh&&paid>k.paid){sfx("chips");cue("free");}
     var turn=p.toAct===mp.me?[p.h,p.street,seq].join("|"):"";
     if(turn&&turn!==k.turn){
       beep(880,.12);try{navigator.vibrate&&navigator.vibrate(150)}catch(e){}
-      cue("turn");
-    }
-    if(p.party&&pkJokes&&!late&&!fresh&&p.res&&!p.res.cancel){
-      var joke="",rank=pkResultInfo(p),winner=rank?rank.ids[0]:p.res.win[0];
-      if(!k.res){
-        if(p.upset)joke="roastRiver";
-        else if(rank&&rank.ids.length===2&&!rank.side)joke="roastSplit";
-        else if(p.last&&p.last.timeout)joke="roastTimeout";
-        else if(p.stats[winner]&&p.stats[winner].streak>=3)joke="roastStreak";
-        else if(p.seat.some(function(id){return p.stacks[id]===0}))joke="roastBust";
-        else if(!rank&&p.h%2)joke="roastFold";
-        else if(rank&&rank.score[0]===0&&rank.ids.length===1)joke="roastHigh";
-      }else if(paid>k.paid)joke="roastRebuy";
-      else if(p.flash&&!k.flash)joke="roastShow";
-      else if(p.rabbit&&!k.rabbit)joke="roastRabbit";
-      if(joke&&PK_CUES[joke]&&!mp.joked&&mixer.voiceOn){
-        mp.joked=true;
-        var list=PK_CUES[joke],line=list[(p.h+(mp.code|0))%list.length];
-        if(words.length)words.push(line);
-        else {
-          var quip=function(){
-            var live=mp.room&&mp.room.table;
-            if(!live||live.h!==p.h||!live.res||!pkJokes||document.hidden)return;
-            if(Date.now()<talkUntil){afterFx(220,quip);return;}
-            tableSay([line],{idle:true});
-          };
-          afterFx(200,quip);
-        }
+      if(!p.around){
+        // Give the player the short prompt before a longer opening joke.
+        if(fresh&&pkJokes&&p.h===1)words.unshift(pkLine(memory,"turn",rnd));
+        else cue("turn");
       }
     }
-    mp.pkSeen={h:p.h,b:p.board.length,last:last,seq:seq,res:!!p.res,turn:turn,paid:paid,
-      flash:p.flash,rabbit:!!p.rabbit,folded:p.folded.includes(mp.me),
+    // Append banter last. Any new turn, five-second warning or result preempts it.
+    if(!fresh&&!late&&pkJokes&&!mp.quiet){
+      if(moved&&act==="fold"&&p.last.slow&&pkHuman(p)){
+        cue("slow");jokes.hand=p.h;
+      }else{
+        var aside=pkAside(p,k,moved,paid,info);
+        if(pkFunny(jokes,aside,p,mp.code))cue(aside);
+      }
+    }
+    mp.pkSeen={h:p.h,b:p.board.length,last:last,seq:seq,res:!!p.res,turn:turn,paid:paid,raised:raised,buy:Object.assign({},p.buy),
+      folded:p.folded.includes(mp.me),
       host:mp.hostPeer,open:p.open,bank:Object.keys(p.bank||{}).length,paused:c&&c.paused,left:c&&c.left,level:c&&c.i};
-    if(words.length)tableSay(words,opts);
+    if(words.length&&!mp.quiet)tableSay(words);
   }
   function mpLiveText(st,order){ var el=$("mpLive"); if(!el||!st) return;
     var start=$("mpBody").querySelector("[data-mpwhostart]");
     if(start)start.disabled=!st.who.n;
     var n=st.g==="vote"&&st.vote?st.vote.n:st.g==="who"&&st.who?st.who.n:0; el.textContent=n+"/"+order.length+" คน"; }
+  // The host owns the room switch. Personal mixer preferences stay on the device.
+  function pkAroundPref(){
+    return load(rmLan?"meow-around-lan":"meow-around-online",!!rmLan)===true;
+  }
+  function pkAroundSave(value){save(rmLan?"meow-around-lan":"meow-around-online",value)}
+  function syncTableSpeaker(st){
+    var p=st&&(st.g==="poker"||st.g==="monitor")&&st.poker;
+    var quiet=!!(p&&p.around&&!mp.host), roomSwitch=$("aroundSound");
+    if(!quiet&&(p||st?.g==="lobby")&&!tableFxReady&&(mp.audioGame!==st.g||mp.quiet||mp.speakerHost!==mp.host))warmTableFx();
+    var changed=mp.quiet!==quiet||mp.speakerHost!==mp.host;
+    if(changed&&p)clearSound();
+    if(p&&p.monitor&&changed)liveVoice=mp.host;
+    mp.quiet=quiet;mp.speakerHost=mp.host;
+    $("aroundRow").hidden=!p||!p.stacks&&!p.monitor;
+    roomSwitch.checked=!!(p&&p.around);roomSwitch.disabled=!mp.host;
+    $("aroundHint").textContent=quiet?"ฟังจากเครื่องโฮสต์ เครื่องนี้เตือนเฉพาะตาคุณ":p&&p.around?"เครื่องนี้พากย์และเล่นเอฟเฟกต์ให้ทั้งโต๊ะ":"แต่ละเครื่องตั้งเสียงเองได้";
+    if(!p){mp.cueMemory=null;mp.aside=null}
+  }
+  $("aroundSound").onchange=function(){
+    var p=mp.st&&mp.st.poker, value=this.checked;
+    if(!mp.host||!p)return;
+    this.checked=!!p.around;
+    if(!p.monitor)pkAroundSave(value);
+    if(p.monitor)mp.room.play("desk",{op:"around",value:value});
+    else if(mp.room.table)mp.room.play("around",{value:value});
+    else mpHostDo(function(st){st.poker.around=value});
+  };
+  function deskCue(key){return pkLine(mp.cueMemory||(mp.cueMemory={}),key,rnd)}
   function mpRender(ps){
     if(!$("mpRoom").classList.contains("on")) return;
     var st=mp.st, body=$("mpBody"), names_={};
     if(st&&st.g!=="lobby"&&(mp.shelf==="story"||mp.shelf==="poker"))mp.shelf="all";
+    syncTableSpeaker(st);
+    const ruleId=st?.g==="night"?mp.room.table.game:st?.g;
+    $("mpGuide").hidden=!ruleId||ruleId==="lobby"||ruleId==="night"||!!mp.room?.table?.night;
+    $("mpGuide").dataset.guide=ruleId||"";
     if(mp.room?.table?.night&&festival)return festival.render(mp.room.table);
     if(liveState())return liveRender(liveState());
     if(st&&st.g==="spy"&&st.spy&&mp.spyRound!==st.spy.r){ mp.spyRound=st.spy.r; mp.showWord=false; }
@@ -4543,9 +4773,10 @@ h2.title{font-family:var(--display);font-weight:800;font-size:38px;line-height:1
     if(st&&(st.g!==mp.audioGame||st.g==="poker"&&st.poker&&(!mp.pkSeen||st.poker.h!==mp.pkSeen.h||st.poker.res&&!mp.pkSeen.res)))body.scrollTop=0;
     mpLiveText(st,order); mpTableAudio(st);
     if(mp.room&&mp.room.isPeer&&!conn) body.insertAdjacentHTML("afterbegin",'<div class="box">การเชื่อมต่อหลุด กำลังเชื่อมต่อใหม่…</div>');
-    if(st&&st.g==="lobby"&&conn&&!mp.lobby){
-      $("mpDiag").textContent="เชื่อมต่อแล้ว · ในห้อง "+ps.length+" คน";
-    }else $("mpDiag").textContent="สถานะ: "+(conn?"เชื่อมต่อแล้ว":"ยังไม่เชื่อมต่อ")+" · เห็นคนในห้อง "+ps.length+" คน · "+(mp.host?"คุณเป็นเจ้าของห้อง":(mp.hostPeer?"เจอเจ้าของห้องแล้ว":"ยังไม่เจอเจ้าของห้อง"))+" · "+(mp.lobby?"ห้องรวม ("+mp.joinErr+")":"ห้องแยก");
+    const humanCount=ps.length;
+    const cpuCount=Object.keys(mp.room?.table?.bots||{}).length;
+    $("mpDiag").textContent=(conn?"เชื่อมต่อแล้ว":"กำลังเชื่อมต่ออีกครั้ง")+" · "+humanCount+" คน"+(cpuCount?" · "+cpuCount+" บอท":"")+
+      (mp.lobby?" · ห้องรวม ("+mp.joinErr+")":"");
     body.querySelectorAll("[data-mpretry]").forEach(function(b){b.onclick=mpRetryData});
     body.querySelectorAll("[data-mpact]").forEach(function(b){b.onclick=function(){b.disabled=true;mpAct(b.dataset.mpact)}});
     body.querySelectorAll("[data-mpstory]").forEach(function(b){b.onclick=function(){mpStartStory(+b.dataset.mpstory)}});
@@ -4596,6 +4827,7 @@ h2.title{font-family:var(--display);font-weight:800;font-size:38px;line-height:1
     body.querySelectorAll("[data-pkcfg]").forEach(function(b){b.onclick=function(){
       var k=b.dataset.pkcfg;pkCfg[k]=k==="style"?b.dataset.value:+b.dataset.value;pkSaveCfg();mpRender(mpPeers());
     }});
+    if($("pkAround"))$("pkAround").onchange=function(){pkAroundSave(this.checked)};
     if($("pkAuto"))$("pkAuto").onchange=function(){pkCfg.auto=this.checked;pkSaveCfg()};
     body.querySelectorAll("[data-pkstart]").forEach(function(b){b.onclick=function(){mpPkStart(mp.newTable)}});
     body.querySelectorAll("[data-pkreset],[data-pkback]").forEach(function(b){b.onclick=function(){mp.newTable=b.hasAttribute("data-pkreset");mpRender(mpPeers())}});
@@ -4779,6 +5011,7 @@ h2.title{font-family:var(--display);font-weight:800;font-size:38px;line-height:1
     if(mpSaved()&&(mpAccount?.signedIn||load(guestKey,false)))afterLogin();
     else entryForm(false);
   }
+  attachGuides();
   bootEntry();
 })();
 </script>

@@ -52,6 +52,7 @@ class Monitor{
       !integer(d.dealer,0,names.length-1)||!integer(d.hand,1,99999))return false;
     this.since=Date.now();this.carried=0;this.paused=false;
     const all=names.map((_,i)=>i);
+    this.around=d.around!==false;
     this.p={monitor:true,names,all,order:all,seat:all,next:all,h:d.hand,dealer:d.dealer,board:[],showdown:null,
       sbBase:d.sb,bbBase:d.bb,minutes:d.minutes,level:0,levelStart:0,force:false,
       handStart:0,shot:null,wins:all.map(()=>0),history:[],count:0,action:"begin",duel:null,
@@ -121,6 +122,9 @@ class Monitor{
     if(!this.active||d.cmd!=="desk"||d.rev!==this.rev||(!owner&&member.id!==this.remote))return false;
     if(this.pending&&d.op!=="cancelRiver"&&d.op!=="lobby")return false;
     switch(d.op){
+      case "around":
+        if(!owner||typeof d.value!=="boolean")return false;
+        this.around=d.value;break;
       case "cancelRiver":
         if(!this.pending)return false;
         this.cancelReveal();break;
@@ -189,7 +193,7 @@ class Monitor{
   publish(){this.rev++;this.changed();}
   view(id){
     const time=this.elapsed(Date.now()),p=this.p;
-    return {...p,...this.positions(),...this.blinds(time),rev:this.rev,elapsed:time,paused:this.paused,
+    return {...p,around:this.around,...this.positions(),...this.blinds(time),rev:this.rev,elapsed:time,paused:this.paused,
       revealLeft:this.pending?Math.max(1,this.pending.until-Date.now()):0,
       remote:this.remote,control:id===this.room.owner.id||id===this.remote,canUndo:!!this.saved};
   }

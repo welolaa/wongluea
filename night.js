@@ -1,7 +1,7 @@
 // One public screen and one private control surface per participant.
 // A view contains only information the receiving player is allowed to see.
 "use strict";
-window.WLNight=function({mp,esc,box,load,save,say,stop,tone,clip,callName,motion,hideGif}){
+window.WLNight=function({mp,esc,box,load,save,say,stop,tone,clip,callName,motion,hideGif,guide}){
 
   const $=id=>document.getElementById(id), find=id=>WL_NIGHT.find(g=>g.id===id);
   let last="",lastSound="",on=false,voice=false,privateOpen=false,draw=null,selected=[];
@@ -14,13 +14,17 @@ window.WLNight=function({mp,esc,box,load,save,say,stop,tone,clip,callName,motion
   function start(id){
     const g=find(id);if(!g||!mp.host)return;
     const players=mp.room.peers().filter(m=>m.presence?.nm&&m.presence.c===mp.code);
+    const bluff=id==="bluff";
+    const botsPicker=bluff?'<label>เพิ่มบอท <select name="bots">'+[0,1,2,3,4,5].map(n=>'<option value="'+n+'">'+(n?n+' ตัว':'ไม่เพิ่ม')+'</option>').join("")+'</select></label>':"";
+
     const setup=id==="alibi"?'<div class="abSetup">'+siteImgCover+'<label>เวลาคุยรวมสองช่วง<select name="minutes"><option value="2">2 นาที</option><option value="4" selected>4 นาที</option><option value="6">6 นาที</option></select></label></div>':"";
-    box("night",g.icon+" "+g.t,setup+'<p>'+g.rule+'</p><p class="hint">เลือกผู้เล่น '+g.min+'–'+(g.max||12)+' คน • เอาเครื่องทีวีออกจากรายการเพื่อใช้เป็นจอกลาง ผู้เข้าทีหลังเป็นผู้ชม</p>'+
+    box("night",g.icon+" "+g.t,setup+'<p>'+g.rule+'</p><div class="coachRow"><button type="button" class="guideLink" data-guide="'+id+'">อ่าน / ฟังกติกา</button>'+botsPicker+'</div><p class="hint">เลือกผู้เล่น '+g.min+'–'+(g.max||12)+' คน • เอาเครื่องทีวีออกจากรายการเพื่อใช้เป็นจอกลาง ผู้เข้าทีหลังเป็นผู้ชม</p>'+
       '<div class="lmSelect">'+players.map((m,i)=>'<label><input name="player" type="checkbox" value="'+esc(m.peer)+'" '+(i<(g.max||12)?'checked':'')+'><span>'+esc(m.presence.nm)+(m.sameTab?' · คุณ':'')+'</span></label>').join("")+'</div>'+
       '<button type="submit" class="lmBtn hot" id="ngGo">เริ่มเกม</button>',fd=>{
-        const ids=fd.getAll("player");
-        if(ids.length<g.min||ids.length>(g.max||12))return "เลือกผู้เล่น "+g.min+"–"+(g.max||12)+" คน";
-        mp.room.play("nightStart",{game:id,players:ids,...(id==="alibi"?{minutes:+fd.get("minutes")}:{})});
+        const ids=fd.getAll("player"),bots=bluff?+fd.get("bots"):0;
+        if(bluff&&!ids.length)return "เลือกผู้เล่นจริงอย่างน้อยหนึ่งคน";
+        if(ids.length+bots<g.min||ids.length+bots>(g.max||12))return (bluff?"เลือกผู้เล่นรวมบอท ":"เลือกผู้เล่น ")+g.min+"–"+(g.max||12)+" คน";
+        mp.room.play("nightStart",{game:id,players:ids,...(bots?{bots}:{}),...(id==="alibi"?{minutes:+fd.get("minutes")}:{})});
       });
   }
   function board(rows){
@@ -276,7 +280,7 @@ window.WLNight=function({mp,esc,box,load,save,say,stop,tone,clip,callName,motion
       const lay=document.querySelector('[data-ng="lay"]');lay.disabled=!selected.length;lay.textContent="ลงไพ่ ("+selected.length+")";
     }else if(op==="lay"&&selected.length)send({cards:selected,rank:$("ngRank").value});
     else if(op==="scores")scores();
-    else if(op==="info")box("night",find(s.game).t,'<p>'+esc(find(s.game).rule)+'</p><p class="hint">เครื่องที่ไม่ได้เลือกเป็นผู้เล่นจะเห็นจอสาธารณะ เปิดเสียงพากย์แค่เครื่องเดียวเพื่อไม่ให้เสียงซ้อน</p>');
+    else if(op==="info")guide(s.game);
     else if(op==="sound"){
       voice=!voice;stop();b.textContent=voice?"พากย์เปิด":"เปิดพากย์";if(voice)audio(s,true);
     }else if(op==="fun"){

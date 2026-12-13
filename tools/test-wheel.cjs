@@ -61,7 +61,7 @@ async function join(name, code, sober=false, staleData=false, listen=false) {
   });
   w.fetch = () => Promise.reject(new Error("offline"));
   w.Peer = FakePeer;
-  const calls=[];
+  const calls=[],effects=[];
   if(listen){
     // Exercise the real clip index and lazy loader without a sound device.
     const lookup=new Map(), node=()=>({gain:{},connect(){},disconnect(){}});
@@ -69,9 +69,10 @@ async function join(name, code, sober=false, staleData=false, listen=false) {
       state="running";currentTime=0;
       createGain(){return node();}
       decodeAudioData(buf,ok){ok({key:lookup.get(Buffer.from(buf).toString("base64")),duration:.01});}
-      createBufferSource(){return {...node(),playbackRate:{},stop(){},start(){calls.push(this.buffer.key)}}}
+      createBufferSource(){return {...node(),playbackRate:{},stop(){},start(){const key=this.buffer.key;if(key?.fx)effects.push(key.fx);else calls.push(key)}}}
     };
     w._indexAudio=id=>{
+      if(id.startsWith("tablefx"))for(const [fx,url] of Object.entries(w.WL_CLIPS[id]))lookup.set(url.split(",")[1],{fx});
       for(const [k,[chunk,i]] of Object.entries(w.WL_AUDIO))if(chunk===id) lookup.set(w.WL_CLIPS[chunk][i].split(",")[1],k);
     };
   }
@@ -111,7 +112,7 @@ async function join(name, code, sober=false, staleData=false, listen=false) {
   assert.equal(find("#mpName").value,name);
   click(code ? "#mpJoinBtn" : "#mpCreate");
   await until(() => find("#mpRoom.on") && find(code ? "[data-mpsg], #mpWheel" : "[data-mpstory]"));
-  return { w, find, click, result, calls, reveal:() => { assert.ok(finish); finish(); finish=null; } };
+  return { w, find, click, result, calls, effects, reveal:() => { assert.ok(finish); finish(); finish=null; } };
 }
 
 async function staleLobby() {
@@ -133,6 +134,37 @@ async function staleLobby() {
   console.log("PASS host with stale data can start wheel and reload poker in the same room");
 }
 
+async function aroundTableAudio(){
+  const host=await join("โต๊ะกลาง",null,false,false,true);
+  const peer=await join("มือถือ",host.find("#mpCodeTxt").textContent,false,false,true);
+  let taps=0;
+  Object.defineProperty(peer.w.navigator,"vibrate",{value:()=>{taps++;return true}});
+  await until(()=>!host.find("[data-pkstart]").disabled);
+  assert.ok(!host.find("#pkAround").checked);
+  host.click("#pkAround");host.click("[data-pkstart]");
+  await until(()=>peer.find("#aroundSound").checked&&host.calls.includes(host.w.PK_MIC.extra));
+  assert.ok(peer.find("#aroundSound").disabled);
+  assert.ok(!host.calls.includes(host.w.PK_MIC.turn));
+  assert.ok(host.effects.includes("shuffle"));assert.deepEqual(peer.effects,[]);
+  assert.equal(peer.calls.length,0);
+  host.click('[data-pkact="call"]');
+  await until(()=>taps===1&&host.calls.includes(host.w.PK_MIC.call));
+  assert.equal(peer.calls.length,0);
+  host.click("#mpSound");host.click("#aroundSound");
+  await until(()=>!peer.find("#aroundSound").checked);
+  peer.click('[data-pkact="check"]');
+  await until(()=>peer.calls.includes(peer.w.PK_MIC.check)&&host.find("[data-pkdeal]"));
+  host.click("#aroundSound");await until(()=>peer.find("#aroundSound").checked);
+  const n=peer.calls.length;
+  host.click("[data-pkdeal]");
+  await until(()=>taps===2&&host.calls.includes(host.w.PK_MIC.flop));
+  assert.equal(peer.calls.length,n);
+  await until(()=>host.effects.filter(x=>x==="flip").length===3);
+  assert.deepEqual(peer.effects,[]);
+  peer.click("#mpLeave");host.click("#mpLeave");
+  console.log("PASS table speaker on host only, vibration on guest, live switches in both directions");
+}
+
 async function pokerAudio(){
   const a=await join("เจ้าบ้าน",null,false,false,true);
   const b=await join("เพื่อน",a.find("#mpCodeTxt").textContent,false,false,true);
@@ -140,8 +172,9 @@ async function pokerAudio(){
   for(const p of [a,b])p.w.Math.random=()=>0;
   assert.ok(a.find('[data-pkmins="10"].on'));
   a.click("[data-pkstart]");
-  await until(()=>a.calls.includes("ถึงตาคุณแล้ว")&&b.calls.length>0);
-  assert.ok(!b.calls.includes("ถึงตาคุณแล้ว"));
+  await until(()=>a.calls.includes("ตาคุณครับ")&&b.calls.length>0);
+  assert.ok(!b.calls.includes("ตาคุณครับ"));
+  assert.ok(a.effects.includes("shuffle")&&b.effects.includes("shuffle"));
   assert.equal(b.find("[data-clock]"),null);
   assert.ok(!a.calls.concat(b.calls).some(v=>/โพดำ|โพแดง|ดอกจิก|ข้าวหลามตัด/.test(v)));
   const len=a.calls.length;
@@ -149,16 +182,25 @@ async function pokerAudio(){
   assert.equal(a.calls.length,len);
   a.click('[data-clock="pause"]');await until(()=>b.find("#pkLeft").textContent.includes("พัก"));
   a.click('[data-clock="resume"]');await until(()=>!b.find("#pkLeft").textContent.includes("พัก"));
+  assert.ok(a.calls.includes(a.w.PK_MIC.extra));
+  assert.ok(!a.calls.includes(a.w.PK_MIC.full));
   a.click('[data-pkact="call"]');
-  await until(()=>b.calls.includes("ถึงตาคุณแล้ว"));
-  assert.ok(a.calls.includes("ตามแล้ว"));
+  await until(()=>b.calls.includes("ตาคุณครับ"));
+  assert.ok(a.calls.includes("คอล"));
   b.click('[data-pkact="check"]');await until(()=>a.find("[data-pkdeal]"));
   a.click("[data-pkdeal]");
-  await until(()=>b.calls.includes("เปิดฟล็อปสามใบแรก"));
-  assert.equal(b.calls.filter(v=>/โพดำ|โพแดง|ดอกจิก|ข้าวหลามตัด/.test(v)).length,3);
+  await until(()=>b.calls.includes("ฟล็อป"));
+  assert.equal(b.calls.filter(v=>/โพดำ|โพแดง|ดอกจิก|ข้าวหลามตัด/.test(v)).length,0);
   a.click('[data-clock="next"]');await until(()=>b.find("#pkLeft").textContent.includes("ขึ้นมือหน้า"));
   assert.match(b.find(".pkhead").textContent,/5 \/ 10/);
-  b.click('[data-pkact="fold"]');await until(()=>a.calls.includes("หมอบกันหมด รับชิปไปเลย"));
+  const dealerNow=a.w.Date.now;
+  a.w.Date.now=()=>dealerNow()+16000;
+  assert.ok(!a.calls.includes(a.w.PK_MIC.slow));
+  b.click('[data-pkact="fold"]');await until(()=>a.calls.includes("ทุกคนหมอบครับ"));
+  await until(()=>b.calls.includes(b.w.PK_MIC.slow));
+  a.w.Date.now=dealerNow;
+  assert.equal(a.calls.filter(v=>v===a.w.PK_MIC.slow).length,1);
+  assert.ok(!a.calls.includes(a.w.PK_MIC.fold));
   a.click("[data-pkstart]");await until(()=>b.calls.includes("บลายด์ขึ้นแล้ว จากนี้เป็น"));
   assert.match(b.find(".pkhead").textContent,/10 \/ 20/);
   b.click("#voiceOn");const muted=b.calls.length;
@@ -277,13 +319,49 @@ async function otherGameAudio(){
   console.log("PASS empty answers guarded, countdown and bomb stop on exit");
   console.log("PASS party, story, Kings, bomb, high-low, spy, guessing, online vote, anonymous answers, wheel and reaction cues");
 }
+async function humanOnlyAndRules(){
+  const a=await join("พิม",null,true,false,true);
+  const guest=await join("ยิ้ม",a.find("#mpCodeTxt").textContent,true,false,true);
+  await until(()=>!a.find("[data-mpgo=wheel]").disabled);
+  for(const screen of [a,guest]){
+    assert.equal(screen.find("[data-bot-delta]"),null);
+    assert.equal(screen.find("#menu #practiceToggle"),null);
+    assert.ok(screen.find("#hilo #hlBot"));
+  }
+  assert.ok(a.find("[data-mpspy]").disabled);
+  const dialog=guest.find("#guideBox");
+  dialog.showModal=()=>{dialog.open=true};
+  dialog.close=()=>{dialog.open=false;dialog.dispatchEvent(new guest.w.Event("close"))};
+  guest.click("#mpBody [data-guide=spy]");
+  assert.equal(guest.find("#guideBot").hidden,true);
+  const step=guest.w.WL_GUIDES.spy[1];
+  assert.ok(guest.find("#guideSteps").textContent.includes(step));
+  guest.click('#guideSteps [data-step="1"]');
+  await until(()=>guest.calls.includes(step));
+  guest.click("#guideClose");
+  assert.equal(guest.find("#guidePlay").getAttribute("aria-pressed"),"false");
+  const third=await join("ฟ้า",a.find("#mpCodeTxt").textContent,true);
+  await until(()=>!a.find("[data-mpspy]").disabled);
+  a.click("[data-mpspy]");
+  await until(()=>guest.find("[data-mpword]"));
+  assert.equal(guest.find(".botReply"),null);
+  assert.equal(guest.w.document.querySelectorAll("#mpPlayers .chip").length,3);
+  a.click("[data-mpreveal]");a.click("[data-mplobby]");
+  await until(()=>guest.find("[data-mpsg]"));
+  third.click("#mpLeave");
+  await until(()=>a.find("[data-mpspy]").disabled);
+  guest.click("#mpLeave");a.click("#mpLeave");
+  console.log("PASS spy needs three people, guests can read and hear individual rules without bots");
+}
 async function run() {
   const version=require("node:crypto").createHash("sha256").update(read("data.js").replace(/\r\n/g,"\n")).digest("hex").slice(0,12);
   assert.ok(html.includes('src="data.js?v='+version+'"'), "Update the data.js cache version to "+version);
   await staleLobby();
   await pokerAudio();
+  await aroundTableAudio();
   await departingPlayers();
   await otherGameAudio();
+  await humanOnlyAndRules();
   const host=await join("มะลิ", null, true);
   const code=host.find("#mpCodeTxt").textContent;
   const start='[data-mpgo="wheel"]', suggest='[data-mpsg="wheel"]', spin="[data-mpspin]";

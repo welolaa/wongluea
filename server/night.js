@@ -43,26 +43,70 @@ function standings(room){
   return [...room.members.values()].filter(m=>m.points).map(m=>({id:m.id,name:m.pres.nm,...m.points}))
     .sort((a,b)=>b.score-a.score||b.wins-a.wins);
 }
+
+// Bluff decisions use only the cards and claims visible to this seat.
+function bluffMove(s){
+  const {p,key:k}=s;
+  if(k==="play"){
+    const card=pick(s.mine.cards),rank=card[0];
+    return {cards:s.mine.cards.filter(c=>c[0]===rank),rank:randomInt(4)?rank:pick([...ranks])};
+  }
+  if(k==="doubt"){
+    const impossible=p.claim.count+s.mine.cards.filter(c=>c[0]===p.claim.rank).length>4;
+    return impossible||randomInt(4)===0?"call":"trust";
+  }
+}
+
 class Night{
   constructor(room,changed){
     this.room=room;this.changed=changed;this.night=true;this.active=false;this.rev=0;
   }
   start(d){
     const game=WL_NIGHT.find(g=>g.id===d.game);
-    if(!game||!Array.isArray(d.players)||d.players.length<game.min||d.players.length>(game.max||12)||
+    const count=d.bots===undefined?0:d.bots;
+    if(!game||!Number.isSafeInteger(count)||count<0||count>5||(count>0&&game.id!=="bluff")||
+       !Array.isArray(d.players)||!d.players.length||d.players.length+count<game.min||d.players.length+count>(game.max||12)||
        new Set(d.players).size!==d.players.length||d.players.some(id=>!this.room.members.get(id)?.ws))return false;
     if(game.id==="alibi"&&d.minutes!==undefined&&![2,4,6].includes(d.minutes))return false;
     this.minutes=d.minutes||4;
     this.game=game.id;this.ids=d.players.slice();this.active=true;this.round=0;
+    this.bots=new Set();this.botTimers=[];
     this.names=Object.fromEntries(this.ids.map(id=>[id,this.room.members.get(id).pres.nm]));
     for(const id of this.ids){
       const m=this.room.members.get(id);
       m.points??={score:0,wins:0,played:0,sneak:0,betray:0,goat:0};
     }
+    for(let i=0;i<count;i++){
+      const id="bot"+i;
+      let name="บอท"+["มะลิ","ข้าวปั้น","โกโก้","มีตังค์","จิ๋ว"][i];
+      while(Object.values(this.names).includes(name))name+="·";
+      this.ids.push(id);this.bots.add(id);this.names[id]=name;
+    }
     this.reset();return true;
   }
   name(id){return this.room.members.get(id)?.pres.nm||this.names[id]||"เพื่อน"}
-  stop(){clearTimeout(this.timer);this.active=false}
+  online(id){return this.bots.has(id)||!!this.room.members.get(id)?.ws}
+  stop(){clearTimeout(this.timer);this.clearBots();this.active=false}
+  clearBots(){this.botTimers.forEach(clearTimeout);this.botTimers=[]}
+  later(ms,fn){
+    const seq=this.seq;
+    const timer=setTimeout(()=>{
+      if(this.active&&this.seq===seq)fn();
+    },ms);
+    timer.unref?.();this.botTimers.push(timer);
+  }
+  queueBots(){
+    this.clearBots();
+    if(this.game!=="bluff"||!["play","doubt"].includes(this.key))return;
+    const id=this.pub.turn;
+    if(!this.bots.has(id))return;
+    this.later(randomInt(1250,3300),()=>{
+      const view=this.view(id);
+      if(!view.mine.can)return;
+      const value=bluffMove(view);
+      if(this.command({id},{cmd:"nightAct",seq:this.seq,op:"send",value}))this.publish();
+    });
+  }
   publish(){this.rev++;this.changed()}
   connection(){}
   // Each phase has a room-wide token. Concurrent answers can share it, stale taps cannot.
@@ -76,6 +120,7 @@ class Night{
       this.advance();this.publish();
     },Math.max(1,sec*1000));
     this.timer?.unref?.();
+    this.queueBots();
   }
   reset(){
     const ids=this.ids,n=ids.length,order=shuffled(ids);
@@ -139,7 +184,7 @@ class Night{
     if(!this.active||d.cmd!=="nightAct"||d.seq!==this.seq)return false;
     const host=m===this.room.owner,id=m.id,p=this.pub,k=this.key;
     if(host&&d.op==="lobby"){this.stop();return true}
-    if(host&&d.op==="again"&&k==="end"&&this.ids.every(i=>this.room.members.get(i)?.ws)){this.reset();return true}
+    if(host&&d.op==="again"&&k==="end"&&this.ids.every(i=>this.online(i))){this.reset();return true}
     if(host&&d.op==="skip"&&["talk","day","gallery","auction","between","challenge"].includes(k)){this.advance();return true}
     if(this.deadline&&this.deadline<=Date.now()){this.advance();return true}
     if(this.game==="alibi"&&k!=="vote"){
@@ -331,7 +376,7 @@ class Night{
       extra.counts=Object.fromEntries(ids.map(i=>[i,this.hands[i].length]));extra.pile=this.pile.length;
     }
     return {night:true,game:this.game,round:this.round,seq:this.seq,rev:this.rev,key:k,cue:this.cue,ids,alive:this.alive,
-      names:Object.fromEntries(ids.map(i=>[i,this.name(i)])),offline:ids.filter(i=>!this.room.members.get(i)?.ws),
+      names:Object.fromEntries(ids.map(i=>[i,this.name(i)])),...(this.bots.size?{bots:[...this.bots]}:{}),offline:ids.filter(i=>!this.online(i)),
       playing,mine,p:{...p,...extra},result:this.result,score:standings(this.room),
       remaining:this.game!=="fuse"&&this.deadline?Math.max(0,this.deadline-Date.now()):null,
       progress:k==="night"||this.game==="fuse"?null:[Object.keys(this.answers).length,this.expected.length]};

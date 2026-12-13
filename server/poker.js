@@ -66,7 +66,7 @@ function decide(cards,board,style,call,bb,stack,raised){
 }
 class Table{
   constructor(room,config,changed){
-    this.room=room;this.cfg=settings(config);this.changed=changed;
+    this.room=room;this.cfg=settings(config);this.cfg.around=config.around===true;this.changed=changed;
     this.away=new Set();this.stats={};this.names={};this.history=[];this.rev=0;this.bots={};this.active=false;
     if(!this.cfg.denoms.length)this.cfg.denoms=[5,10,25,100];
     this.cfg.sb=Math.min(this.cfg.sb,Math.floor(this.cfg.start/2));
@@ -94,7 +94,7 @@ class Table{
     this.namesNow();
     this.board=cards.slice(-5).reverse();
     this.p=p;this.moves=[];this.active=true;this.awarded=false;this.raiser=null;
-    Object.assign(p,{start:cfg.start,denoms:cfg.denoms,clock,sb_:cfg.sober,seconds:cfg.seconds,bank:{},auto:cfg.auto});
+    Object.assign(p,{around:cfg.around,start:cfg.start,denoms:cfg.denoms,clock,sb_:cfg.sober,seconds:cfg.seconds,bank:{},auto:cfg.auto});
     if(p.h%5===0){
       const list=POKER_EVENTS.filter(t=>!t.includes("blind"));
       p.ev=wlS(list[randomInt(list.length)],cfg.sober);
@@ -239,6 +239,9 @@ class Table{
       p.bank[id]=true;this.arm(this.deadline-now+15000);return true;
     }
     if(member!==this.room.owner)return false;
+    if(d.cmd==="around"&&typeof d.value==="boolean"){
+      p.around=this.cfg.around=d.value;return true;
+    }
     if(d.cmd==="next"&&p.res)return this.start();
     if(d.cmd==="deal"&&!p.open)return this.deal();
     if(d.cmd==="clock"&&p.clock.min&&["pause","resume","next"].includes(d.op)){
