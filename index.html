@@ -381,6 +381,19 @@ h2.title{font-family:var(--display);font-weight:800;font-size:38px;line-height:1
   #mpProfile b{font:700 21px var(--display);overflow-wrap:anywhere;flex:1}
   .mpAvatar{display:grid;place-items:center;flex:none;width:44px;height:44px;border-radius:50%;background:#3a2a46;color:var(--story);font:700 21px var(--display)}
   #mpIdentity{display:grid;gap:6px}
+  #mpAccount{padding:10px 13px;background:var(--panel);border:1px solid var(--line);border-radius:15px}
+  #mpAccount summary{cursor:pointer;list-style:none;display:flex;align-items:center;justify-content:space-between;gap:9px;min-height:32px}
+  #mpAccount summary::-webkit-details-marker{display:none}
+  #mpAccount summary::after{content:"＋";color:var(--story);font:600 20px var(--display)}
+  #mpAccount[open] summary::after{content:"−"}
+  #mpAccount[open] summary{margin-bottom:9px}
+  #mpAccount summary b{font:600 16px var(--display)}
+  #mpAccount summary small{margin-left:auto;color:var(--muted)}
+  #mpAccount p{font-size:14px;color:var(--muted);margin:6px 0;line-height:1.55}
+  #mpAccount a{color:var(--story)}
+  #mpAccount #mpAccountNote{color:var(--never)}
+  #mpGoogle{display:grid;justify-items:start;max-width:100%;overflow:hidden}
+  #mpSigned>div{display:flex;gap:7px;flex-wrap:wrap}
   #mpSaveName,#mpRenameSave{color:var(--ink);background:var(--dare);padding:10px 14px}
   #mpRename{display:grid;gap:6px}
   #mpRenameError{color:var(--never)}
@@ -1034,13 +1047,32 @@ h2.title{font-family:var(--display);font-weight:800;font-size:38px;line-height:1
   <section id="mpJoin" class="screen scroll" aria-label="เล่นออนไลน์">
     <div class="bar"><button type="button" class="pill" id="mpBackMode">&larr; เปลี่ยนโหมด</button><span id="mpStatus" aria-live="polite"></span></div>
     <h2 class="title" id="mpJoinTitle">ห้องออนไลน์</h2>
+    <details id="mpAccount" hidden>
+      <summary><b id="mpAccountTitle">จำชื่อข้ามเครื่อง</b><small id="mpAccountTag">Google</small></summary>
+      <div id="mpGuest">
+        <p>เล่นด้วยชื่อเล่นได้เลย หรือใช้ Google เพื่อเรียกชื่อเดิมบนมือถือและคอม</p>
+        <div id="mpGoogle"></div>
+        <p>เพื่อนเห็นเฉพาะชื่อเล่นที่คุณเลือก <a href="privacy.html" target="_blank" rel="noopener">ข้อมูลที่เว็บเก็บ</a></p>
+      </div>
+      <div id="mpSigned" hidden>
+        <p>ล็อกอินด้วย Google แล้ว เว็บจะจำชื่อเล่นล่าสุดเมื่อเปลี่ยนเครื่อง เพื่อนในห้องจะไม่เห็นอีเมลของคุณ</p>
+        <div><button id="mpLogout" class="pill" type="button">ออกจากระบบ</button>
+          <button id="mpForget" class="pill" type="button">ลบโปรไฟล์เกม</button></div>
+        <div id="mpForgetBox" hidden>
+          <p>ลบชื่อเล่นที่บันทึกกับ Google และออกจากระบบเกมทุกเครื่อง ย้อนคืนไม่ได้ บัญชี Google ยังอยู่ตามเดิม</p>
+          <button type="button" class="pill" id="mpForgetYes">ยืนยันลบโปรไฟล์</button>
+          <button type="button" class="pill" id="mpForgetNo">ยกเลิก</button>
+        </div>
+      </div>
+      <p id="mpAccountNote" role="status" hidden></p>
+    </details>
     <div id="mpProfile" hidden>
       <span class="mpAvatar" aria-hidden="true" id="mpInitial"></span>
       <b id="mpNickname"></b>
       <button class="pill" id="mpChangeName" type="button">เปลี่ยนชื่อ</button>
     </div>
     <div id="mpIdentity">
-      <label for="mpName">ชื่อเล่นของคุณ <span class="hint">· จำไว้ในเครื่องนี้</span></label>
+      <label for="mpName">ชื่อเล่นของคุณ <span id="mpStorageLabel" class="hint">· จำไว้ในเครื่องนี้</span></label>
       <div class="addrow"><input id="mpName" type="text" maxlength="14" placeholder="ใส่ชื่อเล่นเพื่อเข้าเล่น" autocomplete="nickname" enterkeyhint="done"><button class="btn" id="mpSaveName" type="button" hidden>ใช้ชื่อนี้</button></div>
     </div>
     <p id="mpJoinError" role="alert" hidden></p>
@@ -2119,7 +2151,7 @@ h2.title{font-family:var(--display);font-weight:800;font-size:38px;line-height:1
       rmP=(location.hostname==="wongluea.rikaworks.com"?Promise.resolve({directory:true}):
         fetch("server.json",{cache:"no-store"}).then(function(r){if(!r.ok)throw 0;return r.json()})).then(function(info){
         rmDirectory=info.directory===true;
-        return loadJs("net-ws.js?v=0f9f77abd3d1");
+        return loadJs("net-ws.js?v=b85e6ad9f0de");
       },function(){
         return loadJs("https://cdn.jsdelivr.net/npm/peerjs@1.5.4/dist/peerjs.min.js").then(function(){return loadJs("net.js?v=d9362c176495")});
       }).then(function(){
@@ -2134,9 +2166,73 @@ h2.title{font-family:var(--display);font-weight:800;font-size:38px;line-height:1
   }catch(e){rmState="no"}
   var mp={room:null,code:"",host:false,me:null,act:0,lastA:"",st:null,seen:{},deck:[],liar:null,showWord:false,spoken:"",turnSeen:"",unsub:null,err:""};
   var mpRooms=[], mpListKey="", mpWatch=null, mpRetry=null, mpNick="", mpEditing=false;
+  var mpAccount=null,googleLoading=false,authBusy=false;
+  function mpRemember(name){
+    if(mpAccount?.signedIn)mpAccount.name=name;
+    else save("wongluea-myname",name);
+  }
+  function mpSaved(){
+    return mpAccount?.signedIn?mpAccount.name:load("wongluea-myname","");
+  }
+  function mpProfileInfo(d){
+    mpAccount=d;
+    $("mpAccount").hidden=false;
+    $("mpGuest").hidden=d.signedIn;
+    $("mpSigned").hidden=!d.signedIn;
+    $("mpAccountTitle").textContent=d.signedIn?"เชื่อม Google แล้ว":"จำชื่อข้ามเครื่อง";
+    $("mpAccountTag").textContent=d.signedIn?"จัดการ":"Google";
+    $("mpStorageLabel").textContent=d.signedIn?"· จำไว้กับบัญชีนี้":"· จำไว้ในเครื่องนี้";
+    if(!mpEditing&&d.signedIn){
+      mpNick="";$("mpName").value=d.name;
+      mpStatus();
+    }
+  }
+  function accountNote(text){
+    $("mpAccountNote").textContent=text;
+    $("mpAccountNote").hidden=!text;
+  }
+  async function authPost(action,data){
+    const headers={"Content-Type":"application/json"};
+    if(mpAccount?.version)headers["X-Profile-Version"]=mpAccount.version;
+    const r=await fetch("/auth/"+action,{method:"POST",headers:headers,
+      credentials:"same-origin",body:JSON.stringify(data||{}),cache:"no-store"});
+    if(!r.ok)throw Error("account");
+    return r.json();
+  }
+  async function changeAccount(action,data){
+    if(authBusy||mp.busy||mp.room||!$("mpJoin").classList.contains("on"))return;
+    authBusy=true;mpStatus();accountNote("กำลังเชื่อมต่อ…");
+    try{
+      await authPost(action,data);
+      mpStopWatch();
+      if(mp.pending)location.replace(location.pathname+"?room="+encodeURIComponent(mp.pending));
+      else location.reload();
+    }catch(e){
+      authBusy=false;mpStatus();
+      accountNote("ทำรายการไม่สำเร็จ โหลดหน้าใหม่เพื่อลองอีกครั้ง หรือเล่นด้วยชื่อเล่นต่อได้");
+    }
+  }
+  $("mpAccount").ontoggle=async function(){
+    if(!this.open||!mpAccount?.clientId||googleLoading)return;
+    googleLoading=true;accountNote("กำลังโหลดปุ่ม Google…");
+    try{
+      const [challenge]=await Promise.all([authPost("start"),loadJs("https://accounts.google.com/gsi/client?hl=th")]);
+      const gis=window.google.accounts.id;
+      gis.initialize({client_id:mpAccount.clientId,nonce:challenge.nonce,auto_select:false,
+        callback:function(result){changeAccount("google",{credential:result.credential})}});
+      gis.renderButton($("mpGoogle"),{theme:"outline",size:"large",locale:"th",text:"signin_with",shape:"pill"});
+      accountNote("");
+    }catch(e){
+      googleLoading=false;accountNote("โหลด Google ไม่ได้ ลองเปิดใหม่ หรือเล่นด้วยชื่อเล่นได้เลย");
+    }
+  };
+  $("mpLogout").onclick=function(){changeAccount("logout")};
+  $("mpForget").onclick=function(){$("mpForgetBox").hidden=false};
+  $("mpForgetNo").onclick=function(){$("mpForgetBox").hidden=true};
+  $("mpForgetYes").onclick=function(){changeAccount("forget")};
   var mpTaken="ชื่อนี้มีคนใช้ออนไลน์อยู่ ลองใช้ชื่ออื่น";
   function mpStatus(){
-    var pc=mp.pending||"", busy=!!mp.busy;
+    var pc=mp.pending||"", busy=!!mp.busy||authBusy;
     var live=!!mpListKey&&rmDirectory&&!busy;
     $("mpStatus").classList.toggle("live",live);
     $("mpStatus").textContent=busy?"กำลังเข้าห้อง…":rmState==="no"?"เชื่อมต่อไม่ได้":live?"ออนไลน์":rmDirectory||rmState==="wait"?"กำลังเชื่อมต่อ…":rmClaude?"Claude":"ใช้แค่ชื่อเล่น";
@@ -2162,10 +2258,10 @@ h2.title{font-family:var(--display);font-weight:800;font-size:38px;line-height:1
   function mpNamed(d){
     if(!d.name){
       mpNick=""; mpEditing=true;
-      return mpInvalid(d.code==="name_taken"?mpTaken:"ใส่ชื่อเล่นก่อนเข้าเล่น","mpName");
+      return mpInvalid(d.code==="profile_error"?"บันทึกชื่อไม่ได้ ลองใหม่อีกครั้ง":d.code==="name_taken"?mpTaken:"ใส่ชื่อเล่นก่อนเข้าเล่น","mpName");
     }
     mpNick=d.name;
-    save("wongluea-myname",mpNick);
+    mpRemember(mpNick);
     $("mpInitial").textContent=mpInitial(mpNick);
     $("mpNickname").textContent=mpNick;
     if(!mpEditing) $("mpName").value=mpNick;
@@ -2202,7 +2298,7 @@ h2.title{font-family:var(--display);font-weight:800;font-size:38px;line-height:1
     if(!RM||!rmDirectory||mp.busy||mp.room||!$("mpJoin").classList.contains("on")) return;
     clearTimeout(mpRetry);
     if(mpWatch){mpWatch.refresh();return;}
-    mpWatch=RM.watch(mpNick||(mpEditing?"":load("wongluea-myname","")),mpList,mpNamed);
+    mpWatch=RM.watch(mpNick||(mpEditing?"":mpSaved()),mpList,mpNamed,mpProfileInfo);
   }
   $("mpRefresh").onclick=mpRefresh;
   window.addEventListener("pagehide",mpStopWatch);
@@ -2213,7 +2309,8 @@ h2.title{font-family:var(--display);font-weight:800;font-size:38px;line-height:1
     $("mpCreate").textContent="+ สร้างห้องใหม่";
   }
   SHOW.mpJoin=function(){
-    $("mpName").value=load("wongluea-myname","")||names[0]||"";
+    $("mpName").value=mpSaved()||(mpAccount?.signedIn?"":names[0])||"";
+    $("mpAccount").open=false;$("mpForgetBox").hidden=true;
     mpNick=""; mpEditing=false;
     mp.err=""; mp.busy=false; mpClearPins();
     $("mpCodeIn").value=mp.pending||""; $("mpJoin").scrollTop=0;
@@ -2300,7 +2397,7 @@ h2.title{font-family:var(--display);font-weight:800;font-size:38px;line-height:1
     var opts={host:host,name:name};
     if(rmDirectory){
       opts.night=!!festival;opts.alibi=!!festival?.alibi;opts.pin=pin; opts.listed=true; opts.watch=mpWatch; mpWatch=null; clearTimeout(mpRetry);
-      opts.onName=mpRoomNamed;opts.resume=resume;opts.onReaction=pkReaction;opts.onSound=pkFxPlay;
+      opts.onProfile=mpProfileInfo;opts.onName=mpRoomNamed;opts.resume=resume;opts.onReaction=pkReaction;opts.onSound=pkFxPlay;
       opts.onTableError=function(code){
         mp.err={nightVersion:"มีเครื่องที่เปิดเว็บรุ่นเก่า ให้เครื่องนั้นรีเฟรชก่อนเล่นเกมปาร์ตี้",nightPlayers:"จำนวนคนเล่นเปลี่ยนไป เลือกผู้เล่นแล้วลองใหม่",nightMove:"คำตอบซ้ำหรือใช้ไม่ได้ ลองใหม่อีกครั้ง",setup:"ตรวจชื่อผู้เล่นและบลายด์ แล้วลองใหม่อีกครั้ง",version:"ให้ทุกคนโหลดหน้าเว็บใหม่ก่อนเริ่มโป๊กเกอร์",full:"โต๊ะนี้นั่งได้สูงสุด 8 คน",players:"ต้องมีอย่างน้อย 2 ที่นั่งที่มีชิป เพิ่มบอต เติมชิป หรือเริ่มวงใหม่"}[code]||"สถานะโต๊ะเปลี่ยนแล้ว ลองใหม่อีกครั้ง";
         if(mp.room){mpRender(mpPeers());$("mpBody").scrollTop=0;}
@@ -2320,7 +2417,7 @@ h2.title{font-family:var(--display);font-weight:800;font-size:38px;line-height:1
       return null;
     }).then(function(r){
       if(!r) return;
-      mp.busy=false; mpClearPins(); mp.name=rmDirectory?r.nickname():name; save("wongluea-myname",mp.name);
+      mp.busy=false; mpClearPins(); mp.name=rmDirectory?r.nickname():name; mpRemember(mp.name);
       mp.room=r;
       mp.unsub=r.onPeers(mpTick,function(e){
         if(mp.room!==r) return;
@@ -2758,10 +2855,10 @@ h2.title{font-family:var(--display);font-weight:800;font-size:38px;line-height:1
   function mpRoomNamed(d){
     if(!mp.room) return;
     if(!d.name){
-      $("mpRenameError").textContent=d.code==="name_taken"?mpTaken:"ใส่ชื่อเล่นก่อนเข้าเล่น";
+      $("mpRenameError").textContent=d.code==="profile_error"?"บันทึกชื่อไม่ได้ ลองใหม่อีกครั้ง":d.code==="name_taken"?mpTaken:"ใส่ชื่อเล่นก่อนเข้าเล่น";
       $("mpRenameInput").focus(); $("mpRenameInput").select(); return;
     }
-    mp.name=d.name; save("wongluea-myname",mp.name);
+    mp.name=d.name; mpRemember(mp.name);
     $("mpRename").hidden=true;
   }
 

@@ -3,6 +3,11 @@
   "private": true,
   "description": "Static site + WebSocket room relay for เกมวงเหล้า",
   "main": "server.js",
-  "scripts": { "start": "node server.js" },
-  "dependencies": { "ws": "8.18.3" }
+  "scripts": {
+    "start": "node server.js"
+  },
+  "dependencies": {
+    "jose": "6.3.1",
+    "ws": "8.18.3"
+  }
 }

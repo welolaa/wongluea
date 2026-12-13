@@ -12,10 +12,19 @@ const { guestView } = require("../net");
 
 const PORT = +process.env.PORT || 8790, HOST = process.env.BIND || "127.0.0.1";
 const SITE = path.resolve(process.env.SITE || path.join(__dirname, ".."));
+const auth = require("./accounts").accounts({
+  clientId:process.env.WL_GOOGLE_CLIENT_ID,
+  directory:process.env.STATE_DIRECTORY,
+  origin:process.env.WL_ORIGIN||"https://wongluea.rikaworks.com",
+  site:SITE
+});
 const TYPES = { ".css":"text/css; charset=utf-8", ".jpg":"image/jpeg", ".webp": "image/webp", ".mp3":"audio/mpeg", ".html": "text/html; charset=utf-8", ".js": "text/javascript; charset=utf-8", ".json": "application/json", ".md": "text/plain; charset=utf-8", ".png": "image/png", ".ico": "image/x-icon" };
 
 const server = http.createServer((req, res) => {
-  let p = decodeURIComponent(new URL(req.url, "http://x").pathname);
+  let p;
+  try{p=decodeURIComponent(new URL(req.url,"http://x").pathname)}
+  catch{res.writeHead(400);return res.end()}
+  if(auth&&p.startsWith("/auth/"))return auth.handle(req,res,p);
   if (p === "/server.json" || p === "/rooms.json") {
     res.writeHead(200, { "content-type": "application/json", "cache-control": "no-store" });
     return res.end(JSON.stringify(p === "/rooms.json" ? {rooms: directory()} : {ws:"/ws", rooms:rooms.size, directory:true}));
@@ -39,7 +48,10 @@ const proof = (code, pin) => createHmac("sha256", pinKey).update(code + ":" + pi
 const nickname = s => typeof s === "string" ? s.replace(/[\u0000-\u001f\u007f\u200b-\u200f\u202a-\u202e\u2060-\u206f\ufeff]/g,"").trim().replace(/\s+/g," ").normalize("NFC").slice(0,14).trim() : "";
 function taken(ws, name) {
   const key = name.toLowerCase();
+  const user=auth?.account(ws.login);
   for (const other of wss.clients) {
+    // The same account may browse on multiple devices but still gets only one seat per nickname.
+    if(user && user===auth.account(other.login))continue;
     if (other !== ws && other.readyState === 1 && other.nick && other.nick.toLowerCase() === key) return true;
   }
   // A disconnected seat keeps its name until the reconnect grace period ends.
@@ -72,10 +84,16 @@ function notify() {
     ws.send(message);
   }
 }
+function rememberName(ws,name){
+  try{auth?.updateName(ws.login,name);return true}
+  catch{return false}
+}
 function rename(ws, input) {
   const name = nickname(input);
   if (!name || taken(ws,name)) return send(ws, {t:"named",code:name ? "name_taken" : "invalid"});
   const room = rooms.get(ws.room), member = room && room.members.get(ws.id);
+  if(!ws.watching&&member?.ws!==ws)return;
+  if(!rememberName(ws,name))return send(ws,{t:"named",code:"profile_error"});
   if (member && member.ws === ws) member.pres.nm = name;
   else if (ws.watching) ws.nick = name;
   else return;
@@ -257,6 +275,7 @@ function join(ws, d) {
       }
     }
     if (taken(ws,name)) return fail("name_taken");
+    if(!rememberName(ws,name))return fail("profile_error");
     if (host) {
       room = {code, members:new Map(), proof:pin ? proof(code,pin) : null, misses:0, until:0};
       rooms.set(code, room);
@@ -274,21 +293,33 @@ function join(ws, d) {
     if(!room.owner.ws)promote(room);
     room.table.connection(member.id,true);
   }
+  if(auth)send(ws,auth.profile(ws.login));
   send(ws, {t:"joined", id:ws.id, name:member.pres.nm, resume:member.resume, locked:!!room.proof,party:member.party,host:member===room.owner});
   broadcast(room);
   notify();
 }
 
 const wss = new WebSocketServer({ server, path: "/ws", maxPayload: 8 * 1024 });
-wss.on("connection", ws => {
+wss.on("connection", (ws,req) => {
+  if(auth){
+    if(req.headers.origin && req.headers.origin!==auth.origin)return ws.close(1008);
+    if(req.headers.origin===auth.origin)ws.login=auth.sessionKey(req);
+  }
   ws.alive = true; ws.on("pong", () => { ws.alive = true; });
   ws.on("message", raw => {
     let d; try { d = JSON.parse(raw); } catch { return; }
     if (!d || typeof d !== "object") return;
     if (d.t === "watch" && !ws.room) {
+      const first=!ws.watching;
       ws.watching = true;
+      if(first&&auth){
+        const profile=auth.profile(ws.login);
+        send(ws,profile);
+        if(profile.name)rename(ws,profile.name);
+      }
       return send(ws, {t:"rooms",rooms:directory()});
     }
+    if(d.t==="rename"&&d.auto&&auth?.account(ws.login))return;
     if (d.t === "rename") return rename(ws,d.name);
     if (d.t === "join" && !ws.room) return join(ws, d);
     if(d.t==="sound"&&ws.room){

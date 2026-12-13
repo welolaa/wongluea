@@ -5,7 +5,7 @@
   function wsUrl(){ return (location.protocol === "https:" ? "wss://" : "ws://") + location.host + location.pathname.replace(/[^\/]*$/, "") + "ws"; }
 
   // Keep a nickname on the same connection from the room list through joining.
-  function watch(name, onList, onName){
+  function watch(name, onList, onName, onProfile){
     var socket = new WebSocket(wsUrl()), timer;
     function request(msg){
       if(socket.readyState !== 1) return false;
@@ -20,12 +20,13 @@
       socket.onopen = socket.onmessage = socket.onclose = null;
       return socket.readyState < 2 ? socket : null;
     }
-    socket.onopen = function(){ refresh(); if(name) rename(name); };
+    socket.onopen = function(){ refresh(); if(name) request({t:"rename",name:name,auto:true}); };
     socket.onmessage = function(ev){
       var d; try{ d = JSON.parse(ev.data); }catch(e){ return; }
       clearTimeout(timer); timer = null;
       if(d.t === "rooms" && Array.isArray(d.rooms)) onList(d.rooms);
       if(d.t === "named") onName(d);
+      if(d.t === "profile" && onProfile) onProfile(d);
     };
     socket.onclose = function(){ clearTimeout(timer); onList(null); };
     return {refresh:refresh, rename:rename, take:take, close:function(){ take(); socket.close(); }};
@@ -45,7 +46,7 @@
     var code = String(roomName).replace(/^wl-/, ""), isHost = !!opts.host, myName = String(opts.name || "");
     var pin = opts.pin || "", resume = opts.resume || null, listed = opts.listed === true;
     var lobby = opts.watch, onName = opts.onName, onSound=opts.onSound, onReaction=opts.onReaction, onTableError=opts.onTableError;
-    var night=opts.night?1:0, alibi=opts.alibi?1:0;
+    var night=opts.night?1:0, alibi=opts.alibi?1:0, onProfile=opts.onProfile;
     opts = null;
     var me = null, ws = null, pres = {}, mine = { nm: myName, c: code }, handlers = [], errHandlers = [];
     var closed = false, isConnected = false, snap = Object.freeze([]), settled = false, retry = null;
@@ -109,7 +110,8 @@
         ws.onmessage = function(ev){
           var d; try{ d = JSON.parse(ev.data); }catch(e){ return; }
           if (closed) return;
-          if (d.t === "joined"){
+          if (d.t === "profile" && onProfile)onProfile(d);
+          else if (d.t === "joined"){
             if (listed && !d.resume) { api.leave(); done(false,{code:"version"}); return; }
             if (d.name && d.name !== myName) {
               mine.nm = myName = d.name;
