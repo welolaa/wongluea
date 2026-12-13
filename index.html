@@ -379,6 +379,11 @@ h2.title{font-family:var(--display);font-weight:800;font-size:38px;line-height:1
             <span class="routeGo">ดูห้องออนไลน์ <span aria-hidden="true">→</span></span>
           </button>
         </div>
+        <button type="button" id="modeCup" aria-haspopup="dialog">
+          <span class="cupLogo" aria-hidden="true"><i>♥</i><i>♠</i></span>
+          <span><b>โป๊กเกอร์กับบอท</b><small id="cupSub">ทัวร์นาเมนต์เล่นคนเดียว · ไม่ต้องสร้างห้อง</small></span>
+          <span aria-hidden="true">→</span>
+        </button>
         <button type="button" id="modeSolo">
           <svg viewBox="0 0 24 24" aria-hidden="true"><rect x="6" y="2" width="12" height="20" rx="3"/><path d="M11 18h2"/></svg>
           <b>เล่นเครื่องเดียว</b> <span>ส่งมือถือให้กัน</span><i aria-hidden="true">→</i>
@@ -1162,6 +1167,79 @@ h2.title{font-family:var(--display);font-weight:800;font-size:38px;line-height:1
     .pkplan{gap:4px;min-height:37px}
     .pkplan,.pkplan small{font-size:11px}
   }
+  /* Single-player tournament */
+  .foyer #modeCup{display:flex;align-items:center;text-align:left;gap:15px;margin-top:16px;border-radius:20px;padding:14px 18px;
+    background:linear-gradient(112deg,#123d36,#215249);color:#fcf6df;width:100%;border:1px solid #488173;min-height:84px}
+  #modeCup[hidden],#cupDialog [hidden]{display:none}
+  #modeCup b{display:block;font:700 clamp(17px,4.8vw,23px)/1.3 var(--display);color:#ffe5a5}
+  #modeCup small{display:block;font:400 14px/1.5 var(--body);color:#c4e9da}
+  #modeCup>span:last-child{font:24px/1 var(--display);margin-left:auto}
+  .cupLogo{width:55px;height:53px;position:relative;flex:none;transform:rotate(-7deg)}
+  .cupLogo i{width:33px;height:45px;border-radius:6px;background:#fff5de;color:#bd2d46;box-shadow:0 1px 5px #081510a8;position:absolute;
+    font:25px/43px Georgia;text-align:center;left:1px;top:2px;transform:rotate(-12deg)}
+  .cupLogo i+i{transform:rotate(17deg);background:#ffda86;color:#132923;left:20px;top:6px}
+  #cupDialog{width:min(94vw,480px);max-height:92dvh;overflow:auto;overscroll-behavior:contain;margin:auto;
+    padding:20px;border:1px solid #527765;border-radius:26px;background:radial-gradient(ellipse at 0 0,#164338,transparent 52%),#0b1b1c;color:#f2f7ed;scrollbar-width:thin}
+  #cupDialog::backdrop{background:#060810da;backdrop-filter:blur(6px)}
+  #cupDialog button{font:600 15px/1.35 var(--body);background:#1a3030;color:#c9ded6;border:1px solid #405653;border-radius:12px;min-height:44px;cursor:pointer;padding:5px}
+  #cupDialog button:focus-visible{outline:2px solid #fff4bf;outline-offset:2px}
+  #cupDialog .cupTop,#cupDialog .cupTitleRow,.cupInfo,.cupRead>div>div{display:flex;align-items:center;justify-content:space-between;gap:8px}
+  #cupDialog .cupTop{color:#ffdc91;font:700 16px var(--display)}
+  #cupDialog #cupBack{border-radius:50%;font-size:23px;width:44px;color:#fff;line-height:1}
+  #cupDialog h2{font:800 clamp(24px,6.5vw,32px)/1.35 var(--display);margin:0 0 15px}
+  .cupSelect{display:flex;gap:6px;margin-top:8px}
+  .cupSelect button{flex:1}
+  #cupDialog .cupSelect [aria-pressed=true]{color:#0d2820;background:#9ae9c9;border-color:#bdf8db}
+  .cupTitleRow{font-size:15px;margin-top:10px}
+  .cupTitleRow .cupSelect{flex:0 0 55%;margin:0}
+  #cupDialog #cupShuffle{color:#ffe1a2;background:none;border:0;padding-inline:9px}
+  #cupOpponents{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:6px}
+  #cupOpponents>div{display:flex;align-items:center;gap:8px;min-width:0;border-radius:13px;background:#183130;padding:8px}
+  #cupOpponents b,#cupOpponents small{display:block;font-size:15px;line-height:1.35}
+  #cupOpponents small{font-size:13px;color:#b8d9cf}
+  #cupOpponents .catFace{width:40px}
+  #cupTerms,#cupNote{text-align:center;font-size:14px;display:block;line-height:1.5}
+  #cupTerms{margin:15px 0 2px}#cupNote{color:#a9cabe;font-size:13px}
+  #cupDialog #cupResume,#cupDialog #cupGo{width:100%;border:0;min-height:50px;background:#ffd17e;color:#17221d;font:700 18px var(--display)}
+  #cupDialog #cupResume{margin-bottom:10px}
+  #cupDialog #cupGo{margin-top:14px;position:sticky;bottom:0;box-shadow:0 6px 13px #071715b8}
+  #cupDialog:has(#cupResume:not([hidden])) #cupGo{background:#214b42;color:#e6f4ea}
+  #cupDialog #cupGo:disabled{opacity:.6}
+  #mpRoom:not(.inCup) #cupCount,#mpRoom.inCup .mphead{display:none}
+  #mpRoom.inCup.atPoker>.bar #cupCount{margin-left:auto;white-space:nowrap;color:#ffda88;border-color:#6e6040}
+  #mpRoom.inCup .pkquick .pill:first-child,#mpRoom.inCup .pkquick [aria-pressed=true]{background:#183f35;color:#adffdf;border-color:#3e705e}
+  .cupInfo{font-size:14px;color:#c0e4d1;margin:8px auto}.cupInfo b{color:#ffd27f}
+  .cupRead{padding:10px 8px;border:1px solid #38514a;border-radius:14px;display:flex;align-items:flex-start;gap:10px;background:#172a29;margin:7px 0;font-size:14px}
+  .cupRead.focus{border-color:#f5d184}.cupRead.gone{opacity:.68}
+  .cupRead .catFace{width:42px}.cupRead>div{flex:1;min-width:0}
+  .cupRead b{font-size:16px;overflow-wrap:anywhere}.cupRead strong{color:#ffda88;white-space:nowrap}
+  .cupRead>div>span{color:#c2d7cf;display:block;line-height:1.45}
+  .cupRead label{display:flex;align-items:center;gap:8px;font-size:13px;color:#b3efda;margin-top:6px;overflow-wrap:anywhere}
+  .cupRead meter{width:60px;flex:1;min-width:40px;accent-color:#82e3b6}
+  .cupDeal,.cupResult{text-align:center;color:#a6c4be;font-size:13px}
+  .cupResult{color:#ffdb8d;font-size:16px;font-weight:700}
+  .cupLevel{color:#f5d184;white-space:nowrap}
+  .cupTell{color:#afe4cf;font-size:13px;font-weight:500}
+  .cupResult.champion{border-radius:14px;border:1px solid #b99558;background:linear-gradient(115deg,#423219,#2e2419);padding:10px 8px}
+  .cupResult.champion:before{content:"♛";margin-right:8px;font:22px Georgia}
+  @media(prefers-reduced-motion:no-preference){
+    .cupResult.champion{animation:cupWin .5s ease-out both}
+    @keyframes cupWin{from{transform:translateY(10px);opacity:0}70%{transform:translateY(-2px);box-shadow:0 0 20px #f6ca7366}}
+  }
+  .pkdesk [data-cup-new]{background:#ffce73;color:#132321;font-weight:700}
+  @media(max-width:420px){
+    .foyer #modeCup{padding:12px;gap:10px}
+    #modeCup small{font-size:12px} #modeCup .cupLogo{transform:scale(.88);width:49px}
+    #cupDialog{padding:14px}
+    #cupOpponents .catFace{width:32px}
+    #cupOpponents>div{padding:7px;gap:6px}
+    #cupOpponents b{font-size:14px}#cupOpponents small{font-size:12px}
+    #cupTerms,#cupNote{font-size:12px}
+  }
+  @media(max-width:345px){
+    #mpRoom.inCup.atPoker>.bar .pill{font-size:12px;padding:3px 6px;min-height:34px}
+    #cupOpponents .catFace{width:28px}
+  }
   /* Physical poker table display */
   .floorCtl,.floorPlay{display:grid;gap:9px;min-width:0;color:#e4f8ef}
   .floorCtl{padding:12px;border-radius:18px;border:1px solid #416957;background:#0c211b;text-align:left}
@@ -1739,12 +1817,26 @@ h2.title{font-family:var(--display);font-weight:800;font-size:38px;line-height:1
   </section>
 
   <section id="deskRemote" class="screen scroll" aria-label="รีโมตไพ่"><div id="padWrap" class="padWrap"></div></section>
+  <dialog id="cupDialog" aria-labelledby="cupTitle">
+    <div class="cupTop"><span>♠ &nbsp; เมียวเล่า</span><button type="button" id="cupBack" aria-label="ปิด">×</button></div>
+    <h2 id="cupTitle">ศึกแมวชิงแชมป์</h2>
+    <button type="button" id="cupResume" hidden></button>
+    <div class="cupSelect" role="group" aria-label="เลือกวิธีเล่น"><button data-cup-watch="0">ลงแข่งเอง</button><button data-cup-watch="1">ดูบอทแข่งกัน</button></div>
+    <div class="cupSelect" role="group" aria-label="จำนวนบอท"><button data-cup-size="4"></button><button data-cup-size="6"></button><button data-cup-size="8"></button></div>
+    <div class="cupTitleRow"><b>ขึ้นบลายด์ทุก</b><div class="cupSelect" role="group" aria-label="ความเร็วทัวร์นาเมนต์"><button data-cup-speed="3">3 มือ</button><button data-cup-speed="5">5 มือ</button></div></div>
+    <div class="cupTitleRow"><b>บอทโต๊ะนี้</b><button id="cupShuffle">สุ่มใหม่ ↻</button></div>
+    <div id="cupOpponents"></div>
+    <p id="cupTerms"></p>
+    <small id="cupNote" role="status"></small>
+    <button id="cupGo"></button>
+  </dialog>
   <section id="mpRoom" class="screen" aria-label="ห้องเล่นหลายเครื่อง">
     <div class="bar">
       <button type="button" class="pill" id="mpLeave">ออกจากห้อง</button>
       <button type="button" class="pill browseCards" id="mpCards" aria-haspopup="dialog" hidden>ดูการ์ด</button>
       <button type="button" class="pill" id="mpGuide" hidden>กติกา</button>
       <button type="button" class="pill" id="mpSound" aria-controls="tableMixer" aria-expanded="false">เสียง</button>
+      <button class="pill" id="cupCount" aria-label="อันดับและนิสัยบอท"></button>
       <div class="mphead">ห้อง <span class="mpcode" id="mpCodeTxt"></span></div>
     </div>
     <div id="tableMixer" hidden>
@@ -1981,6 +2073,7 @@ h2.title{font-family:var(--display);font-weight:800;font-size:38px;line-height:1
 </dialog>
 <script defer src="card-scan.js"></script>
 <script src="tabletop.js?v=8d63276b6b74"></script>
+<script src="poker-cup.js?v=4ddc15da7b0e"></script>
 <link rel="stylesheet" href="night.css?v=6c6cc863a6ad">
 <script src="night.js?v=fe6b58a2ea5c"></script>
 <script id="gameData" src="data.js?v=1ab7f50cea81"></script>
@@ -3390,7 +3483,7 @@ h2.title{font-family:var(--display);font-weight:800;font-size:38px;line-height:1
         rmCanLan=rmPhone||info.lan===true;rmLanOnly=info.lanOnly===true;rmGoogle=info.google===true;
         return loadJs("net-ws.js?v=9c53bfbd3214").then(async function(){
           if(!rmPhone)return;
-          try{await loadJs("net-phone.js?v=c847b42ec81d")}
+          try{await loadJs("net-phone.js?v=f3aff7725d88")}
           catch{rmPhone=false;rmCanLan=info.lan===true}
         });
       },function(){
@@ -4127,6 +4220,7 @@ h2.title{font-family:var(--display);font-weight:800;font-size:38px;line-height:1
     st.g="lobby"; st.card=null;
   }); }
   function mpExitRoom(){
+    if(cupActive())return cupLeave();
     if(tablet)return leaveDesk();
     if(festival)festival.reset();
     liveReset();pkClose();
@@ -5683,7 +5777,153 @@ h2.title{font-family:var(--display);font-weight:800;font-size:38px;line-height:1
     }
     $("mpRoom").appendChild(pop);pkPlacePop();setTimeout(function(){pop.remove()},3050);
   }
-  function pkReport(kind,p,nm){
+  /* A local tournament never joins a network room. Only the hero's public
+     snapshot reaches the existing table renderer, sound cues and controls. */
+  let cupGame=null,cupRoom=null,cupDraft=null;
+  const cupForm=$("cupDialog");
+  function cupActive(){return !!cupRoom&&mp.room===cupRoom}
+  function cupPause(){
+    if(!cupActive())return;
+    const hold=document.hidden||$("pkPanel").open||cupForm.open||$("guideBox").open;
+    if(cupGame.paused===hold)return;
+    cupGame.pause(hold);
+    if(!hold){
+      cupRoom.table=cupGame.snapshot();cupRoom.sync=Date.now();
+      mp.st.poker=cupRoom.table;pkCountdown();
+    }
+  }
+  [$("pkPanel"),cupForm,$("guideBox")].forEach(function(el){
+    new MutationObserver(cupPause).observe(el,{attributes:true,attributeFilter:["open"]});
+  });
+  document.addEventListener("visibilitychange",cupPause);
+  function cupRefresh(){
+    if(!cupActive())return;
+    cupRoom.table=cupGame.snapshot();
+    cupRoom.sync=Date.now();
+    const c=cupRoom.table.cup;
+    $("mpLeave").textContent=c.champion?"หน้าแรก":"พักเกม";
+    $("cupCount").textContent=c.champion?"ดูอันดับ":(c.watch?"ดูเกม ":"เหลือ ")+c.count+"/"+c.order.length;
+    mpTick();
+  }
+  function cupEnter(){
+    mpStopWatch();pkClose();
+    const me={kind:"viewer",peer:"hero",sameTab:true,presence:{c:"cup",nm:cupGame.room.owner.pres.nm,avatar:currentCat(),r:"host"}};
+    cupRoom={party:true,peers:()=>[me],connected:()=>true,play:(cmd,args)=>cupGame.play(cmd,args)};
+    Object.assign(mp,{room:cupRoom,code:"cup",name:me.presence.nm,me:"hero",st:null,host:true,quiet:false,
+      err:"",lastH:"",lastA:"",audioGame:null,pkSeen:null,cueMemory:null,aside:null,pkPlan:"",pkWarn:"",focusId:null});
+    $("mpRoom").classList.add("inCup");$("tableMixer").hidden=true;
+    $("mpRename").hidden=true;$("mpSound").setAttribute("aria-expanded","false");
+    cupGame.pause(false);show("mpRoom");cupRefresh();cupPause();
+  }
+  function cupLeave(){
+    cupGame.pause(true);pkClose();clearSound();
+    $("mpRoom").classList.remove("atPoker","inCup");
+    $("mpBody").replaceChildren();$("mpPlayers").replaceChildren();
+    $("mpLeave").textContent="ออกจากห้อง";$("tableMixer").hidden=true;
+    $("mpSound").setAttribute("aria-expanded","false");
+    Object.assign(mp,{room:null,st:null,me:null,host:false,code:"",wasTable:false,lastH:"",pkPlan:"",pkSeen:null,audioGame:null});
+    cupRoom=null;
+    if(cupGame.champion){cupGame.stop();cupGame=null}
+    pick();
+  }
+  function cupUpdateChoices(){
+    const d=cupDraft;
+    d.bots=MeowCup.draw(d.size,d.watch,currentCat(),mpSaved());
+    cupForm.querySelectorAll("[data-cup-size]").forEach(b=>{
+      const n=+b.dataset.cupSize;
+      b.setAttribute("aria-pressed",String(n===d.size));
+      b.textContent=(d.watch?n:n-1)+" บอท";
+    });
+    cupForm.querySelectorAll("[data-cup-watch]").forEach(b=>b.setAttribute("aria-pressed",String(!!+b.dataset.cupWatch===d.watch)));
+    $("cupOpponents").innerHTML=d.bots.map(b=>'<div>'+catIcon(b.cat)+'<span><b>'+b.name+'</b><small>'+b.style+'</small></span></div>').join("");
+    $("cupGo").textContent=d.watch?"เริ่มดูบอทแข่งกัน":"ลงแข่งเลย";
+    $("cupTerms").textContent=(d.watch?"บอทล้วน":"คุณกับบอท "+d.bots.length+" ตัว")+" · คนละ 1,000 ชิป · ไม่มีเติมชิป";
+  }
+  function cupSetup(){
+    if(!identityReady||!window.MeowCup)return;
+    if(cupActive())pkClose();
+    const pending=cupGame&&!cupGame.champion&&!cupActive();
+    cupDraft={size:6,watch:false,turbo:true};
+    $("cupResume").hidden=!pending;
+    if(pending)$("cupResume").textContent="เล่นต่อจากมือ "+cupGame.p.h+"  →";
+    $("cupNote").textContent=pending?"เริ่มแข่งใหม่จะแทนที่เกมที่พักไว้":"เริ่มบลายด์ 10 / 20 · ชิปหมดตกรอบ คนสุดท้ายเป็นแชมป์";
+    $("cupGo").disabled=false;
+    cupForm.querySelectorAll("[data-cup-speed]").forEach(b=>b.setAttribute("aria-pressed",String(b.dataset.cupSpeed==="3")));
+    cupUpdateChoices();cupForm.showModal();cupForm.scrollTop=0;
+  }
+  $("modeCup").onclick=cupSetup;
+  $("cupCount").onclick=function(){pkPanelOpen("cup",cupRoom.table,id=>cupRoom.table.names[id])};
+  $("cupResume").onclick=function(){cupForm.close();cupEnter()};
+  $("cupBack").onclick=function(){cupForm.close()};
+  $("cupShuffle").onclick=cupUpdateChoices;
+  cupForm.querySelectorAll("[data-cup-speed]").forEach(b=>b.onclick=function(){
+    cupDraft.turbo=b.dataset.cupSpeed==="3";
+    cupForm.querySelectorAll("[data-cup-speed]").forEach(el=>el.setAttribute("aria-pressed",String(el===b)));
+  });
+  cupForm.querySelectorAll("[data-cup-size],[data-cup-watch]").forEach(b=>b.onclick=function(){
+    if(b.dataset.cupSize)cupDraft.size=+b.dataset.cupSize;
+    else cupDraft.watch=!!+b.dataset.cupWatch;
+    cupUpdateChoices();
+  });
+  $("cupGo").onclick=async function(){
+    const draft=cupDraft;
+    this.disabled=true;$("cupNote").textContent="กำลังเตรียมไพ่…";
+    try{
+      await MeowCup.prepare();
+      if(!cupForm.open||draft!==cupDraft)return;
+      const next=new MeowCup.Cup({...draft,name:mpSaved()},cupRefresh);
+      if(!next.start())throw Error("No tournament seats");
+      if(cupGame)cupGame.stop();
+      cupGame=next;cupForm.close();cupEnter();
+    }catch(e){
+      $("cupNote").textContent="เตรียมโต๊ะไม่สำเร็จ ลองโหลดหน้าเว็บใหม่อีกครั้ง";
+      console.error(e);
+    }finally{this.disabled=false}
+  };
+  function cupStandings(p,nm,target){
+    const c=p.cup;
+    const ids=c.order.slice().sort((a,b)=>(c.ranks[a]||0)-(c.ranks[b]||0)||p.stacks[b]-p.stacks[a]);
+    const focus=ids.indexOf(target);
+    if(focus>0)ids.unshift(...ids.splice(focus,1));
+    const next=c.next===null?"บลายด์สูงสุดแล้ว":(c.next?"อีก "+c.next+" มือ":"มือถัดไป")+" ขึ้นเป็น "+pkBlind(p.clock,1)+" / "+pkBlind(p.clock,1)*2;
+    return '<div class="cupInfo"><b>ระดับ '+c.level+' · '+p.sbAmt+' / '+p.bbAmt+'</b><span>'+next+'</span></div>'+
+      '<p class="hint">เกมหยุดรอขณะเปิดเมนู · ความระแวงสูงทำให้บอทกล้าจับบลัฟมากขึ้น</p>'+
+      ids.map(function(id){
+        const b=c.profiles[id],out=c.ranks[id]>1;
+        const score=c.ranks[id]?"อันดับ "+c.ranks[id]:p.stacks[id].toLocaleString()+" ชิป";
+        const name=b?nm(id):"คุณ";
+        const desc=b&&b.target===mp.me?"ระแวงคุณ":b&&b.target?"ระแวง"+nm(b.target):"";
+        return '<article class="cupRead'+(id===target?' focus':'')+(out?' gone':'')+'">'+catIcon(b?b.cat:currentCat())+'<div><div><b>'+esc(name)+'</b><strong>'+score+'</strong></div>'+
+          (b?'<span>'+b.style+' · '+b.bio+'</span>'+(!out&&!c.champion&&desc?'<label>'+esc(desc)+' <meter min="0" max="100" value="'+b.doubt+'"></meter> '+b.doubt+'%</label>':''):'')+'</div></article>';
+      }).join("");
+  }
+  function cupResult(p,nm){
+    const c=p.cup,rank=c.ranks.hero;
+    const start='<button class="pill" data-cup-new>แข่งใหม่</button>';
+    let message="",buttons="";
+    if(c.champion){
+      message=(c.champion===mp.me?"คุณได้แชมป์!":"แชมป์คือ "+nm(c.champion))+" · "+p.stacks[c.champion].toLocaleString()+" ชิป";
+      if(rank>1)message+=" · คุณได้ที่ "+rank;
+      buttons=start;
+    }else if(c.waiting){
+      message="คุณจบอันดับ "+rank+" จาก "+c.order.length;
+      buttons='<button class="pill" data-table="watch">ดูต่อจนจบ</button>'+start;
+    }else{
+      if(c.out.length)message=c.out.map(nm).join(" · ")+" ตกรอบ";
+      buttons='<button class="pill" data-pkstart="1">มือถัดไป</button>';
+    }
+    return (message?'<div class="cupResult'+(c.champion?' champion':'')+'">'+esc(message)+'</div>':'')+'<div class="pkendbuttons">'+buttons+
+      '<button class="pill" data-panel="cup">อันดับ</button></div>';
+  }
+  function cupTools(p){
+    return '<div class="pktoolgrid"><button class="pill" data-panel="cup">อันดับและนิสัยบอท</button><button class="pill" data-panel="history">ย้อนหลัง</button>'+
+      '<button class="pill" data-panel="stats">สถิติ</button><button class="pill" data-panel="awards">รางวัลท้ายวง</button></div>'+
+      (!p.cup.watch?'<label class="pkjoke"><input type="checkbox" id="pkReveal" '+(pkReveal?'checked':'')+'> เปิดไพ่ตัวเองทุกมือ</label>':'')+
+      '<label class="pkjoke"><input type="checkbox" id="pkJokes" '+(pkJokes?'checked':'')+'> มุกพากย์ตามจังหวะเกม</label>'+
+      '<p class="hint">แตะรูปบอทเพื่ออ่านนิสัย · กดพักเกมเพื่อกลับหน้าแรก เกมนี้เก็บไว้จนกว่าจะปิดหรือรีโหลดแท็บ</p>';
+  }
+  function pkReport(kind,p,nm,target){
+    if(kind==="cup"&&p.cup)return cupStandings(p,nm,target);
     if(kind==="tools")return pkToolsHtml(p,nm);
     if(kind==="awards")return pkAwards(p,nm);
     if(kind==="rest"){
@@ -5725,7 +5965,7 @@ h2.title{font-family:var(--display);font-weight:800;font-size:38px;line-height:1
   function pkPanelOpen(kind,p,nm,target){
     var panel=$("pkPanel");
     panel.dataset.kind=kind;panel.dataset.hand=p.h;
-    panel.innerHTML='<div class="bar"><b>'+({tools:"เมนูโต๊ะ",awards:"รางวัลท้ายวง",rest:"พักการเล่น",chips:"ยอดชิป",fx:"ปุ่มเสียง",gif:target?"แซว "+esc(nm(target)):"แซวทั้งโต๊ะ",history:"ย้อนหลัง",stats:"สถิติวง"})[kind]+'</b><button type="button" class="pill" id="pkDismiss">ปิด</button></div>'+pkReport(kind,p,nm);
+    panel.innerHTML='<div class="bar"><b>'+({cup:"อันดับและนิสัยบอท",tools:"เมนูโต๊ะ",awards:"รางวัลท้ายวง",rest:"พักการเล่น",chips:"ยอดชิป",fx:"ปุ่มเสียง",gif:target?"แซว "+esc(nm(target)):"แซวทั้งโต๊ะ",history:"ย้อนหลัง",stats:"สถิติวง"})[kind]+'</b><button type="button" class="pill" id="pkDismiss">ปิด</button></div>'+pkReport(kind,p,nm,target);
     pkPanelBind(panel,p,nm);
     $("pkDismiss").onclick=function(){panel.close()};
     if($("pkMuteGif"))$("pkMuteGif").onchange=function(){
@@ -5758,13 +5998,13 @@ h2.title{font-family:var(--display);font-weight:800;font-size:38px;line-height:1
         p.open&&!p.res?p.odds[id]+"%":!p.res&&p.acted.includes(id)&&!p.bets[id]?"เช็ก":"";
       var stake=!p.res&&!p.open&&!down&&p.bets[id];
       var fx=fresh&&!p.res?"deal":paid&&!seen.res?"return":!p.res&&p.last&&p.last.p===id&&p.last.amt&&p.seq!==seen.seq?"bet":"";
-      var peer=peers.find(function(x){return x.peer===id}),cat=peer&&peer.presence.avatar;
+      var peer=peers.find(function(x){return x.peer===id}),cat=p.cup?.profiles[id]?.cat||peer?.presence.avatar;
       var avatar=validCat(cat)?catIcon(cat):p.bots[id]?"🤖":esc(Array.from(nm(id))[0]||"•");
       var pocket='<span class="pkavatar">'+avatar+'</span>'+(cards?'<span class="pksmall">'+cards.map(function(c){return pkCardHtml(c,"tiny"+pkCardClass(c,five))}).join("")+'</span>':
         (!down&&!p.res?'<span class="pkbacks" aria-hidden="true"></span>':''));
       var seat=pkPortraitSeats[count][i],wide=pkWideSeats[count][i];
       var name=id===mp.me?"คุณ":nm(id),stack=p.stacks[id].toLocaleString();
-      return '<button type="button" data-seat="'+esc(id)+'" aria-label="'+esc((id===mp.me?"เมนูโต๊ะของคุณ":"ส่ง GIF ให้ "+name)+" · "+stack+" ชิป "+state+(stake?" ลง "+stake:""))+'" class="pkspot s'+seat+' w'+wide+(p.toAct===id?' now':'')+(down?' out':'')+(paid?' won':'')+(cards?' shown':'')+'" style="--hue:'+((p.seat.indexOf(id)*57+183)%360)+';--lag:'+(i*.07)+'s">'+
+      return '<button type="button" data-seat="'+esc(id)+'" aria-label="'+esc((id===mp.me?"เมนูโต๊ะของคุณ":p.cup?"ดูนิสัยของ "+name:"ส่ง GIF ให้ "+name)+" · "+stack+" ชิป "+state+(stake?" ลง "+stake:""))+'" class="pkspot s'+seat+' w'+wide+(p.toAct===id?' now':'')+(down?' out':'')+(paid?' won':'')+(cards?' shown':'')+'" style="--hue:'+((p.seat.indexOf(id)*57+183)%360)+';--lag:'+(i*.07)+'s">'+
         '<span class="pkrole">'+role+'</span>'+pocket+
         '<span class="pklabel"><b>'+esc(name)+'</b><em>'+(!p.res&&!p.stacks[id]&&!down?'ออลอิน':stack)+'</em></span>'+
         (state||stake?'<small class="pkstake">'+(state?esc(state):'')+(stake?'<i class="pkcoin"></i>'+stake.toLocaleString():'')+'</small>':'')+
@@ -5772,6 +6012,7 @@ h2.title{font-family:var(--display);font-weight:800;font-size:38px;line-height:1
     }).join("")+'</div>';
   }
   function pkCountdown(){
+    if(mp.room?.table?.cup&&cupGame.paused)return;
     var el=$("pkSec"),p=mp.room&&mp.room.table;
     if(!el||!p||p.remaining==null)return;
     var left=Math.max(0,Math.ceil((p.remaining+mp.room.sync-Date.now())/1000)),key=[p.h,p.street,p.seq].join("-");
@@ -5819,6 +6060,7 @@ h2.title{font-family:var(--display);font-weight:800;font-size:38px;line-height:1
     }).join("")+'<p class="hint">รางวัลบลัฟดูจากการลงชิปเท่านั้น ไม่ตรวจไพ่ที่ปิดอยู่</p>';
   }
   function pkToolsHtml(p,nm){
+    if(p.cup)return cupTools(p);
     var away=p.away.includes(mp.me),c=p.clock;
     var waiting=mp.st.order.filter(function(id){return p.away.includes(id)||!p.seat.includes(id)});
     var h='<div class="pktoolgrid">'+
@@ -5909,6 +6151,7 @@ h2.title{font-family:var(--display);font-weight:800;font-size:38px;line-height:1
         if(p.rabbit)h+='<small class="pkghosttext">ไพ่กรอบม่วงเปิดดูเล่นเท่านั้น ผลเดิมไม่เปลี่ยน</small>';
       }
     }
+    if(p.cup)return h+cupResult(p,nm)+'</div>';
     h+='<div class="pkendbuttons">';
     if(mp.host){
       h+='<button class="pill" data-pkstart="1">แจกตาใหม่</button>';
@@ -5950,8 +6193,9 @@ h2.title{font-family:var(--display);font-weight:800;font-size:38px;line-height:1
     board+='<span class="pkbrand" aria-hidden="true">♠ &nbsp; TEXAS HOLD\'EM &nbsp; ♠</span></div>';
     var street=["ก่อนฟลอป","ฟลอป","เทิร์น","ริเวอร์","จบมือ"][p.street];
     var h='<div class="pkdesk'+(mp.pkRaise?" sizing":"")+'"><div class="pkfield"><div class="pkhead"><span>มือ '+p.h+' · '+street+'</span><span>บลายด์ '+p.sbAmt+' / '+p.bbAmt+'</span>';
+    if(p.cup)h+='<span class="cupLevel">ระดับ '+p.cup.level+'</span>';
     if(p.clock.min)h+='<button class="pkclock" id="pkClock" data-panel="tools"><strong id="pkLeft"></strong><i id="pkFill"></i></button>';
-    if(p.res&&p.remaining!=null&&!away)h+='<span>แจกใน <b id="pkSec"></b></span>';
+    if(p.res&&p.remaining!=null&&!away&&!p.cup)h+='<span>แจกใน <b id="pkSec"></b></span>';
     h+='</div>'+pkArena(p,nm,board,five)+'</div><div class="pkdock">';
     if(mine&&!p.res)h+='<div class="pkbalance"><span>ชิปของคุณ</span><b>'+p.stacks[me].toLocaleString()+'</b><small>'+(p.stacks[me]/p.bbAmt).toLocaleString(undefined,{maximumFractionDigits:1})+' BB</small></div>';
     if(pots.length>1)h+='<div class="pkpots">'+pots.map(function(pot,i){return '<span>'+(i?"กองข้าง "+i:"กองหลัก")+' <b>'+pot.amount.toLocaleString()+'</b></span>'}).join("")+'</div>';
@@ -5960,7 +6204,12 @@ h2.title{font-family:var(--display);font-weight:800;font-size:38px;line-height:1
       return '<div><small>'+["ก่อนฟลอป","ฟลอป","เทิร์น","ริเวอร์"][m[0]]+'</small><span>'+esc(nm(m[1]))+'</span><strong>'+pkVerbs[m[2]]+(["allin","raise","call"].includes(m[2])?" "+m[3].toLocaleString():"")+'</strong></div>';
     }).join(""):'<div>วางบลายด์แล้ว · เริ่มเดิมพัน</div>')+'</div>';
     var status=p.res?(p.remaining!=null?"แจกมือใหม่":"จบมือ "+p.h):p.toAct?(myTurn?"ตาคุณ":"รอ "+nm(p.toAct)):p.ready==="show"?"เปิดไพ่":"เปิดใบต่อไป";
-    if(!p.res||away)h+='<div class="pkstrip'+(myTurn?' myturn':'')+'"><span>'+esc(status)+'</span>'+(p.remaining!=null?'<strong id="pkSec"></strong>':'')+
+    if(p.cup&&p.res&&p.remaining!=null)h+='<div class="cupDeal">แจกมือใหม่ใน <b id="pkSec"></b></div>';
+    var rival=p.cup?.profiles[p.toAct];
+    var detail=rival?rival.style+(rival.target===me?" · ระแวงคุณ "+rival.doubt+"%":""):
+      p.cup&&myTurn?(p.stacks[me]/p.bbAmt).toLocaleString(undefined,{maximumFractionDigits:1})+" BB":"";
+    if(!p.res||away)h+='<div class="pkstrip'+(myTurn?' myturn':'')+'"><span>'+esc(status)+'</span>'+
+      (detail?'<span class="cupTell">'+esc(detail)+'</span>':p.remaining!=null?'<strong id="pkSec"></strong>':'')+
       (myTurn&&p.seconds&&!p.bank[me]?'<button type="button" class="pill" data-table="bank">+15 วิ</button>':'')+
       (away?'<button class="pill" data-return>กลับมาเล่น</button>':'')+'</div>';
     if(p.res)h+=pkResultDesk(p,nm,winners,focus);
@@ -5969,17 +6218,23 @@ h2.title{font-family:var(--display);font-weight:800;font-size:38px;line-height:1
         h+='<p class="pkline riverOuts">'+esc(nm(p.chase.id))+' ลุ้นชนะเดี่ยว '+p.chase.outs.length+' ใบ · '+p.chase.outs.map(lcValue).join(" ")+'</p>';
       else if(p.open)h+='<p class="pkline">ออลอิน · ส่วนแบ่งกองโดยประมาณ</p>';
       if((!p.open||p.folded.includes(me))&&mine)h+=pkPeekHtml(p);
-      if(!mine)h+='<p class="pkline">'+(away?'พักอยู่ · เก็บชิปให้แล้ว':'รอเข้ามือถัดไป')+'</p>';
+      if(!mine&&p.cup)h+='<p class="pkline">ชิปนำ · '+esc(nm(p.cup.leader))+' '+p.stacks[p.cup.leader].toLocaleString()+' · แตะบอทเพื่อดูนิสัย</p>';
+      else if(!mine)h+='<p class="pkline">'+(away?'พักอยู่ · เก็บชิปให้แล้ว':'รอเข้ามือถัดไป')+'</p>';
       if(myTurn&&!away)h+=pkBetChoices(p,true);
       else if(pkPlanKey(p)){
         var cost=pkToCall(p,me),plan=mp.pkPlan===pkPlanKey(p);
         h+='<button class="pkplan" type="button" data-pkplan aria-pressed="'+plan+'"><b>'+(cost?'ตาม '+cost.toLocaleString():'เช็ก')+' ล่วงหน้า</b><small>'+(plan?'แตะเพื่อยกเลิก':'ถ้ามีคนเก จะยกเลิกให้')+'</small></button>';
       }
-      else if(mp.host&&!p.open&&p.ready)h+='<button class="pill pkdeal" data-pk'+(p.ready==="show"?'show':'deal')+'>เปิด'+(p.ready==="show"?'ไพ่ทุกคน':[' Flop',' Turn',' River'][p.street])+'</button>';
+      else if(mp.host&&!p.cup&&!p.open&&p.ready)h+='<button class="pill pkdeal" data-pk'+(p.ready==="show"?'show':'deal')+'>เปิด'+(p.ready==="show"?'ไพ่ทุกคน':[' Flop',' Turn',' River'][p.street])+'</button>';
       if(!mp.pkRaise&&p.last){
         var last=p.last;
         h+='<p class="pkline">'+esc(nm(last.p))+' · '+pkVerbs[last.a]+(last.amt?' '+(last.to||p.bets[last.p]).toLocaleString():'')+(last.timeout?' (หมดเวลา)':'')+'</p>';
       }else if(!mp.pkRaise&&p.ev)h+='<p class="pkline">'+esc(p.ev)+'</p>';
+    }
+    if(p.cup){
+      var speed=p.cup.champion||p.cup.waiting?'<button class="pill" data-panel="history">ย้อนหลัง</button>':
+        '<button class="pill" data-table="speed" aria-pressed="'+p.cup.fast+'">'+(p.cup.fast?'เร่งอยู่ ✓':'เร่งเกม')+'</button>';
+      return h+'<div class="pkquick"><button class="pill" data-panel="cup">ดูบอท</button>'+speed+'<button class="pill" data-panel="tools">เมนูโต๊ะ</button></div></div></div>';
     }
     return h+'<div class="pkquick"><button class="pill" data-panel="gif">แซว GIF</button><button class="pill" data-panel="fx">ปุ่มเสียง</button><button class="pill" data-panel="tools">เมนูโต๊ะ</button></div></div></div>';
   }
@@ -6279,7 +6534,7 @@ h2.title{font-family:var(--display);font-weight:800;font-size:38px;line-height:1
     if(changed&&p)clearSound();
     if(p&&p.monitor&&changed)liveVoice=mp.host;
     mp.quiet=quiet;mp.speakerHost=mp.host;
-    $("aroundRow").hidden=!p||!p.stacks&&!p.monitor;
+    $("aroundRow").hidden=!p||!!p.cup||!p.stacks&&!p.monitor;
     roomSwitch.checked=!!(p&&p.around);roomSwitch.disabled=!mp.host;
     $("aroundHint").textContent=quiet?"ฟังจากเครื่องโฮสต์ เครื่องนี้เตือนเฉพาะตาคุณ":p&&p.around?"เครื่องนี้พากย์และเล่นเอฟเฟกต์ให้ทั้งโต๊ะ":"แต่ละเครื่องตั้งเสียงเองได้";
     if(!p){mp.cueMemory=null;mp.aside=null}
@@ -6474,6 +6729,7 @@ h2.title{font-family:var(--display);font-weight:800;font-size:38px;line-height:1
       var p=st.poker,panel=$("pkPanel");
       if(panel.open&&+panel.dataset.hand!==p.h&&panel.dataset.kind!=="fx")panel.close();
       pkPlacePop();
+      body.querySelectorAll("[data-cup-new]").forEach(function(b){b.onclick=cupSetup});
       body.querySelectorAll("[data-pkplan]").forEach(function(b){b.onclick=function(){
         if(!b.isConnected||!mp.room?.table||mp.room.table.toAct===mp.me)return;
         var key=pkPlanKey(mp.room.table);
@@ -6483,7 +6739,7 @@ h2.title{font-family:var(--display);font-weight:800;font-size:38px;line-height:1
       }});
       body.querySelectorAll("[data-seat]").forEach(function(b){b.onclick=function(){
         var id=b.dataset.seat;
-        if(id===mp.me)pkPanelOpen("tools",mp.room.table,nm);else pkPanelOpen("gif",mp.room.table,nm,id);
+        if(id===mp.me)pkPanelOpen("tools",mp.room.table,nm);else pkPanelOpen(p.cup?"cup":"gif",mp.room.table,nm,id);
       }});
       body.querySelectorAll("[data-flash]").forEach(function(b){b.onclick=function(){mp.room.play("flash",{mask:+b.dataset.flash,h:p.h})}});
       body.querySelectorAll("[data-hunt]").forEach(function(b){b.onclick=function(){mp.room.play("rabbit",{h:p.h})}});
@@ -6620,6 +6876,9 @@ h2.title{font-family:var(--display);font-weight:800;font-size:38px;line-height:1
   }
   function pick(){
     googleAttempt++;
+    $("modeCup").hidden=!window.MeowCup;
+    if(cupGame&&cupGame.room.owner.pres.nm!==mpSaved()){cupGame.stop();cupGame=null}
+    $("cupSub").textContent=cupGame?"เล่นต่อจากมือ "+cupGame.p.h+" · เกมพักอยู่ในแท็บนี้":"ทัวร์นาเมนต์เล่นคนเดียว · ไม่ต้องสร้างห้อง";
     $("myNick").textContent=mpSaved();
     $("myCat").style.backgroundPosition=catPosition(currentCat());
     $("editMe").setAttribute("aria-label","จัดการโปรไฟล์ "+mpSaved()+" · "+catNames[currentCat()-1]);

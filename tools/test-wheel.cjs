@@ -625,7 +625,27 @@ async function lifeGame(){
   console.log("PASS life game: suggestions, private picks, host narration, guest replay, departures and early reveal");
 }
 
+async function soloCup(){
+  const before=peers.size;
+  const {w,find,click,calls}=await join("แมว",null,false,false,true,class{});
+  w.WLPhone.randomInt=require("node:crypto").randomInt;
+  w.eval(read("server/poker.js"));w.eval(read("poker-cup.js"));
+  find("#entryName").value="แมว";click("#enterGame");click("#modeCup");
+  click('[data-cup-size="4"]');click("#cupGo");
+  await until(()=>find(".pkfelt.seats4")&&calls.includes(w.PK_MIC.extra));
+  assert.equal(find(".pkspot.s0 b").textContent,"คุณ");
+  assert.equal(w.document.querySelectorAll(".pkhand .back").length,2);
+  assert.equal(find("#aroundRow").hidden,true);
+  click("#cupCount");assert.equal(w.document.querySelectorAll(".cupRead meter").length,3);
+  click("#pkDismiss");await pause();click("#mpLeave");assert.ok(find("#mode.on"));
+  click("#modeCup");click("#cupResume");
+  await until(()=>find(".pkfelt.seats4"));click("#mpLeave");
+  assert.equal(peers.size,before);
+  console.log("PASS solo cup: local dealer, Thai opening cue, hidden cards, reads, pause and resume without a peer");
+}
+
 async function run() {
+  await soloCup();
   await lifeGame();
   await thaiFlow();
   await privateDesk();

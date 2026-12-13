@@ -80,16 +80,24 @@ class Table{
   namesNow(){
     for(const m of this.room.members.values())this.names[m.id]=m.pres.nm;
   }
-  start(){
-    const prev=this.p, cfg=this.cfg, now=Date.now();
-    if(prev&&!prev.res)return false;
+  lineup(prev){
+    const people=seats(this.room).filter(m=>!this.away.has(m.id)).map(m=>m.id);
+    if(!people.length||people.length>8||prev&&people.every(id=>prev.stacks[id]===0))return [];
+    return people.concat(Object.keys(this.bots)).slice(0,8);
+  }
+  handClock(prev,now){
+    const cfg=this.cfg;
     const clock=prev?pkClockNext(prev.clock,now):pkClock(cfg.sb,cfg.minutes,now);
     if(clock.auto){pkClockChange(clock,"resume",now);delete clock.auto;}
     clock.up=!!prev&&prev.clock.i!==clock.i;
-    const sb=pkBlind(clock),cards=shuffled();
-    const people=seats(this.room).filter(m=>!this.away.has(m.id)).map(m=>m.id);
-    if(!people.length||people.length>8||prev&&people.every(id=>prev.stacks[id]===0))return false;
-    const ids=people.concat(Object.keys(this.bots)).slice(0,8);
+    return clock;
+  }
+  start(){
+    const prev=this.p,cfg=this.cfg;
+    if(prev&&!prev.res)return false;
+    const ids=this.lineup(prev);
+    if(ids.length<2)return false;
+    const clock=this.handClock(prev,Date.now()),sb=pkBlind(clock),cards=shuffled();
     const p=pkNewHand(prev,ids,{start:cfg.start,sb,bb:sb*2},cards);
     if(!p)return false;
     this.namesNow();
@@ -192,17 +200,19 @@ class Table{
     clearTimeout(this.timer);this.deadline=delay?Date.now()+delay:0;
     if(delay)this.timer=setTimeout(()=>this.tick(),delay);
   }
+  botTurn(p,id){
+    const a=decide(p.hands[id],p.board,this.bots[id],pkToCall(p,id),p.bbAmt,p.stacks[id],p.acted.includes(id)||p.cur>=6*p.bbAmt);
+    const action=a==="raise"&&!pkCanRaise(p,id)?"call":a;
+    this.move(id,action,Math.min(pkMinRaiseTo(p),(p.bets[id]||0)+p.stacks[id]));
+  }
   tick(){
     if(!this.active)return;
     const p=this.p,id=p.toAct;
     this.deadline=0;
     if(p.res){if(p.auto)this.start();}
     else if(p.ready)this.deal();
-    else if(this.bots[id]){
-      const a=decide(p.hands[id],p.board,this.bots[id],pkToCall(p,id),p.bbAmt,p.stacks[id],p.acted.includes(id)||p.cur>=6*p.bbAmt);
-      const action=a==="raise"&&!pkCanRaise(p,id)?"call":a;
-      this.move(id,action,Math.min(pkMinRaiseTo(p),(p.bets[id]||0)+p.stacks[id]));
-    }else this.move(id,pkToCall(p,id)?"fold":"check",0,!this.away.has(id));
+    else if(this.bots[id])this.botTurn(p,id);
+    else this.move(id,pkToCall(p,id)?"fold":"check",0,!this.away.has(id));
     this.publish();
   }
   connection(id,online){
